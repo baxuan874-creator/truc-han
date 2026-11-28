@@ -1,0 +1,38 @@
+.title {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+}
+
+.intro {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-weight: 600;
+}
+
+.badge {
+  flex: none;
+  padding: 2px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}

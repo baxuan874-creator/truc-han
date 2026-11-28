@@ -1,0 +1,65 @@
+/* Màu theo docs/02-GIAO-DIEN. Mặc định theo máy; data-theme dùng cho cài đặt (T03). */
+:root {
+  color-scheme: light;
+  --bg: #FFFDF8;
+  --surface: #FFFFFF;
+  --text: #1F2A2E;
+  --muted: #66777C;
+  --primary: #0E8F80;
+  --accent: #FF8A3D;
+  --correct: #23854B;
+  --wrong: #D93D42;
+  --gold: #E5A100;
+  --primary-soft: #DCF2EE;
+  --on-primary: #FFFFFF;
+  --border: #E7E2D8;
+  --tone-1: #D32F2F;
+  --tone-2: #C75B00;
+  --tone-3: #23854B;
+  --tone-4: #1565C0;
+  --tone-0: #7A8588;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #121A1C;
+    --surface: #1C272A;
+    --text: #EAF2F1;
+    --muted: #9BB0B4;
+    --primary: #2BC4AF;
+    --accent: #FF9F5E;
+    --correct: #4CD07D;
+    --wrong: #FF7B7F;
+    --gold: #FFC531;
+    --primary-soft: #173F3B;
+    --on-primary: #0B1D1A;
+    --border: #2D3B3F;
+    --tone-1: #FF7B7F;
+    --tone-2: #FFA94D;
+    --tone-3: #4CD07D;
+    --tone-4: #6FB3FF;
+    --tone-0: #A5B1B4;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121A1C;
+  --surface: #1C272A;
+  --text: #EAF2F1;
+  --muted: #9BB0B4;
+  --primary: #2BC4AF;
+  --accent: #FF9F5E;
+  --correct: #4CD07D;
+  --wrong: #FF7B7F;
+  --gold: #FFC531;
+  --primary-soft: #173F3B;
+  --on-primary: #0B1D1A;
+  --border: #2D3B3F;
+  --tone-1: #FF7B7F;
+  --tone-2: #FFA94D;
+  --tone-3: #4CD07D;
+  --tone-4: #6FB3FF;
+  --tone-0: #A5B1B4;
+}
