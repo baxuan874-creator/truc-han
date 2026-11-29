@@ -104,3 +104,4 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - 29/11/2026 – T07 – giao E05–E07; đã chạy kiểm thử phần tính và thử giao diện trên Chromium giả lập, chưa chạy đủ `npm run check` và build; chờ Actions xanh và thử trên điện thoại.
 - 29/11/2026 – T07 – người dùng báo đạt.
 - 29/11/2026 – T08 – giao bộ sinh bài theo quy tắc; đã chạy kiểm thử phần sinh bài và lượt làm bài bằng công cụ chạy thay thế (không có Vitest), kiểm tra kiểu riêng bộ sinh; chưa chạy `npm run check`, build, giao diện; chờ Actions xanh và thử trên điện thoại.
+- 29/11/2026 – T08 – Actions đỏ do lỗi kiểu ở file kiểm thử sinh bài (lần trước chưa kiểm tra kiểu file này); đã sửa, đã kiểm tra kiểu bộ sinh gồm cả file kiểm thử; chờ Actions xanh.

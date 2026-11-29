@@ -18,9 +18,7 @@ const made = [6, 7, 8, 10].flatMap((n) =>
 /** Mã các từ được luyện trong một câu có chấm điểm. */
 const wordsIn = (e: Exercise): string[] => {
   if (e.type === 'E01') return [];
-  if (e.type === 'E04') return e.wordIds;
-  if (e.type === 'E05' || e.type === 'E06') return e.wordIds;
-  return [e.wordId];
+  return 'wordIds' in e ? e.wordIds : [e.wordId];
 };
 
 describe('nội dung thật', () => {
