@@ -3,6 +3,7 @@ import pageStyles from '../../app/TabPage.module.css';
 import type { Tab } from '../../app/tabs';
 import { requestPersistentStorage } from '../../core/db/persist';
 import { BackupSection } from './BackupSection';
+import { ClipSection } from './ClipSection';
 import { CreditsSection } from './CreditsSection';
 import styles from './profile.module.css';
 import { SettingsSection } from './SettingsSection';
@@ -36,6 +37,7 @@ export function ProfilePage({ tab }: { tab: Tab }) {
           <BackupSection onRestored={reload} />
         </>
       )}
+      <ClipSection />
       <VoiceSection />
       {persisted !== null && (
         <p className={styles.note}>

@@ -1,5 +1,5 @@
 // Dịch vụ âm thanh: đọc chữ Hán bằng giọng có sẵn của máy (speechSynthesis).
-// T10 sẽ thêm bản ghi người thật, giọng máy giữ làm dự phòng.
+// Là phần dự phòng khi không có bản ghi người thật (xem player.ts).
 import { pickVoice, type VoiceInfo, type VoiceStatus } from './voices';
 
 export type Speed = 'normal' | 'slow';

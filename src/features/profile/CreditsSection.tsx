@@ -12,6 +12,14 @@ export function CreditsSection() {
         </a>{' '}
         (giấy phép MIT, © 2026 Alvaro Serrano).
       </p>
+      <p className={styles.note}>
+        Bản ghi người thật:{' '}
+        <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noreferrer">
+          hugolpz/audio-cmn
+        </a>{' '}
+        (giấy phép CC BY-SA). Từ: Yue Tan (Shtooka); âm tiết: Chen Wang; nén và đặt tên file: Hugo
+        Lopez.
+      </p>
       <p className={styles.note}>Câu ví dụ và nghĩa tiếng Việt: bản nháp do Claude soạn.</p>
     </section>
   );

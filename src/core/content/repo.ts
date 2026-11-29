@@ -16,6 +16,8 @@ const WORDS = new Map(
     .map((word) => [word.id, word]),
 );
 
+export const ALL_WORDS: readonly Word[] = [...WORDS.values()];
+
 /** Các unit theo thứ tự mã (hsk1-u01, hsk1-u02, …). */
 export const UNITS: readonly UnitFile[] = Object.values(unitFiles).sort((a, b) =>
   a.id.localeCompare(b.id),

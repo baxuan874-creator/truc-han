@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isListenPaused, LISTEN_PAUSE_MS } from '../../core/audio/listenPause';
-import { speaker } from '../../core/audio/speech';
+import { player } from '../../core/audio/player';
 import type { LessonData } from '../../core/content/repo';
 import { db } from '../../core/db/db';
 import { loadListenPause, saveListenPause } from '../../core/db/listenRepo';
@@ -103,7 +103,7 @@ export function useLesson(data: LessonData) {
 
   const pauseListening = () => {
     if (!state) return;
-    speaker.stop();
+    player.stop();
     const pausedUntil = Date.now() + LISTEN_PAUSE_MS;
     setState({ ...state, pausedUntil });
     apply(settle(state.session, pausedUntil));

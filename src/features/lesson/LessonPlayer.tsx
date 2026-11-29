@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { isListenPaused } from '../../core/audio/listenPause';
-import { speaker } from '../../core/audio/speech';
+import { player } from '../../core/audio/player';
 import type { LessonData } from '../../core/content/repo';
 import { currentExercise, progressOf, summarize } from '../../core/lesson/session';
 import { ChoiceCheck } from './ChoiceCheck';
@@ -20,7 +20,7 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
   const [leaving, setLeaving] = useState(false);
 
   // Rời bài thì ngừng đọc.
-  useEffect(() => () => speaker.stop(), []);
+  useEffect(() => () => player.stop(), []);
 
   if (!state) return <p className={styles.loading}>Đang mở bài…</p>;
   const { session, settings, pausedUntil } = state;

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import buttons from '../../app/button.module.css';
-import { speaker, type Speed } from '../../core/audio/speech';
+import { player } from '../../core/audio/player';
+import type { Speed } from '../../core/audio/speech';
 import styles from './sound.module.css';
+import { useClip } from './useClip';
 import { useVoice } from './useVoice';
 
 type Props = {
@@ -20,13 +22,16 @@ const SPEEDS: readonly { speed: Speed; icon: string; label: string; name: string
 export function SoundButtons(props: Props) {
   const { text, large = false, autoPlay = false, inVoiceSettings = false } = props;
   const { status } = useVoice();
+  const recorded = useClip(text);
+  // Không có bản ghi lẫn giọng máy thì mới là không đọc được.
+  const silent = status === 'unsupported' && !recorded;
   const [failed, setFailed] = useState(false);
   const auto = useRef(autoPlay);
 
   const play = useCallback(
     (speed: Speed) => {
       setFailed(false);
-      speaker.speak(text, speed, () => setFailed(true));
+      player.speak(text, speed, () => setFailed(true));
     },
     [text],
   );
@@ -36,18 +41,19 @@ export function SoundButtons(props: Props) {
   }, [play]);
 
   const help = inVoiceSettings ? 'Xem hướng dẫn bên dưới.' : 'Xem mục Giọng đọc ở tab Tôi.';
-  const missing = !inVoiceSettings && status === 'missing';
-  const problem =
-    !inVoiceSettings && status === 'unsupported'
-      ? 'Trình duyệt này không đọc được thành tiếng.'
-      : missing
-        ? `Máy chưa có giọng tiếng Trung. ${help}`
-        : failed && status !== 'unsupported'
-          ? `Chưa đọc được. ${help}`
-          : null;
+  // Mục Giọng đọc đã ghi sẵn tình trạng nên chỉ báo khi bấm mà không phát được.
+  const problem = silent
+    ? inVoiceSettings
+      ? null
+      : 'Trình duyệt này không đọc được thành tiếng.'
+    : !inVoiceSettings && status === 'missing' && !recorded
+      ? `Máy chưa có giọng tiếng Trung. ${help}`
+      : failed
+        ? `Chưa đọc được. ${help}`
+        : null;
 
   // Nút nhỏ chỉ là phụ nên ẩn hẳn khi không dùng được.
-  if (status === 'unsupported' && !large) return null;
+  if (silent && !large) return null;
 
   return (
     <div className={styles.sound}>
@@ -58,7 +64,7 @@ export function SoundButtons(props: Props) {
             type="button"
             className={`${buttons.button} ${styles.button}`}
             aria-label={name}
-            disabled={status === 'unsupported'}
+            disabled={silent}
             onClick={() => play(speed)}
           >
             <span aria-hidden="true">{icon}</span>

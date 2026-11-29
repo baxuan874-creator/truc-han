@@ -19,6 +19,7 @@ export function VoiceSection() {
   return (
     <section className={styles.section}>
       <h2 className={styles.heading}>Giọng đọc</h2>
+      <p className={styles.note}>Giọng máy dùng cho câu và từ chưa có bản ghi người thật.</p>
       <p>
         {STATUS[status]}
         {name ? `: ${name}` : ''}
@@ -30,13 +31,13 @@ export function VoiceSection() {
         <ol className={styles.note}>
           <li>Tăng âm lượng phần đa phương tiện và tắt Bluetooth nếu đang nối thiết bị khác.</li>
           <li>
-            Trong Cài đặt của điện thoại Android, tìm “chuyển văn bản thành giọng nói” (tên mục
-            tùy máy), chọn công cụ của Google rồi tải dữ liệu giọng Tiếng Trung (Trung Quốc).
+            Trong Cài đặt của điện thoại Android, tìm “chuyển văn bản thành giọng nói” (tên mục tùy
+            máy), chọn công cụ của Google rồi tải dữ liệu giọng Tiếng Trung (Trung Quốc).
           </li>
           <li>Đóng hẳn trình duyệt rồi mở lại app.</li>
           <li>
-            Vẫn im thì có thể trình duyệt này không hỗ trợ. Thử mở app bằng Chrome. Mỗi trình
-            duyệt giữ dữ liệu học riêng, muốn chuyển thì sao lưu rồi nhập lại.
+            Vẫn im thì có thể trình duyệt này không hỗ trợ. Thử mở app bằng Chrome. Mỗi trình duyệt
+            giữ dữ liệu học riêng, muốn chuyển thì sao lưu rồi nhập lại.
           </li>
         </ol>
       </details>

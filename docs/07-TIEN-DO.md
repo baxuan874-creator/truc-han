@@ -1,7 +1,8 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T09** (Actions xanh, nghe được tiếng Trung trên điện thoại, làm 2 bài), đạt thì đánh [x] và làm **T10**
+- Việc tiếp theo: **xác nhận T10** (Actions xanh ở cả hai kho, nghe được bản ghi người thật trên điện thoại), đạt thì đánh [x] và làm **T11**
+- Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
 - Điện thoại đang dùng: Android, dùng app bằng **Cốc Cốc** (dữ liệu học nằm trong trình duyệt này)
@@ -27,13 +28,16 @@
 - E08: nghe một từ, chọn nghĩa hoặc chữ; không có hai lựa chọn đọc giống nhau; không hỏi riêng trợ từ, hậu tố (máy dễ đọc sai khi đứng một mình). E09: nghe câu rồi xếp mảnh chữ Hán, nhận cả câu có dấu phẩy.
 - Câu nghe: pinyin chỉ hiện sau khi chấm. Mỗi bài 1–2 câu E08 và 1–2 câu E09, vẫn trong 12–16 câu.
 - "Hiện chưa nghe được": bỏ câu nghe còn lại, tắt tự đọc 15 phút (bảng `meta`, khóa `listenPausedUntil`, không vào sao lưu); câu bỏ qua chưa trả lời thì không tính điểm.
+- Kho bản ghi (T10): kho riêng `truc-han-audio` tự chép trọn bộ 64 kbps từ `hugolpz/audio-cmn` (cố định ở commit `f759a0f`), không đưa file âm thanh vào kho app. File đặt tên theo chữ Hán (`words/老师.mp3`) và âm tiết (`syllables/hao3.mp3`), không theo mã nội dung như file 04, để thêm bài mới không phải tạo lại kho. Câu tạo bằng Kokoro (T15) đặt tên sẽ quyết sau.
+- Phát âm thanh (`core/audio/player.ts`): có bản ghi trùng cả chuỗi (bỏ dấu câu hai đầu) thì phát bản ghi, chậm 0.75; không có, lỗi hoặc chờ quá 2,5 giây thì dùng giọng máy. Câu nhiều từ dùng giọng máy.
+- File đã nghe được giữ trong Cache API (`truc-han-audio-v1`), có nút "Tải để nghe offline" ở tab Tôi; không đổi cấu trúc dữ liệu người học. Khóa học nhiều unit thì đổi sang tải theo unit.
 - T12: thêm nút "Hiện chưa nói được". XP ở T19, linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
-- [~] T09  [ ] T10  [ ] T11  [ ] T12  [ ] T13  [ ] T14  [ ] T15
+- [x] T09  [~] T10  [ ] T11  [ ] T12  [ ] T13  [ ] T14  [ ] T15
 - [ ] T16  [ ] T17  [ ] T18  [ ] T19  [ ] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T27  [ ] T28  [ ] T29  → v1.0
@@ -82,6 +86,9 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/audio/` – dịch vụ âm thanh: `speech` (đọc thường, chậm), `voices` (chọn giọng), `sound` (so âm), `listenPause` (+ `speech.test.ts`)
 - `src/core/db/listenRepo.ts` – lúc hết tạm tắt câu nghe
 - `src/features/audio/` – `SoundButtons` (🔊 🐢), `useVoice`, `sound.module.css`
+- `src/core/audio/player.ts` – chọn bản ghi hay giọng máy; `clipLibrary.ts` (kho bản ghi), `clipStore.ts` (lưu offline), `clips.ts` (+ `clips.test.ts`)
+- `scripts/audio/buildStore.ts` (+ test) – tạo kho âm thanh, chạy trong Actions của kho `truc-han-audio`
+- `src/features/audio/useClip.ts`, `src/features/profile/ClipSection.tsx` – mục "Bản ghi người thật" ở tab Tôi
 - `src/features/profile/VoiceSection.tsx` – thử giọng đọc ở tab Tôi
 - `src/features/learn/` – trang Học tạm: `LearnPage`, `unfinished`
 - `src/features/lesson/` – trình làm bài (đường dẫn `#/bai/<mã bài>`): `LessonPage`, `LessonPlayer`, `useLesson`, `TopBar`, `WordCard` (E01), `ChoiceCheck` (E02, E03, E08), `MatchPairs` (E04), `TileOrder` (E05, E06, E09; `tiles.module.css`), `SkipListening`, `ClozeCheck` (E07), `FeedbackBar`, `ExitDialog`, `SummaryScreen`, `HanziText` (mỗi phần có file `.module.css`)
@@ -92,7 +99,9 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 
 ## Lỗi còn tồn
 - Trong bài chưa có thẻ ngữ pháp, hội thoại (file 03).
-- Chưa thử giọng đọc trên máy thật; chưa biết Cốc Cốc có đọc được không, cần nghe kỹ chữ đứng một mình (呢, 们).
+- Chưa nghe soát bản ghi: cần nghe kỹ 呢, 们. Từ 不客气 không có bản ghi (dùng giọng máy).
+- Bản ghi đặt tên theo chữ Hán nên chữ đa âm (了, 长, 行, 还…) có thể đọc khác âm trong bài; soát khi thêm unit (T25, T27).
+- Chưa có nút xóa bản ghi đã lưu; bản ghi đã lưu không tự tải lại nếu kho đổi file cùng tên.
 - `session.ts` và `lesson.module.css` dài hơn 200 dòng, tách khi sửa lần tới.
 - Chưa có `package-lock.json` (file khóa phiên bản của thư viện phụ), nên Actions tự chọn phiên bản thư viện phụ mỗi lần cài.
 - Kiểm tra chữ phồn thể mới dùng danh sách chữ hay gặp, chưa đầy đủ (hoàn thiện ở T25).
@@ -117,3 +126,5 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - 29/11/2026 – T08 – Actions đỏ do lỗi kiểu ở file kiểm thử sinh bài (lần trước chưa kiểm tra kiểu file này); đã sửa, đã kiểm tra kiểu bộ sinh gồm cả file kiểm thử; chờ Actions xanh.
 - 29/11/2026 – T08 – người dùng báo đạt.
 - 29/11/2026 – T09 – giao giọng máy, E08, E09, nút chưa nghe được; kiểm thử bằng bun (không có Vitest, bỏ 2 file kiểm thử cần fake-indexeddb), kiểm tra kiểu bằng khai báo thay thế, thử giao diện trên Chromium với giọng giả; chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 29/11/2026 – T09 – người dùng báo đạt.
+- 29/11/2026 – T10 – giao kho âm thanh và phát bản ghi người thật; đã chạy script tạo kho với dữ liệu thật, kiểm thử mới bằng bun, kiểm tra kiểu phần `core/audio` và script (TypeScript 6.0.2), thử mục âm thanh trên Chromium (không phải toàn app); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
