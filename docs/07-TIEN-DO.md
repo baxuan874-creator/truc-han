@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T07** (Actions xanh, làm hết 1 bài trên điện thoại), đạt thì đánh [x] và làm **T08**
+- Việc tiếp theo: **xác nhận T08** (xóa 2 file cũ, Actions xanh, làm 2 bài trên điện thoại), đạt thì đánh [x] và làm **T09**
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
 - Điện thoại đang dùng: Android, dùng app bằng **Cốc Cốc** (dữ liệu học nằm trong trình duyệt này)
@@ -21,12 +21,14 @@
 - E04: mỗi cột chạm một ô, đủ ba ô thì chấm ngay; nhầm một lần là cả câu quay lại cuối bài. Cột pinyin luôn hiện (là đề bài), nghĩa bỏ phần trong ngoặc.
 - E05, E06: chạm mảnh để thêm, chạm lại để bỏ; có 2 mảnh gây nhiễu; E06 mỗi tiếng Việt một mảnh. Câu có dấu phẩy chưa đưa vào E05, E06 vì có thể đúng nhiều thứ tự.
 - E07: che một từ mới của bài (ưu tiên từ ngữ pháp), 3–4 lựa chọn, kèm nghĩa tiếng Việt của câu.
+- Sinh bài (T08, con số ở `generator/rules.ts`): mỗi bài 12–16 câu chấm điểm (thẻ E01 không tính). Thứ tự: ôn tối đa 3 từ cũ → giới thiệu từng cặp từ rồi hỏi → ghép cặp → E07 → E06 → E05. Mỗi từ mới được luyện ít nhất 2 lần (kiểm thử tới 10 từ mới/bài); không quá 2 câu cùng dạng liền nhau; hai nghĩa trùng nhau không cùng làm lựa chọn.
+- Từ ôn đầu bài hiện chọn cố định theo bài; T16 thay bằng thẻ đến hạn.
 - T09/T12: thêm nút "Hiện chưa nghe được / chưa nói được". XP ở T19, linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
-- [x] T04  [x] T05  [x] T06  [~] T07  [ ] T08
+- [x] T04  [x] T05  [x] T06  [x] T07  [~] T08
 - [ ] T09  [ ] T10  [ ] T11  [ ] T12  [ ] T13  [ ] T14  [ ] T15
 - [ ] T16  [ ] T17  [ ] T18  [ ] T19  [ ] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
@@ -65,8 +67,10 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/app/button.module.css` – nút nổi dùng chung
 - `src/core/content/repo.ts` – nạp nội dung vào app, tìm bài
 - `src/core/lesson/exercise.ts`, `session.ts` (+ test) – kiểu bài tập, trạng thái lượt làm bài
-- `src/core/generator/demoLesson.ts` (+ test) – sinh bài giả (E01–E07)
-- `src/core/generator/sentenceExercises.ts` (+ test), `vietnamese.ts`, `random.ts` – sinh E05–E07, mảnh tiếng Việt, xáo trộn
+- `src/core/generator/lessonBuilder.ts` (+ test) – bộ sinh bài theo quy tắc; `rules.ts` (con số), `order.ts`, `practice.ts`
+- `src/core/generator/wordExercises.ts` (+ test) – sinh E02–E04
+- `src/core/generator/sentencePicker.ts`, `sentenceExercises.ts` (+ test), `vietnamese.ts`, `random.ts` – chọn câu, sinh E05–E07, mảnh tiếng Việt, xáo trộn
+- `src/core/generator/testData.ts` – nội dung giả cho kiểm thử
 - `src/core/lesson/blank.ts` – tìm chỗ trống trong câu
 - `src/core/content/meaning.ts` – nghĩa rút gọn cho ô hẹp
 - `src/core/pinyin/ruby.ts` (+ test) – ghép pinyin lên từng chữ
@@ -79,6 +83,7 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 (Actions dùng Node 24.)
 
 ## Lỗi còn tồn
+- Trong bài chưa có thẻ ngữ pháp, hội thoại (file 03) và câu nghe (T09).
 - Chưa có `package-lock.json` (file khóa phiên bản của thư viện phụ), nên Actions tự chọn phiên bản thư viện phụ mỗi lần cài.
 - Kiểm tra chữ phồn thể mới dùng danh sách chữ hay gặp, chưa đầy đủ (hoàn thiện ở T25).
 - "Nguồn dữ liệu" mới là một mục nhỏ ở tab Tôi; bổ sung khi thêm nguồn.
@@ -97,3 +102,5 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - 29/11/2026 – T06 – giao E02–E04; đã chạy kiểm thử phần tính và thử giao diện trên Chromium giả lập, chưa chạy đủ `npm run check`; chờ Actions xanh và thử trên điện thoại.
 - 29/11/2026 – T06 – người dùng báo đạt.
 - 29/11/2026 – T07 – giao E05–E07; đã chạy kiểm thử phần tính và thử giao diện trên Chromium giả lập, chưa chạy đủ `npm run check` và build; chờ Actions xanh và thử trên điện thoại.
+- 29/11/2026 – T07 – người dùng báo đạt.
+- 29/11/2026 – T08 – giao bộ sinh bài theo quy tắc; đã chạy kiểm thử phần sinh bài và lượt làm bài bằng công cụ chạy thay thế (không có Vitest), kiểm tra kiểu riêng bộ sinh; chưa chạy `npm run check`, build, giao diện; chờ Actions xanh và thử trên điện thoại.

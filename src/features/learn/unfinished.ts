@@ -1,7 +1,7 @@
 import { findLesson, UNITS } from '../../core/content/repo';
 import { db } from '../../core/db/db';
 import { loadSession } from '../../core/db/sessionRepo';
-import { buildDemoLesson } from '../../core/generator/demoLesson';
+import { buildLesson } from '../../core/generator/lessonBuilder';
 
 /** Mã các bài đang làm dở. */
 export async function loadUnfinished(): Promise<Set<string>> {
@@ -10,7 +10,7 @@ export async function loadUnfinished(): Promise<Set<string>> {
     ids.map(async (id) => {
       const data = findLesson(id);
       if (!data) return null;
-      const session = await loadSession(db, id, buildDemoLesson(data));
+      const session = await loadSession(db, id, buildLesson(data));
       // Mới mở bài mà chưa làm gì thì chưa tính là đang dở.
       return session && (session.step > 0 || session.result) ? id : null;
     }),

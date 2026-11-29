@@ -3,7 +3,7 @@ import type { LessonData } from '../../core/content/repo';
 import { db } from '../../core/db/db';
 import { clearSession, loadSession, saveSession } from '../../core/db/sessionRepo';
 import { loadSettings } from '../../core/db/settingsRepo';
-import { buildDemoLesson } from '../../core/generator/demoLesson';
+import { buildLesson } from '../../core/generator/lessonBuilder';
 import {
   advance,
   answer,
@@ -24,7 +24,7 @@ const buzz = (correct: boolean) => {
 export function useLesson(data: LessonData) {
   const { lesson } = data;
   // data giữ nguyên suốt bài (LessonPage nhớ theo mã bài).
-  const exercises = useMemo(() => buildDemoLesson(data), [data]);
+  const exercises = useMemo(() => buildLesson(data), [data]);
   const [state, setState] = useState<State | null>(null);
   const [saved, setSaved] = useState(true);
   const stepStarted = useRef(Date.now());

@@ -1,0 +1,16 @@
+// Con số của các quy tắc sinh bài (docs/01, 02). Muốn bài dài, ngắn thì chỉ sửa ở đây.
+export const RULES = {
+  /** Số câu có chấm điểm mỗi bài (thẻ E01 không tính). */
+  minGraded: 12,
+  maxGraded: 16,
+  /** Số từ cũ ôn nhanh đầu bài. */
+  reviewWords: 3,
+  /** Giới thiệu mấy từ rồi hỏi lại. */
+  wordsPerStep: 2,
+  /** Số lựa chọn của E02, E03. */
+  options: 4,
+  /** Số cặp trong một câu E04. */
+  pairs: 4,
+  /** Không quá chừng này câu cùng dạng liên tiếp. */
+  sameTypeRun: 2,
+} as const;
