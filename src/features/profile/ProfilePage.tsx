@@ -7,6 +7,7 @@ import { CreditsSection } from './CreditsSection';
 import styles from './profile.module.css';
 import { SettingsSection } from './SettingsSection';
 import { useSettings } from './useSettings';
+import { VoiceSection } from './VoiceSection';
 
 const COMING_SOON = ['Thống kê', 'Huy hiệu'];
 
@@ -35,6 +36,7 @@ export function ProfilePage({ tab }: { tab: Tab }) {
           <BackupSection onRestored={reload} />
         </>
       )}
+      <VoiceSection />
       {persisted !== null && (
         <p className={styles.note}>
           {persisted

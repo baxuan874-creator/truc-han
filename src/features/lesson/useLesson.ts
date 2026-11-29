@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isListenPaused, LISTEN_PAUSE_MS } from '../../core/audio/listenPause';
+import { speaker } from '../../core/audio/speech';
 import type { LessonData } from '../../core/content/repo';
 import { db } from '../../core/db/db';
+import { loadListenPause, saveListenPause } from '../../core/db/listenRepo';
 import { clearSession, loadSession, saveSession } from '../../core/db/sessionRepo';
 import { loadSettings } from '../../core/db/settingsRepo';
 import { buildLesson } from '../../core/generator/lessonBuilder';
@@ -9,13 +12,14 @@ import {
   answer,
   arrange,
   matchTriple,
+  skipListening,
   startSession,
   type Session,
   type Triple,
 } from '../../core/lesson/session';
 import { DEFAULT_SETTINGS, type Settings } from '../../core/settings/settings';
 
-type State = { session: Session; settings: Settings };
+type State = { session: Session; settings: Settings; pausedUntil: number };
 
 const buzz = (correct: boolean) => {
   if ('vibrate' in navigator) navigator.vibrate(correct ? 30 : [60, 60, 60]);
@@ -29,20 +33,24 @@ export function useLesson(data: LessonData) {
   const [saved, setSaved] = useState(true);
   const stepStarted = useRef(Date.now());
 
+  /** Đang tạm tắt câu nghe thì bỏ các câu đó khỏi lượt làm bài. */
+  const settle = (session: Session, pausedUntil: number) =>
+    isListenPaused(pausedUntil, Date.now()) ? skipListening(session, exercises) : session;
+
   useEffect(() => {
     let active = true;
     const fresh = () => startSession(lesson.id, exercises);
-    Promise.all([loadSettings(db), loadSession(db, lesson.id, exercises)])
-      .then(([settings, session]) => {
+    Promise.all([loadSettings(db), loadSession(db, lesson.id, exercises), loadListenPause(db)])
+      .then(([settings, session, pausedUntil]) => {
         if (!active) return;
         stepStarted.current = Date.now();
-        setState({ settings, session: session ?? fresh() });
+        setState({ settings, pausedUntil, session: settle(session ?? fresh(), pausedUntil) });
       })
       .catch(() => {
         // Không mở được dữ liệu vẫn cho học, chỉ báo là không lưu được.
         if (!active) return;
         setSaved(false);
-        setState({ settings: DEFAULT_SETTINGS, session: fresh() });
+        setState({ settings: DEFAULT_SETTINGS, pausedUntil: 0, session: fresh() });
       });
     return () => {
       active = false;
@@ -84,13 +92,23 @@ export function useLesson(data: LessonData) {
     const next = advance(state.session, exercises, Date.now() - stepStarted.current);
     if (next === state.session) return;
     stepStarted.current = Date.now();
-    apply(next);
+    // Câu nghe trả lời sai quay lại cuối bài cũng bị bỏ nếu đang tạm tắt.
+    apply(settle(next, state.pausedUntil));
   };
 
   const restart = () => {
     stepStarted.current = Date.now();
-    apply(startSession(lesson.id, exercises));
+    apply(settle(startSession(lesson.id, exercises), state?.pausedUntil ?? 0));
   };
 
-  return { exercises, state, saved, check, order, match, goNext, restart };
+  const pauseListening = () => {
+    if (!state) return;
+    speaker.stop();
+    const pausedUntil = Date.now() + LISTEN_PAUSE_MS;
+    setState({ ...state, pausedUntil });
+    apply(settle(state.session, pausedUntil));
+    saveListenPause(db, pausedUntil).catch(() => setSaved(false));
+  };
+
+  return { exercises, state, saved, check, order, match, goNext, restart, pauseListening };
 }

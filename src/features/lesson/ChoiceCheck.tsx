@@ -1,29 +1,44 @@
 import { useState } from 'react';
 import buttons from '../../app/button.module.css';
 import type { Word } from '../../core/content/types';
-import type { ChoiceExercise } from '../../core/lesson/exercise';
+import type { ChoiceExercise, ListenExercise } from '../../core/lesson/exercise';
 import type { Result } from '../../core/lesson/session';
 import type { Settings } from '../../core/settings/settings';
+import { SoundButtons } from '../audio/SoundButtons';
 import { FeedbackBar } from './FeedbackBar';
 import { HanziText } from './HanziText';
 import styles from './lesson.module.css';
+import { SkipListening } from './SkipListening';
 
 type Props = {
-  type: ChoiceExercise['type'];
+  exercise: ChoiceExercise | ListenExercise;
   word: Word;
   options: Word[];
   result: Result | null;
   settings: Settings;
   onCheck: (wordId: string) => void;
+  autoPlay: boolean; // E08: tự đọc khi vừa hiện câu
+  onSkip: () => void; // E08: chưa nghe được
   onNext: () => void;
 };
 
-/** E02 (chữ → chọn nghĩa) và E03 (nghĩa → chọn chữ). */
+/** E02 (chữ → chọn nghĩa), E03 (nghĩa → chọn chữ) và E08 (nghe → chọn chữ hoặc nghĩa). */
 export function ChoiceCheck(props: Props) {
-  const { type, word, options, result, settings, onCheck, onNext } = props;
+  const { exercise, word, options, result, settings, autoPlay, onCheck, onSkip, onNext } = props;
   const [picked, setPicked] = useState<string | null>(null);
   const selected = result?.choice ?? picked;
-  const toHanzi = type === 'E03';
+  const listening = exercise.type === 'E08';
+  const toHanzi = exercise.type === 'E08' ? exercise.ask === 'hanzi' : exercise.type === 'E03';
+  // Chế độ "chạm mới hiện" và câu nghe: pinyin chỉ hiện sau khi đã chấm.
+  const showPinyin =
+    result !== null
+      ? settings.pinyinMode !== 'hidden'
+      : settings.pinyinMode === 'always' && !listening;
+  const title = listening
+    ? `Nghe và chọn ${toHanzi ? 'chữ' : 'nghĩa'}`
+    : toHanzi
+      ? 'Chọn chữ có nghĩa này'
+      : 'Chữ này nghĩa là gì?';
 
   const mark = (id: string) => {
     if (!result) return '';
@@ -39,13 +54,16 @@ export function ChoiceCheck(props: Props) {
   return (
     <>
       <div className={styles.body}>
-        <h1 className={styles.prompt}>
-          {toHanzi ? 'Chọn chữ có nghĩa này' : 'Chữ này nghĩa là gì?'}
-        </h1>
-        {toHanzi ? (
+        <h1 className={styles.prompt}>{title}</h1>
+        {listening ? (
+          <SoundButtons text={word.hanzi} large autoPlay={autoPlay} />
+        ) : toHanzi ? (
           <p className={styles.question}>{word.vi[0]}</p>
         ) : (
-          <HanziText zh={word.hanzi} pinyin={word.pinyin} settings={settings} size="large" />
+          <>
+            <HanziText zh={word.hanzi} pinyin={word.pinyin} settings={settings} size="large" />
+            <SoundButtons text={word.hanzi} />
+          </>
         )}
         <div className={toHanzi ? styles.tiles : styles.options}>
           {options.map((option) => (
@@ -63,9 +81,7 @@ export function ChoiceCheck(props: Props) {
                     {mark(option.id)}
                     {option.hanzi}
                   </span>
-                  {/* Chế độ "chạm mới hiện": chỉ hiện sau khi đã chấm. */}
-                  {(settings.pinyinMode === 'always' ||
-                    (settings.pinyinMode === 'tap' && result)) && (
+                  {showPinyin && (
                     <span lang="zh-Latn" className={styles.tilePinyin}>
                       {option.pinyin}
                     </span>
@@ -99,6 +115,7 @@ export function ChoiceCheck(props: Props) {
           >
             Kiểm tra
           </button>
+          {listening && <SkipListening onSkip={onSkip} />}
         </div>
       )}
     </>

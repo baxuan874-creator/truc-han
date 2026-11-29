@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Word } from '../content/types';
 import { spreadTypes } from './order';
 import { testWord } from './testData';
-import { choiceFor, matchFor } from './wordExercises';
+import { choiceFor, listenFor, matchFor } from './wordExercises';
 
 const words = Array.from({ length: 8 }, (_, i) => testWord(i));
 const [first, second] = words as [Word, Word];
@@ -27,6 +27,27 @@ describe('chọn đáp án', () => {
 
   it('không đủ hai lựa chọn thì không tạo', () => {
     expect(choiceFor('E02', first, [[first, synonym]], 'x')).toBeNull();
+  });
+});
+
+describe('nghe một từ (E08)', () => {
+  // Khác chữ, khác nghĩa nhưng đọc giống từ thứ hai (như 他 và 她).
+  const homophone: Word = { ...testWord(10), pinyin: second.pinyin };
+  const particle: Word = testWord(11, 'trợ từ');
+
+  it.each(seeds)('%s: không có hai lựa chọn đọc giống nhau hoặc đồng nghĩa', (seed) => {
+    for (const ask of ['meaning', 'hanzi'] as const) {
+      const made = listenFor(ask, second, [[homophone, particle, ...words]], seed);
+      expect(made?.options).toContain(second.id);
+      expect(made?.options).not.toContain(homophone.id);
+      expect(made?.options).not.toContain(particle.id);
+      const same = listenFor(ask, first, [[synonym, ...words]], seed);
+      expect(same?.options).not.toContain(synonym.id);
+    }
+  });
+
+  it('không hỏi nghe riêng trợ từ', () => {
+    expect(listenFor('meaning', particle, [words], 'x')).toBeNull();
   });
 });
 

@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { isListenPaused } from '../../core/audio/listenPause';
+import { speaker } from '../../core/audio/speech';
 import type { LessonData } from '../../core/content/repo';
 import { currentExercise, progressOf, summarize } from '../../core/lesson/session';
 import { ChoiceCheck } from './ChoiceCheck';
@@ -13,11 +15,16 @@ import { useLesson } from './useLesson';
 import { WordCard } from './WordCard';
 
 export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () => void }) {
-  const { exercises, state, saved, check, order, match, goNext, restart } = useLesson(data);
+  const lesson = useLesson(data);
+  const { exercises, state, saved, check, order, match, goNext, restart, pauseListening } = lesson;
   const [leaving, setLeaving] = useState(false);
 
+  // Rời bài thì ngừng đọc.
+  useEffect(() => () => speaker.stop(), []);
+
   if (!state) return <p className={styles.loading}>Đang mở bài…</p>;
-  const { session, settings } = state;
+  const { session, settings, pausedUntil } = state;
+  const quiet = isListenPaused(pausedUntil, Date.now());
   const exercise = currentExercise(session, exercises);
   const findWord = (id: string) => data.known.find((w) => w.id === id);
   const wordsOf = (ids: string[]) => ids.flatMap((id) => findWord(id) ?? []);
@@ -58,7 +65,9 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
           words={data.known}
           result={session.result}
           settings={settings}
+          autoPlay={!quiet}
           onCheck={order}
+          onSkip={pauseListening}
           onNext={goNext}
         />
       );
@@ -88,17 +97,20 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
         word={word}
         example={data.sentences.find((s) => s.tokens.includes(word.hanzi))}
         settings={settings}
+        autoPlay={!quiet}
         onNext={goNext}
       />
     ) : (
       <ChoiceCheck
         key={session.step}
-        type={exercise.type}
+        exercise={exercise}
         word={word}
         options={wordsOf(exercise.options)}
         result={session.result}
         settings={settings}
+        autoPlay={!quiet}
         onCheck={check}
+        onSkip={pauseListening}
         onNext={goNext}
       />
     );
@@ -113,6 +125,11 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
       {!saved && (
         <p className={styles.warning} role="alert">
           ⚠️ Chưa lưu được tiến độ trên máy này.
+        </p>
+      )}
+      {quiet && exercise && (
+        <p className={styles.notice} role="status">
+          🔇 Câu nghe đang tắt trong 15 phút.
         </p>
       )}
       {renderStep()}

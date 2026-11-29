@@ -1,11 +1,11 @@
 // Trạng thái một lượt làm bài. Hàm thuần: nhận trạng thái cũ, trả trạng thái mới.
 import { isRecord } from '../settings/settings';
-import type { Exercise } from './exercise';
+import { isListening, type Exercise } from './exercise';
 
 /** Một bước chỉ tính tối đa chừng này, để lúc rời máy không bị cộng vào thời gian học. */
 export const MAX_STEP_MS = 120_000;
 
-/** choice: mã từ đã chọn; E05, E06: vị trí các mảnh đã xếp ("2,0,1"); E04: để trống. */
+/** choice: mã từ đã chọn; E05, E06, E09: vị trí các mảnh đã xếp ("2,0,1"); E04: để trống. */
 export type Result = { choice: string; correct: boolean };
 
 /** Một lần chạm đủ ba ô của E04: mã từ đứng sau mỗi ô. */
@@ -22,6 +22,7 @@ export type Session = {
   queue: string[]; // mã bài tập còn lại, phần tử đầu là câu đang làm
   missed: string[]; // mã bài tập đã từng trả lời sai
   missedWords: string[]; // mã từ cần ôn
+  skipped: string[]; // mã câu nghe đã bỏ vì chưa nghe được
   match: Match;
   result: Result | null; // khác null khi đang hiện thanh phản hồi
   step: number;
@@ -35,6 +36,7 @@ const signatureOf = (exercises: readonly Exercise[]) =>
       if (e.type === 'E04') return [e.id, ...e.wordIds, ...e.pinyinOrder, ...e.meaningOrder];
       if ('tiles' in e) return [e.id, e.tiles, e.answer];
       if (e.type === 'E07') return [e.id, e.blank, ...e.options];
+      if (e.type === 'E08') return [e.id, e.ask, ...e.options];
       return [e.id, ...e.options];
     }),
   );
@@ -49,6 +51,7 @@ export function startSession(lessonId: string, exercises: readonly Exercise[]): 
     queue: exercises.map((e) => e.id),
     missed: [],
     missedWords: [],
+    skipped: [],
     match: emptyMatch(),
     result: null,
     step: 0,
@@ -63,7 +66,7 @@ export function currentExercise(
   return exercises.find((e) => e.id === session.queue[0]) ?? null;
 }
 
-/** Chấm câu chọn đáp án (E02, E03, E07). Đã chấm rồi hoặc câu dạng khác thì giữ nguyên. */
+/** Chấm câu chọn đáp án (E02, E03, E07, E08). Đã chấm rồi hoặc câu dạng khác thì giữ nguyên. */
 export function answer(
   session: Session,
   exercises: readonly Exercise[],
@@ -82,7 +85,7 @@ export function answer(
 }
 
 /**
- * Chấm câu xếp mảnh (E05, E06). picks là vị trí các mảnh theo thứ tự đã xếp.
+ * Chấm câu xếp mảnh (E05, E06, E09). picks là vị trí các mảnh theo thứ tự đã xếp.
  * So theo chữ trên mảnh, nên hai mảnh giống nhau đổi chỗ vẫn đúng.
  */
 export function arrange(
@@ -91,7 +94,7 @@ export function arrange(
   picks: readonly number[],
 ): Session {
   const exercise = currentExercise(session, exercises);
-  if (!exercise || (exercise.type !== 'E05' && exercise.type !== 'E06')) return session;
+  if (!exercise || !('tiles' in exercise)) return session;
   if (session.result || picks.length === 0 || new Set(picks).size !== picks.length) return session;
   if (!picks.every((i) => exercise.tiles[i] !== undefined)) return session;
   const correct =
@@ -159,6 +162,24 @@ export function advance(
   };
 }
 
+/**
+ * Bỏ mọi câu nghe còn lại. Câu đã chấm đang hiện phản hồi thì giữ để người học đọc xong.
+ */
+export function skipListening(session: Session, exercises: readonly Exercise[]): Session {
+  const listening = new Set(exercises.filter(isListening).map((e) => e.id));
+  const head = session.queue[0];
+  const keep = session.result ? head : undefined;
+  const dropped = session.queue.filter((id) => listening.has(id) && id !== keep);
+  if (dropped.length === 0) return session;
+  const queue = session.queue.filter((id) => !dropped.includes(id));
+  return {
+    ...session,
+    queue,
+    skipped: dropped.reduce(withItem, session.skipped),
+    step: queue[0] === head ? session.step : session.step + 1,
+  };
+}
+
 /** Phần đã xong, từ 0 đến 1. Trả lời sai không làm thanh tiến lên. */
 export function progressOf(session: Session, exercises: readonly Exercise[]): number {
   if (exercises.length === 0) return 1;
@@ -172,7 +193,11 @@ export type Summary = {
 };
 
 export function summarize(session: Session, exercises: readonly Exercise[]): Summary {
-  const graded = exercises.filter((e) => e.type !== 'E01');
+  // Câu bỏ qua khi chưa trả lời lần nào thì không tính; đã sai rồi mới bỏ thì vẫn tính.
+  const graded = exercises.filter(
+    (e) =>
+      e.type !== 'E01' && (!session.skipped.includes(e.id) || session.missed.includes(e.id)),
+  );
   const missed = graded.filter((e) => session.missed.includes(e.id));
   return {
     accuracy:
@@ -203,8 +228,10 @@ export function parseSession(
   }
   if (!isRecord(raw)) return null;
   const { signature, queue, missed, missedWords, match, result, step, elapsedMs } = raw;
+  const skipped = raw['skipped'] ?? [];
   if (raw['lessonId'] !== lessonId || signature !== signatureOf(exercises)) return null;
   if (!isTextList(queue) || !isTextList(missed) || !isTextList(missedWords)) return null;
+  if (!isTextList(skipped)) return null;
   if (!isCount(step) || !isCount(elapsedMs) || !isRecord(match)) return null;
   const { done, wrong } = match;
   if (!isTextList(done) || !isTextList(wrong)) return null;
@@ -223,6 +250,7 @@ export function parseSession(
     queue,
     missed,
     missedWords,
+    skipped,
     match: { done, wrong },
     result: saved,
     step,

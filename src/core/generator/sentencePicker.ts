@@ -1,18 +1,20 @@
-// Chọn câu cho E05–E07: mỗi câu dùng một lần, ưu tiên câu giúp luyện từ mới còn ít gặp.
+// Chọn câu cho E05–E07 và E09: mỗi câu dùng một lần, ưu tiên câu giúp luyện từ mới còn ít gặp.
 import type { LessonData } from '../content/repo';
 import type { Sentence } from '../content/types';
 import type { ClozeExercise, TileExercise } from '../lesson/exercise';
 import type { Practice } from './practice';
 import { shuffle } from './random';
 import {
+  canDictate,
   canOrderChinese,
   canOrderVietnamese,
   cloze,
+  dictation,
   orderChinese,
   orderVietnamese,
 } from './sentenceExercises';
 
-export type SentenceType = 'E05' | 'E06' | 'E07';
+export type SentenceType = 'E05' | 'E06' | 'E07' | 'E09';
 export type SentenceExercise = TileExercise | ClozeExercise;
 
 type Candidate = {
@@ -20,6 +22,11 @@ type Candidate = {
   practised: string[]; // từ mới được luyện qua câu này
   rank: number; // nhỏ hơn thì được chọn trước
 };
+
+const TILES = {
+  E05: { fits: canOrderChinese, make: orderChinese },
+  E09: { fits: canDictate, make: dictation },
+} as const;
 
 /** Trả hàm lấy thêm một câu thuộc dạng yêu cầu; hết câu phù hợp thì trả null. */
 export function sentencePicker(data: LessonData, practice: Practice) {
@@ -37,14 +44,16 @@ export function sentencePicker(data: LessonData, practice: Practice) {
       const { rank, ...exercise } = made;
       return { exercise, practised: [exercise.wordId], rank };
     }
-    if (type === 'E05' ? !canOrderChinese(s) : !canOrderVietnamese(s)) return null;
-    const exercise =
-      type === 'E05' ? orderChinese(s, known, seed) : orderVietnamese(s, sentences, known, seed);
+    const chinese = type === 'E06' ? null : TILES[type];
+    if (chinese ? !chinese.fits(s) : !canOrderVietnamese(s)) return null;
+    const exercise = chinese
+      ? chinese.make(s, known, seed)
+      : orderVietnamese(s, sentences, known, seed);
     return {
       exercise,
       practised: exercise.wordIds.filter((id) => newIds.has(id)),
-      // E05 ưu tiên câu từ 3 mảnh để việc xếp có ý nghĩa.
-      rank: type === 'E05' && s.tokens.length < 3 ? 1 : 0,
+      // E05, E09 ưu tiên câu từ 3 mảnh để việc xếp có ý nghĩa.
+      rank: chinese && s.tokens.length < 3 ? 1 : 0,
     };
   };
 

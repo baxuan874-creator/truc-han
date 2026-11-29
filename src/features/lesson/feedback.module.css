@@ -37,6 +37,13 @@
   font-size: 1.0625rem;
 }
 
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .again {
   color: var(--muted);
   font-size: 0.875rem;

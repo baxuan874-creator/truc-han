@@ -1,19 +1,19 @@
 // Bộ sinh bài tập (docs/01, 02, 03). Cùng một nội dung luôn cho ra cùng một bài.
-// Thứ tự: ôn nhanh từ cũ → giới thiệu và nhận biết → ghép cặp → tạo câu.
+// Thứ tự: ôn nhanh từ cũ → giới thiệu và nhận biết → ghép cặp, nghe từ → tạo câu.
 import type { LessonData } from '../content/repo';
 import type { Word } from '../content/types';
-import type { ChoiceExercise, Exercise } from '../lesson/exercise';
+import type { ChoiceExercise, Exercise, ListenExercise } from '../lesson/exercise';
 import { spreadTypes } from './order';
 import { trackPractice, type Practice } from './practice';
 import { shuffle } from './random';
 import { RULES } from './rules';
 import { sentencePicker, type SentenceExercise, type SentenceType } from './sentencePicker';
-import { choiceFor, matchFor } from './wordExercises';
+import { choiceFor, listenFor, matchFor } from './wordExercises';
 
 /** Thứ tự chọn câu: E05 (viết) trước để bài nào cũng có. */
-const PICK_ORDER: readonly SentenceType[] = ['E05', 'E07', 'E06'];
-/** Thứ tự làm câu, từ dễ đến khó: chọn từ → ghép nghĩa → tự xếp câu tiếng Trung. */
-const PLAY_ORDER: readonly SentenceType[] = ['E07', 'E06', 'E05'];
+const PICK_ORDER: readonly SentenceType[] = ['E05', 'E07', 'E09', 'E06'];
+/** Thứ tự làm câu, từ dễ đến khó: chọn từ → ghép nghĩa → chính tả → tự xếp câu. */
+const PLAY_ORDER: readonly SentenceType[] = ['E07', 'E06', 'E09', 'E05'];
 
 type ChoiceType = ChoiceExercise['type'];
 /** Từ đứng đầu cặp hỏi E02 trước, từ thứ hai hỏi E03 trước. */
@@ -68,15 +68,35 @@ export function buildLesson(data: LessonData): Exercise[] {
   const old = known.filter((w) => !fresh.has(w.id));
   const intro = introduce(data, old, practice);
 
-  // Phần bắt buộc: mỗi dạng câu một lần và một câu ghép cặp.
+  const listening: ListenExercise[] = [];
+  /** Thêm một câu nghe, ưu tiên từ ít được luyện; câu đầu hỏi nghĩa, câu sau hỏi chữ. */
+  const listen = () => {
+    const seed = `${lesson.id}/nghe${listening.length}`;
+    const ask = listening.length % 2 === 0 ? 'meaning' : 'hanzi';
+    for (const word of practice.leastFirst(words, seed)) {
+      if (listening.some((e) => e.wordId === word.id)) continue;
+      const made = listenFor(ask, word, [known, words], `${seed}/${word.id}`);
+      if (!made) continue;
+      listening.push(made);
+      practice.add([word.id]);
+      return true;
+    }
+    return false;
+  };
+
+  // Phần bắt buộc: mỗi dạng câu một lần, một câu ghép cặp và một câu nghe từ.
   const sentences: SentenceExercise[] = compact(PICK_ORDER.map(pick));
   const firstMatch = match(1);
-  // Còn chỗ thì thêm lần lượt: ôn từ cũ, câu, ghép cặp, hỏi lại từ mới.
+  listen();
+  // Còn chỗ thì thêm lần lượt: ôn từ cũ, nghe từ, câu, ghép cặp, hỏi lại từ mới.
   const asked = intro.filter((e) => e.type !== 'E01').length;
-  let room = RULES.maxGraded - asked - sentences.length - (firstMatch ? 1 : 0);
+  const required = sentences.length + (firstMatch ? 1 : 0) + listening.length;
+  let room = RULES.maxGraded - asked - required;
 
   const review = reviewOf(lesson.id, old, Math.max(0, Math.min(RULES.reviewWords, room)));
   room -= review.length;
+
+  while (room > 0 && listening.length < RULES.listenWords && listen()) room--;
 
   for (const type of PICK_ORDER) {
     if (room <= 0) break;
@@ -104,7 +124,7 @@ export function buildLesson(data: LessonData): Exercise[] {
     ...review,
     ...intro,
     ...compact([firstMatch]),
-    ...spreadTypes(again),
+    ...spreadTypes<Exercise>([...listening, ...again]),
     ...compact([secondMatch]),
     ...PLAY_ORDER.flatMap((type) => sentences.filter((e) => e.type === type)),
   ];

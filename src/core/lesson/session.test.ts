@@ -9,6 +9,7 @@ import {
   MAX_STEP_MS,
   parseSession,
   progressOf,
+  skipListening,
   startSession,
   summarize,
   type Session,
@@ -185,5 +186,51 @@ describe('xếp mảnh (E05, E06) và điền chỗ trống (E07)', () => {
     expect(arrange(asking, list, [0])).toBe(asking);
     expect(answer(asking, list, 'w1').result?.correct).toBe(true);
     expect(answer(asking, list, 'w2').missedWords).toEqual(['w1']);
+  });
+});
+
+describe('câu nghe (E08, E09)', () => {
+  const list: Exercise[] = [
+    { id: 'n', type: 'E08', ask: 'meaning', wordId: 'w1', options: ['w1', 'w2'] },
+    { id: 'q', type: 'E02', wordId: 'w2', options: ['w2', 'w1'] },
+    {
+      id: 'x',
+      type: 'E09',
+      sentenceId: 's1',
+      tiles: ['好', '你', '我'],
+      answer: ['你', '好'],
+      wordIds: ['w1'],
+    },
+  ];
+  const begin = () => startSession('l4', list);
+
+  it('chấm E08 như câu chọn, E09 như câu xếp mảnh', () => {
+    expect(answer(begin(), list, 'w1').result?.correct).toBe(true);
+    const last = { ...begin(), queue: ['x'] };
+    expect(arrange(last, list, [1, 0]).result?.correct).toBe(true);
+  });
+
+  it('chưa nghe được: bỏ mọi câu nghe, không tính vào độ chính xác', () => {
+    const skipped = skipListening(begin(), list);
+    expect(skipped.queue).toEqual(['q']);
+    expect(skipped.skipped).toEqual(['n', 'x']);
+    expect(skipped.step).toBe(1);
+    expect(skipListening(skipped, list)).toBe(skipped);
+    const done = advance(answer(skipped, list, 'w2'), list, 0);
+    expect(done.queue).toEqual([]);
+    expect(summarize(done, list).accuracy).toBe(100);
+    expect(parseSession(JSON.stringify(skipped), 'l4', list)).toEqual(skipped);
+  });
+
+  it('câu đang hiện phản hồi được giữ; đã sai rồi mới bỏ thì vẫn tính', () => {
+    const wrong = answer(begin(), list, 'w2');
+    const kept = skipListening(wrong, list);
+    expect(kept.queue).toEqual(['n', 'q']);
+    expect(kept.result).toEqual(wrong.result);
+    expect(kept.step).toBe(wrong.step);
+    const later = skipListening(advance(kept, list, 0), list);
+    expect(later.queue).toEqual(['q']);
+    const done = advance(answer(later, list, 'w2'), list, 0);
+    expect(summarize(done, list).accuracy).toBe(50);
   });
 });

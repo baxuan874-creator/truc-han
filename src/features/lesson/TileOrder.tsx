@@ -4,9 +4,11 @@ import type { Sentence, Word } from '../../core/content/types';
 import type { TileExercise } from '../../core/lesson/exercise';
 import type { Result } from '../../core/lesson/session';
 import type { Settings } from '../../core/settings/settings';
+import { SoundButtons } from '../audio/SoundButtons';
 import { FeedbackBar } from './FeedbackBar';
 import { HanziText } from './HanziText';
 import lesson from './lesson.module.css';
+import { SkipListening } from './SkipListening';
 import styles from './tiles.module.css';
 
 type Props = {
@@ -16,19 +18,33 @@ type Props = {
   result: Result | null;
   settings: Settings;
   onCheck: (picks: number[]) => void;
+  autoPlay: boolean; // E09: tự đọc khi vừa hiện câu
+  onSkip: () => void; // E09: chưa nghe được
   onNext: () => void;
 };
 
-/** E05 (xếp câu tiếng Trung) và E06 (dịch sang tiếng Việt): chạm mảnh để thêm hoặc bỏ. */
+const TITLES: Record<TileExercise['type'], string> = {
+  E05: 'Xếp thành câu tiếng Trung',
+  E06: 'Dịch sang tiếng Việt',
+  E09: 'Nghe và xếp lại câu',
+};
+
+/**
+ * E05 (xếp câu tiếng Trung), E06 (dịch sang tiếng Việt), E09 (nghe rồi xếp):
+ * chạm mảnh để thêm hoặc bỏ.
+ */
 export function TileOrder(props: Props) {
-  const { exercise, sentence, words, result, settings, onCheck, onNext } = props;
+  const { exercise, sentence, words, result, settings, autoPlay, onCheck, onSkip, onNext } = props;
   const [picked, setPicked] = useState<number[]>([]);
   const picks = result ? result.choice.split(',').map(Number) : picked;
-  const chinese = exercise.type === 'E05';
-  // Chế độ "chạm mới hiện": chỉ hiện sau khi đã chấm.
+  const chinese = exercise.type !== 'E06';
+  const listening = exercise.type === 'E09';
+  // Chế độ "chạm mới hiện" và câu nghe: pinyin chỉ hiện sau khi đã chấm.
   const showPinyin =
     chinese &&
-    (settings.pinyinMode === 'always' || (settings.pinyinMode === 'tap' && result !== null));
+    (result !== null
+      ? settings.pinyinMode !== 'hidden'
+      : settings.pinyinMode === 'always' && !listening);
 
   const tile = (index: number, onClick: () => void, used: boolean) => {
     const text = exercise.tiles[index] ?? '';
@@ -59,13 +75,16 @@ export function TileOrder(props: Props) {
   return (
     <>
       <div className={lesson.body}>
-        <h1 className={lesson.prompt}>
-          {chinese ? 'Xếp thành câu tiếng Trung' : 'Dịch sang tiếng Việt'}
-        </h1>
-        {chinese ? (
+        <h1 className={lesson.prompt}>{TITLES[exercise.type]}</h1>
+        {listening ? (
+          <SoundButtons text={sentence.zh} large autoPlay={autoPlay} />
+        ) : chinese ? (
           <p className={lesson.question}>{sentence.vi}</p>
         ) : (
-          <HanziText zh={sentence.zh} pinyin={sentence.pinyin} settings={settings} />
+          <>
+            <HanziText zh={sentence.zh} pinyin={sentence.pinyin} settings={settings} />
+            <SoundButtons text={sentence.zh} />
+          </>
         )}
         <div className={`${styles.answer} ${verdictLook}`} role="group" aria-label="Câu của bạn">
           {picks.length === 0 && <span className={styles.empty}>Chạm các mảnh bên dưới</span>}
@@ -97,6 +116,7 @@ export function TileOrder(props: Props) {
           >
             Kiểm tra
           </button>
+          {listening && <SkipListening onSkip={onSkip} />}
         </div>
       )}
     </>

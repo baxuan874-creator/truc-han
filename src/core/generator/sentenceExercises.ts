@@ -1,4 +1,5 @@
-// Sinh E05–E07 từ câu của bài. Câu chỉ được có một đáp án đúng.
+// Sinh E05–E07 và E09 từ câu của bài. Câu chỉ được có một đáp án đúng.
+import { soundOf } from '../audio/sound';
 import type { Sentence, Word } from '../content/types';
 import { tokenRange } from '../lesson/blank';
 import type { ClozeExercise, TileExercise } from '../lesson/exercise';
@@ -20,6 +21,9 @@ const SWAPPABLE: Record<string, string[]> = {
 };
 
 export const canOrderChinese = (s: Sentence) => s.tokens.length >= 2 && !COMMA.test(s.zh);
+
+/** Nghe thì biết thứ tự nên câu có dấu phẩy vẫn dùng được. */
+export const canDictate = (s: Sentence) => s.tokens.length >= 2;
 
 export const canOrderVietnamese = (s: Sentence) => {
   const count = vietnameseTiles(s.vi).length;
@@ -68,6 +72,14 @@ export function orderChinese(
     answer: [...sentence.tokens],
     wordIds: wordIdsOf(sentence, known),
   };
+}
+
+/** E09: như E05 nhưng đề là tiếng đọc, nên mảnh nhiễu không được đọc giống mảnh đúng. */
+export function dictation(sentence: Sentence, known: readonly Word[], seed: string): TileExercise {
+  const inSentence = (w: Word) => sentence.tokens.includes(w.hanzi);
+  const sounds = new Set(known.filter(inSentence).map((w) => soundOf(w.pinyin)));
+  const usable = known.filter((w) => inSentence(w) || !sounds.has(soundOf(w.pinyin)));
+  return { ...orderChinese(sentence, usable, seed), id: `E09:${sentence.id}`, type: 'E09' };
 }
 
 /** Mảnh nhiễu tiếng Việt lấy từ các câu khác, trừ tiếng trùng nghĩa với từ trong câu. */

@@ -1,13 +1,14 @@
 import buttons from '../../app/button.module.css';
 import type { Sentence, Word } from '../../core/content/types';
 import type { Settings } from '../../core/settings/settings';
+import { SoundButtons } from '../audio/SoundButtons';
 import styles from './feedback.module.css';
 
 type Props = {
   correct: boolean;
   verdict: string;
   words?: Word[]; // từ cần nhắc lại; bỏ qua nếu không cần
-  sentence?: Sentence; // câu đáp án của E05–E07
+  sentence?: Sentence; // câu đáp án của E05–E07, E09
   settings: Settings;
   onNext: () => void;
 };
@@ -23,18 +24,24 @@ export function FeedbackBar(props: Props) {
       {(sentence || words.length > 0) && (
         <div className={styles.answers}>
           {sentence && (
-            <p className={styles.answer}>
-              {correct ? '' : 'Đáp án: '}
-              <span lang="zh-CN">{sentence.zh}</span>
-              {settings.pinyinMode === 'hidden' ? '' : ` ${sentence.pinyin}`} – {sentence.vi}
-            </p>
+            <div className={styles.row}>
+              <p className={styles.answer}>
+                {correct ? '' : 'Đáp án: '}
+                <span lang="zh-CN">{sentence.zh}</span>
+                {settings.pinyinMode === 'hidden' ? '' : ` ${sentence.pinyin}`} – {sentence.vi}
+              </p>
+              <SoundButtons text={sentence.zh} />
+            </div>
           )}
           {words.map((word) => (
-            <p key={word.id} className={styles.answer}>
-              {correct ? '' : 'Đáp án: '}
-              <span lang="zh-CN">{word.hanzi}</span>
-              {settings.pinyinMode === 'hidden' ? '' : ` ${word.pinyin}`} – {word.vi[0]}
-            </p>
+            <div key={word.id} className={styles.row}>
+              <p className={styles.answer}>
+                {correct ? '' : 'Đáp án: '}
+                <span lang="zh-CN">{word.hanzi}</span>
+                {settings.pinyinMode === 'hidden' ? '' : ` ${word.pinyin}`} – {word.vi[0]}
+              </p>
+              <SoundButtons text={word.hanzi} />
+            </div>
           ))}
         </div>
       )}

@@ -191,6 +191,23 @@
   font-weight: 600;
 }
 
+.notice {
+  margin: 0;
+  padding: 0 16px 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.skip {
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .loading,
 .missing {
   max-width: 480px;

@@ -3,8 +3,10 @@ import type { Sentence, Word } from '../content/types';
 import { tokenRange } from '../lesson/blank';
 import {
   canOrderChinese,
+  canDictate,
   canOrderVietnamese,
   cloze,
+  dictation,
   orderChinese,
   orderVietnamese,
 } from './sentenceExercises';
@@ -83,5 +85,24 @@ describe('điền chỗ trống', () => {
     expect(tokenRange('老师，您好！', ['老师', '您', '好'], 1)).toEqual({ start: 3, end: 4 });
     expect(tokenRange('好，好', ['好', '好'], 1)).toEqual({ start: 2, end: 3 });
     expect(tokenRange('你好', ['我'], 0)).toBeNull();
+  });
+});
+
+describe('nghe rồi xếp câu (E09)', () => {
+  const he: Word = { ...word('他', 'anh ấy'), pinyin: 'tā' };
+  const she: Word = { ...word('她', 'cô ấy'), pinyin: 'tā' };
+  const asked = sentence('他很好', ['他', '很', '好'], 'a');
+
+  it('nhận cả câu có dấu phẩy, bỏ câu một mảnh', () => {
+    expect(canDictate(sentence('你，好', ['你', '好'], 'a'))).toBe(true);
+    expect(canDictate(sentence('好！', ['好'], 'a'))).toBe(false);
+  });
+
+  it.each(seeds)('%s: mảnh nhiễu không đọc giống mảnh đúng', (seed) => {
+    const made = dictation(asked, [he, she, ...known], seed);
+    expect(made.id).toBe(`E09:${asked.id}`);
+    expect(made.type).toBe('E09');
+    expect(made.answer).toEqual(asked.tokens);
+    expect(made.tiles).not.toContain('她');
   });
 });

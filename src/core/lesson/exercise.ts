@@ -9,6 +9,15 @@ export type ChoiceExercise = {
   options: string[]; // mã từ, gồm cả đáp án đúng
 };
 
+/** E08: nghe một từ → chọn chữ hoặc chọn nghĩa. */
+export type ListenExercise = {
+  id: string;
+  type: 'E08';
+  ask: 'hanzi' | 'meaning';
+  wordId: string; // đáp án đúng
+  options: string[]; // mã từ, gồm cả đáp án đúng
+};
+
 /** E04: ghép bộ ba chữ – pinyin – nghĩa. Ba danh sách cùng các mã từ, khác thứ tự. */
 export type MatchExercise = {
   id: string;
@@ -18,10 +27,13 @@ export type MatchExercise = {
   meaningOrder: string[];
 };
 
-/** E05: xếp mảnh thành câu tiếng Trung. E06: xếp mảnh thành câu dịch tiếng Việt. */
+/**
+ * E05: xếp mảnh thành câu tiếng Trung. E06: xếp mảnh thành câu dịch tiếng Việt.
+ * E09: nghe câu rồi xếp lại bằng mảnh tiếng Trung (chính tả).
+ */
 export type TileExercise = {
   id: string;
-  type: 'E05' | 'E06';
+  type: 'E05' | 'E06' | 'E09';
   sentenceId: string;
   tiles: string[]; // mảnh đã xáo, gồm cả mảnh gây nhiễu
   answer: string[]; // các mảnh đúng, đúng thứ tự
@@ -41,6 +53,11 @@ export type ClozeExercise = {
 export type Exercise =
   | CardExercise
   | ChoiceExercise
+  | ListenExercise
   | MatchExercise
   | TileExercise
   | ClozeExercise;
+
+/** Câu phải nghe mới làm được. */
+export const isListening = (exercise: Exercise): boolean =>
+  exercise.type === 'E08' || exercise.type === 'E09';

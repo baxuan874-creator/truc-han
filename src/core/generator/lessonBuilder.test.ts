@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { soundOf } from '../audio/sound';
 import { findLesson, UNITS, type LessonData } from '../content/repo';
 import type { Exercise } from '../lesson/exercise';
 import { buildLesson } from './lessonBuilder';
@@ -62,12 +63,19 @@ describe.each([...real, ...made])('quy tắc sinh bài: %s', (_, data) => {
   });
 
   it('có câu viết (E05), câu tạo từ dễ đến khó và nằm cuối bài', () => {
-    const order = ['E07', 'E06', 'E05'];
+    const order = ['E07', 'E06', 'E09', 'E05'];
     const types = exercises.map((e) => e.type);
     const start = types.findIndex((t) => order.includes(t));
     const tail = types.slice(start);
     expect(tail).toContain('E05');
     expect(tail).toEqual([...tail].sort((a, b) => order.indexOf(a) - order.indexOf(b)));
+  });
+
+  it('có câu nghe từ (E08) và nghe xếp câu (E09)', () => {
+    const count = (type: string) => exercises.filter((e) => e.type === type).length;
+    expect(count('E08')).toBeGreaterThanOrEqual(1);
+    expect(count('E08')).toBeLessThanOrEqual(RULES.listenWords);
+    expect(count('E09')).toBeGreaterThanOrEqual(1);
   });
 
   it('mỗi câu tiếng Trung chỉ dùng một lần', () => {
@@ -89,8 +97,13 @@ describe.each([...real, ...made])('quy tắc sinh bài: %s', (_, data) => {
 
   it('đáp án hợp lệ', () => {
     const hanziOf = new Map(data.known.map((w) => [w.id, w.hanzi]));
+    const soundById = new Map(data.known.map((w) => [w.id, soundOf(w.pinyin)]));
     for (const e of exercises) {
-      if (e.type === 'E02' || e.type === 'E03' || e.type === 'E07') {
+      if (e.type === 'E08') {
+        const sounds = e.options.map((id) => soundById.get(id));
+        expect(new Set(sounds).size).toBe(sounds.length);
+      }
+      if (e.type === 'E02' || e.type === 'E03' || e.type === 'E07' || e.type === 'E08') {
         expect(e.options).toContain(e.wordId);
         expect(new Set(e.options).size).toBe(e.options.length);
         expect(e.options.length).toBeGreaterThanOrEqual(2);
@@ -109,7 +122,7 @@ describe.each([...real, ...made])('quy tắc sinh bài: %s', (_, data) => {
         const sentence = data.sentences.find((s) => s.id === e.sentenceId);
         expect(hanziOf.get(e.wordId)).toBe(sentence?.tokens[e.blank]);
       }
-      if (e.type === 'E05' || e.type === 'E06') {
+      if ('tiles' in e) {
         const left = [...e.tiles];
         for (const tile of e.answer) {
           expect(left).toContain(tile);
@@ -128,7 +141,8 @@ describe('bài thiếu dữ liệu', () => {
     const data = { ...testLesson(6, 0), sentences: [] };
     const types = buildLesson(data).map((e) => e.type);
     expect(types).toContain('E04');
-    expect(types.some((t) => ['E05', 'E06', 'E07'].includes(t))).toBe(false);
+    expect(types).toContain('E08');
+    expect(types.some((t) => ['E05', 'E06', 'E07', 'E09'].includes(t))).toBe(false);
   });
 
   it('một từ duy nhất thì chỉ có thẻ, không tạo câu hỏi hỏng', () => {
