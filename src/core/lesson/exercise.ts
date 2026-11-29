@@ -50,14 +50,31 @@ export type ClozeExercise = {
   options: string[]; // mã từ, gồm cả đáp án đúng
 };
 
+/** E12: đọc theo mẫu, ghi âm, nghe lại rồi tự đánh giá (không tính vào độ chính xác). */
+export type SpeakExercise = {
+  id: string;
+  type: 'E12';
+  kind: 'word' | 'sentence';
+  targetId: string; // mã từ hoặc mã câu cần đọc
+  wordIds: string[]; // từ cần ôn nếu tự thấy chưa giống
+};
+
 export type Exercise =
   | CardExercise
   | ChoiceExercise
   | ListenExercise
   | MatchExercise
   | TileExercise
-  | ClozeExercise;
+  | ClozeExercise
+  | SpeakExercise;
 
 /** Câu phải nghe mới làm được. */
 export const isListening = (exercise: Exercise): boolean =>
   exercise.type === 'E08' || exercise.type === 'E09';
+
+/** Câu phải nói mới làm được. */
+export const isSpeaking = (exercise: Exercise): boolean => exercise.type === 'E12';
+
+/** Câu máy chấm đúng sai; thẻ từ mới và câu đọc theo thì không. */
+export const isGraded = (exercise: Exercise): boolean =>
+  exercise.type !== 'E01' && exercise.type !== 'E12';

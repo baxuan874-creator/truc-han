@@ -5,11 +5,12 @@ import pageStyles from '../../app/TabPage.module.css';
 import type { Tab } from '../../app/tabs';
 import { TONE_DRILL_ID } from '../../core/phonics/drills';
 import { PAIR_GROUPS } from '../../core/phonics/pairs';
+import { SPEAK_ROUND } from '../../core/phonics/speakRound';
 import styles from './practice.module.css';
 
-const COMING_SOON = ['Đọc theo, ghi âm', 'Viết chữ', 'Trò chơi'];
+const COMING_SOON = ['Viết chữ', 'Trò chơi'];
 
-/** Tab Luyện: bảng pinyin và các lượt luyện nghe âm. */
+/** Tab Luyện: bảng pinyin, các lượt luyện nghe âm và đọc theo. */
 export function PracticePage({ tab }: { tab: Tab }) {
   useEffect(() => {
     document.title = `${tab.title} · Trúc Hán`;
@@ -35,6 +36,10 @@ export function PracticePage({ tab }: { tab: Tab }) {
       <section className={styles.section}>
         <h2 className={styles.heading}>Phân biệt cặp âm (10 câu)</h2>
         {PAIR_GROUPS.map((group) => item(`/luyen/nghe/${group.id}`, group.title, 'Luyện ▶'))}
+      </section>
+      <section className={styles.section}>
+        <h2 className={styles.heading}>Nói</h2>
+        {item('/luyen/doc', `Đọc theo, ghi âm (${SPEAK_ROUND} câu)`, 'Luyện ▶')}
       </section>
       <ul className={pageStyles.list}>
         {COMING_SOON.map((feature) => (

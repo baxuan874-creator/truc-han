@@ -1,8 +1,9 @@
 import buttons from '../../app/button.module.css';
 import type { Question } from '../../core/phonics/drills';
-import { accuracyOf, type Run } from '../../core/phonics/run';
+import type { Run } from '../../core/phonics/run';
 import { SoundButtons } from '../audio/SoundButtons';
 import lesson from '../lesson/lesson.module.css';
+import { ScoreStats } from '../lesson/ScoreStats';
 import summary from '../lesson/summary.module.css';
 import styles from './practice.module.css';
 
@@ -14,12 +15,12 @@ export function DrillSummary({ run, questions, onAgain, onLeave }: Props) {
     <>
       <div className={lesson.body}>
         <h1 className={summary.done}>🎉 Xong lượt luyện!</h1>
-        <dl className={summary.stats}>
-          <div>
-            <dt>Đúng ngay lần đầu</dt>
-            <dd>{accuracyOf(run, questions.length)}%</dd>
-          </div>
-        </dl>
+        <ScoreStats
+          graded={questions.length}
+          firstTry={questions.length - run.missed.length}
+          fixed={run.missed.length - run.gaveUp.length}
+          stillWrong={run.gaveUp.length}
+        />
         {review.length === 0 ? (
           <p className={summary.praise}>Bạn không sai câu nào. Tai thính lắm!</p>
         ) : (

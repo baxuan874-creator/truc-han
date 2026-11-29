@@ -30,6 +30,19 @@
   font-weight: 800;
 }
 
+.stats .sub {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.detail {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
 .praise {
   text-align: center;
 }

@@ -1,5 +1,5 @@
 // Bộ sinh bài tập (docs/01, 02, 03). Cùng một nội dung luôn cho ra cùng một bài.
-// Thứ tự: ôn nhanh từ cũ → giới thiệu và nhận biết → ghép cặp, nghe từ → tạo câu.
+// Thứ tự: ôn nhanh từ cũ → giới thiệu và nhận biết → ghép cặp, nghe từ → tạo câu → đọc theo.
 import type { LessonData } from '../content/repo';
 import type { Word } from '../content/types';
 import type { ChoiceExercise, Exercise, ListenExercise } from '../lesson/exercise';
@@ -8,6 +8,7 @@ import { trackPractice, type Practice } from './practice';
 import { shuffle } from './random';
 import { RULES } from './rules';
 import { sentencePicker, type SentenceExercise, type SentenceType } from './sentencePicker';
+import { speakingFor } from './speakExercises';
 import { choiceFor, listenFor, matchFor } from './wordExercises';
 
 /** Thứ tự chọn câu: E05 (viết) trước để bài nào cũng có. */
@@ -127,5 +128,6 @@ export function buildLesson(data: LessonData): Exercise[] {
     ...spreadTypes<Exercise>([...listening, ...again]),
     ...compact([secondMatch]),
     ...PLAY_ORDER.flatMap((type) => sentences.filter((e) => e.type === type)),
+    ...speakingFor(data),
   ];
 }

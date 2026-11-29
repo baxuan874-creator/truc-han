@@ -152,6 +152,28 @@ describe('phát âm thanh', () => {
     ]);
   });
 
+  it('báo phát xong để phát tiếp giọng người học; đã dừng thì thôi', async () => {
+    const { library } = setup();
+    let end = () => undefined as void;
+    const output: AudioOutput = {
+      play: (_url, _rate, _onError, onEnd) => {
+        end = onEnd;
+      },
+      stop: () => undefined,
+    };
+    const player = createPlayer(library, fakeVoices().machine, output);
+    let ended = 0;
+    const speak = () => player.speak('你', 'normal', undefined, undefined, () => ended++);
+    speak();
+    await flush();
+    end();
+    expect(ended).toBe(1);
+    speak();
+    player.stop();
+    end();
+    expect(ended).toBe(1);
+  });
+
   it('file hỏng thì đọc bằng giọng máy và bỏ file đã lưu', async () => {
     const { library, files } = setup();
     const { log, output, machine, breakFile } = fakeVoices();

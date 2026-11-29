@@ -1,7 +1,8 @@
 import buttons from '../../app/button.module.css';
 import type { Word } from '../../core/content/types';
-import { formatDuration, type Summary } from '../../core/lesson/session';
+import { formatDuration, type Summary } from '../../core/lesson/summary';
 import shared from './lesson.module.css';
+import { ScoreStats } from './ScoreStats';
 import styles from './summary.module.css';
 
 type Props = {
@@ -18,20 +19,20 @@ export function SummaryScreen({ summary, words, onRestart, onLeave }: Props) {
     <>
       <div className={shared.body}>
         <h1 className={styles.done}>🎉 Hoàn thành bài!</h1>
-        <dl className={styles.stats}>
-          {summary.accuracy !== null && (
-            <div>
-              <dt>Đúng ngay lần đầu</dt>
-              <dd>{summary.accuracy}%</dd>
-            </div>
-          )}
-          <div>
-            <dt>Thời gian</dt>
-            <dd>{formatDuration(summary.elapsedMs)}</dd>
-          </div>
-        </dl>
+        <ScoreStats
+          graded={summary.graded}
+          firstTry={summary.firstTry}
+          fixed={summary.fixed}
+          stillWrong={summary.stillWrong}
+          time={formatDuration(summary.elapsedMs)}
+        />
+        {summary.spoken.total > 0 && (
+          <p className={styles.praise}>
+            🎙 Đọc theo: bạn thấy giống mẫu {summary.spoken.good}/{summary.spoken.total} câu.
+          </p>
+        )}
         {review.length === 0 ? (
-          <p className={styles.praise}>Bạn không sai câu nào. Giỏi lắm!</p>
+          <p className={styles.praise}>Không có từ nào cần ôn. Giỏi lắm!</p>
         ) : (
           <div className={shared.card}>
             <h2 className={shared.label}>Từ cần ôn</h2>

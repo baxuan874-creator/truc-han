@@ -4,6 +4,7 @@ import { LessonPage } from '../features/lesson/LessonPage';
 import { DrillPage } from '../features/practice/DrillPage';
 import { PinyinTablePage } from '../features/practice/PinyinTablePage';
 import { PracticePage } from '../features/practice/PracticePage';
+import { SpeakPage } from '../features/practice/SpeakPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { Layout } from './Layout';
 import { TabPage } from './TabPage';
@@ -22,6 +23,7 @@ export function App() {
       <Routes>
         <Route path="/bai/:lessonId" element={<LessonPage />} />
         <Route path="/luyen/nghe/:drillId" element={<DrillPage />} />
+        <Route path="/luyen/doc" element={<SpeakPage />} />
         <Route element={<Layout />}>
           {TABS.map((tab) => (
             <Route key={tab.id} path={tab.path} element={pageFor(tab)} />

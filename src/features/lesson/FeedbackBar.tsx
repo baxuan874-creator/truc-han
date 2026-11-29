@@ -1,8 +1,10 @@
+import { useContext } from 'react';
 import buttons from '../../app/button.module.css';
 import type { Sentence, Word } from '../../core/content/types';
 import type { Settings } from '../../core/settings/settings';
 import { SoundButtons } from '../audio/SoundButtons';
 import styles from './feedback.module.css';
+import { RetriesLeft, retryText } from './retryNote';
 
 type Props = {
   correct: boolean;
@@ -16,6 +18,7 @@ type Props = {
 /** Thanh phản hồi dưới đáy: đúng/sai luôn có biểu tượng và chữ. */
 export function FeedbackBar(props: Props) {
   const { correct, verdict, words = [], sentence, settings, onNext } = props;
+  const left = useContext(RetriesLeft);
   return (
     <div className={`${styles.bar} ${correct ? styles.correct : styles.wrong}`} role="status">
       <p className={styles.verdict}>
@@ -45,7 +48,7 @@ export function FeedbackBar(props: Props) {
           ))}
         </div>
       )}
-      {!correct && <p className={styles.again}>Câu này sẽ quay lại ở cuối bài.</p>}
+      {!correct && <p className={styles.again}>{retryText(left, 'bài')}</p>}
       <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onNext}>
         Tiếp tục
       </button>

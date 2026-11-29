@@ -11,6 +11,7 @@ export type SpeechRequest = {
   rate: number;
   voice: VoiceInfo | null;
   onError: (code: string) => void;
+  onEnd: () => void;
 };
 
 /** Phần của trình duyệt mà dịch vụ cần; tách ra để kiểm thử được. */
@@ -25,6 +26,7 @@ export type SpeechEngine = {
 const HARMLESS = ['canceled', 'interrupted', 'not-allowed'];
 
 export function createSpeaker(engine: SpeechEngine | null) {
+  let turn = 0; // tăng mỗi lần đọc hoặc dừng, để bỏ tin "đọc xong" của câu đã bị ngắt
   return {
     status(): VoiceStatus {
       if (!engine) return 'unsupported';
@@ -35,9 +37,18 @@ export function createSpeaker(engine: SpeechEngine | null) {
     voiceName(): string | null {
       return (engine && pickVoice(engine.voices())?.name) ?? null;
     },
-    /** Dừng câu đang đọc rồi đọc câu mới. onFail được gọi khi không phát được. */
-    speak(text: string, speed: Speed, onFail: () => void = () => undefined): void {
+    /**
+     * Dừng câu đang đọc rồi đọc câu mới. onFail được gọi khi không phát được,
+     * onEnd khi đọc hết câu mà không bị ngắt.
+     */
+    speak(
+      text: string,
+      speed: Speed,
+      onFail: () => void = () => undefined,
+      onEnd: () => void = () => undefined,
+    ): void {
       if (!engine) return onFail();
+      const mine = ++turn;
       try {
         // Danh sách giọng có thể nạp muộn nên chọn lại mỗi lần đọc.
         const voice = pickVoice(engine.voices());
@@ -50,12 +61,16 @@ export function createSpeaker(engine: SpeechEngine | null) {
           onError: (code) => {
             if (!HARMLESS.includes(code)) onFail();
           },
+          onEnd: () => {
+            if (mine === turn) onEnd();
+          },
         });
       } catch {
         onFail();
       }
     },
     stop(): void {
+      turn++;
       engine?.cancel();
     },
     subscribe(listener: () => void): () => void {
@@ -71,13 +86,14 @@ function browserEngine(): SpeechEngine | null {
   const synth = speechSynthesis;
   return {
     voices: () => synth.getVoices(),
-    say: ({ text, lang, rate, voice, onError }) => {
+    say: ({ text, lang, rate, voice, onError, onEnd }) => {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = lang;
       utterance.rate = rate;
       // voice lấy từ chính getVoices() ở trên.
       if (voice) utterance.voice = voice as SpeechSynthesisVoice;
       utterance.onerror = (event) => onError(event.error);
+      utterance.onend = () => onEnd();
       synth.speak(utterance);
     },
     cancel: () => synth.cancel(),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { soundOf } from '../audio/sound';
 import { findLesson, UNITS, type LessonData } from '../content/repo';
-import type { Exercise } from '../lesson/exercise';
+import { isGraded, type Exercise } from '../lesson/exercise';
 import { buildLesson } from './lessonBuilder';
 import { RULES } from './rules';
 import { testLesson } from './testData';
@@ -31,7 +31,7 @@ describe('nội dung thật', () => {
 
 describe.each([...real, ...made])('quy tắc sinh bài: %s', (_, data) => {
   const exercises = buildLesson(data);
-  const graded = exercises.filter((e) => e.type !== 'E01');
+  const graded = exercises.filter(isGraded);
   const fresh = new Set(data.words.map((w) => w.id));
 
   it('cùng nội dung cho cùng bài, mã câu không trùng', () => {
@@ -62,9 +62,9 @@ describe.each([...real, ...made])('quy tắc sinh bài: %s', (_, data) => {
     }
   });
 
-  it('có câu viết (E05), câu tạo từ dễ đến khó và nằm cuối bài', () => {
+  it('có câu viết (E05), câu tạo từ dễ đến khó và nằm cuối phần chấm điểm', () => {
     const order = ['E07', 'E06', 'E09', 'E05'];
-    const types = exercises.map((e) => e.type);
+    const types = exercises.map((e) => e.type).filter((t) => t !== 'E12');
     const start = types.findIndex((t) => order.includes(t));
     const tail = types.slice(start);
     expect(tail).toContain('E05');
@@ -76,6 +76,18 @@ describe.each([...real, ...made])('quy tắc sinh bài: %s', (_, data) => {
     expect(count('E08')).toBeGreaterThanOrEqual(1);
     expect(count('E08')).toBeLessThanOrEqual(RULES.listenWords);
     expect(count('E09')).toBeGreaterThanOrEqual(1);
+  });
+
+  it('kết thúc bằng các câu đọc theo (E12), có từ và có câu', () => {
+    const speaking = exercises.slice(-RULES.speakItems);
+    expect(speaking.map((e) => e.type)).toEqual(['E12', 'E12']);
+    expect(exercises.filter((e) => e.type === 'E12').length).toBe(RULES.speakItems);
+    for (const e of speaking) {
+      if (e.type !== 'E12') continue;
+      const pool: readonly { id: string }[] = e.kind === 'word' ? data.words : data.sentences;
+      expect(pool.some((item) => item.id === e.targetId)).toBe(true);
+      expect(e.wordIds.every((id) => fresh.has(id))).toBe(true);
+    }
   });
 
   it('mỗi câu tiếng Trung chỉ dùng một lần', () => {
@@ -145,8 +157,8 @@ describe('bài thiếu dữ liệu', () => {
     expect(types.some((t) => ['E05', 'E06', 'E07', 'E09'].includes(t))).toBe(false);
   });
 
-  it('một từ duy nhất thì chỉ có thẻ, không tạo câu hỏi hỏng', () => {
+  it('một từ duy nhất thì chỉ có thẻ và đọc theo, không tạo câu hỏi hỏng', () => {
     const data = { ...testLesson(1, 0), sentences: [] };
-    expect(buildLesson(data).map((e) => e.type)).toEqual(['E01']);
+    expect(buildLesson(data).map((e) => e.type)).toEqual(['E01', 'E12']);
   });
 });

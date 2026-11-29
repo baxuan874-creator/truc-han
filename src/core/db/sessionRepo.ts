@@ -1,6 +1,7 @@
 // Bản lưu giữa chừng của bài đang làm. Để trong bảng meta (riêng máy này, không sao lưu).
 import type { Exercise } from '../lesson/exercise';
-import { parseSession, type Session } from '../lesson/session';
+import type { Session } from '../lesson/session';
+import { parseSession } from '../lesson/sessionParse';
 import type { TrucHanDb } from './db';
 
 const keyOf = (lessonId: string) => `session:${lessonId}`;

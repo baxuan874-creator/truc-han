@@ -24,7 +24,7 @@ const clashes = (type: ChoiceExercise['type'], a: Word, b: Word) =>
  * Chữ đọc riêng lẻ mà máy dễ đọc sai âm (呢, 们…) nên không đưa vào câu nghe một từ.
  */
 const UNCLEAR_ALONE = ['trợ từ', 'hậu tố'];
-const clearAlone = (word: Word) => !word.pos.some((p) => UNCLEAR_ALONE.includes(p));
+export const clearAlone = (word: Word) => !word.pos.some((p) => UNCLEAR_ALONE.includes(p));
 
 /** Đáp án đúng kèm các từ gây nhiễu, đã xáo. Không đủ hai lựa chọn thì trả null. */
 function optionsFor(

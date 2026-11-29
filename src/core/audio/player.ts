@@ -14,7 +14,7 @@ export const SYLLABLE_WAIT_MS = 8000;
 
 /** Phần phát file của trình duyệt; tách ra để kiểm thử được. */
 export type AudioOutput = {
-  play: (url: string, rate: number, onError: () => void) => void;
+  play: (url: string, rate: number, onError: () => void, onEnd: () => void) => void;
   stop: () => void;
 };
 
@@ -40,25 +40,37 @@ export function createPlayer(
     prepare(text: string): void {
       library.get(text).catch(() => undefined);
     },
-    /** source: ép người đọc hoặc máy đọc (nút nghe thử); bỏ trống thì theo cài đặt. */
+    /**
+     * source: ép người đọc hoặc máy đọc (nút nghe thử); bỏ trống thì theo cài đặt.
+     * onEnd: gọi khi phát hết mà không bị ngắt.
+     */
     speak(
       text: string,
       speed: Speed,
       onFail: () => void = () => undefined,
       source: VoiceSource = preferred(),
+      onEnd: () => void = () => undefined,
     ): void {
       stop();
       const mine = turn;
+      const ended = () => {
+        if (mine === turn) onEnd();
+      };
       // Giọng máy chỉ đọc được chữ Hán, không đọc được âm tiết viết bằng pinyin.
       const syllable = isSyllableKey(clipKey(text));
-      const fallback = syllable ? onFail : () => machine.speak(text, speed, onFail);
+      const fallback = syllable ? onFail : () => machine.speak(text, speed, onFail, ended);
       if (!output || (!syllable && source === 'machine')) return fallback();
       const playClip = (url: string) =>
-        output.play(url, CLIP_RATES[speed], () => {
-          if (mine !== turn) return;
-          library.forget(text);
-          fallback();
-        });
+        output.play(
+          url,
+          CLIP_RATES[speed],
+          () => {
+            if (mine !== turn) return;
+            library.forget(text);
+            fallback();
+          },
+          ended,
+        );
 
       const found = library.lookup(text);
       if (found === null) return fallback();
@@ -83,7 +95,7 @@ function browserOutput(): AudioOutput | null {
   // Dùng lại một thẻ audio: Safari chỉ mở tiếng cho thẻ đã được người dùng chạm.
   let audio: HTMLAudioElement | null = null;
   return {
-    play(url, rate, onError) {
+    play(url, rate, onError, onEnd) {
       const element = (audio ??= new Audio());
       let failed = false;
       const fail = () => {
@@ -92,6 +104,7 @@ function browserOutput(): AudioOutput | null {
         onError();
       };
       element.onerror = fail;
+      element.onended = onEnd;
       element.src = url;
       // Đổi src làm tốc độ quay về mặc định nên đặt cả hai.
       element.defaultPlaybackRate = rate;
@@ -105,6 +118,7 @@ function browserOutput(): AudioOutput | null {
     stop() {
       if (!audio) return;
       audio.onerror = null;
+      audio.onended = null;
       audio.pause();
     },
   };

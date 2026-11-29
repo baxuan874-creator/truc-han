@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T11** (Actions xanh, bảng pinyin chạm nghe được, đổi người đọc / máy đọc được), đạt thì đánh [x] và làm **T12**
+- Việc tiếp theo: **xác nhận T12** (Actions xanh, ghi âm rồi nghe lại giọng mình trên Cốc Cốc, câu sai chỉ quay lại 2 lần), đạt thì đánh [x] và làm **T13**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -18,8 +18,8 @@
 - Nội dung: câu và tên riêng (`names`) nằm trong file unit; mã `s:hsk1-u01-001`, `g:hsk1-...`; thanh nhẹ trong mã từ ghi số 5.
 - Pinyin được đối chiếu với danh sách đề cương và pinyin của từng từ; chưa dùng pinyin-pro.
 - Bài đang làm dở lưu ở bảng `meta` (khóa `session:<mã bài>`), riêng máy này, không vào sao lưu; chưa đổi cấu trúc dữ liệu.
-- Câu sai quay về cuối bài; "đúng ngay lần đầu" tính theo lượt trả lời đầu tiên.
-- E04: mỗi cột chạm một ô, đủ ba ô thì chấm ngay; nhầm một lần là cả câu quay lại cuối bài. Cột pinyin luôn hiện (là đề bài), nghĩa bỏ phần trong ngoặc.
+- Câu sai quay về cuối bài tối đa **2 lần** (làm tối đa 3 lượt, con số ở `lesson/retry.ts`), áp dụng cả lượt luyện âm; "đúng ngay lần đầu" tính theo lượt trả lời đầu tiên. Cuối bài hiện %, số câu đúng/tổng, số câu làm lại đúng và vẫn chưa đúng (đổi ở T12 theo yêu cầu người dùng).
+- E04: mỗi cột chạm một ô, đủ ba ô thì chấm ngay; nhầm một lần là tính sai cả câu. Cột pinyin luôn hiện (là đề bài), nghĩa bỏ phần trong ngoặc.
 - E05, E06: chạm mảnh để thêm, chạm lại để bỏ; có 2 mảnh gây nhiễu; E06 mỗi tiếng Việt một mảnh. Câu có dấu phẩy chưa đưa vào E05, E06 vì có thể đúng nhiều thứ tự.
 - E07: che một từ mới của bài (ưu tiên từ ngữ pháp), 3–4 lựa chọn, kèm nghĩa tiếng Việt của câu.
 - Sinh bài (T08, con số ở `generator/rules.ts`): mỗi bài 12–16 câu chấm điểm (thẻ E01 không tính). Thứ tự: ôn tối đa 3 từ cũ → giới thiệu từng cặp từ rồi hỏi → ghép cặp → E07 → E06 → E05. Mỗi từ mới được luyện ít nhất 2 lần (kiểm thử tới 10 từ mới/bài); không quá 2 câu cùng dạng liền nhau; hai nghĩa trùng nhau không cùng làm lựa chọn.
@@ -33,14 +33,18 @@
 - File đã nghe được giữ trong Cache API (`truc-han-audio-v1`), có nút "Tải để nghe offline" ở tab Tôi; không đổi cấu trúc dữ liệu người học. Khóa học nhiều unit thì đổi sang tải theo unit.
 - Người đọc / máy đọc (T11): cài đặt `voiceSource` (mặc định người đọc). Người đọc: bản ghi, thiếu thì giọng máy. Máy đọc: giọng điện thoại cho từ và câu. Âm tiết lẻ luôn là bản ghi người thật vì giọng máy chỉ đọc được chữ Hán. File sao lưu lên loại 2, vẫn nhập được file loại 1.
 - Bảng pinyin (T11): chọn nhóm phụ âm đầu, chạm âm nghe thanh 1, đổi thanh ở khung dưới; có đủ bốn thanh cho mọi âm dù vài tổ hợp không có chữ thật. Bản ghi jù trong kho nguồn tên là `jv4`.
-- E10, E11 (T11): lượt 10 câu ở tab Luyện, câu sai quay lại cuối, không lưu giữa chừng, chưa tính XP; đưa vào bài học khi làm chặng phát âm (T26). E10: 6–10 âm tiết lẻ, tối đa 4 từ hai chữ (bỏ từ có 3+3, 一, 不; thanh nhẹ giữ nguyên). E11: 6 nhóm cặp âm, hai âm trong cặp cùng thanh, chấm xong chạm ô để nghe so sánh.
-- T12: thêm nút "Hiện chưa nói được". XP ở T19, linh vật ở T20.
+- E10, E11 (T11): lượt 10 câu ở tab Luyện, câu sai quay lại cuối (tối đa 2 lần), không lưu giữa chừng, chưa tính XP; đưa vào bài học khi làm chặng phát âm (T26). E10: 6–10 âm tiết lẻ, tối đa 4 từ hai chữ (bỏ từ có 3+3, 一, 不; thanh nhẹ giữ nguyên). E11: 6 nhóm cặp âm, hai âm trong cặp cùng thanh, chấm xong chạm ô để nghe so sánh.
+- E12 (T12): mỗi bài thêm 2 câu đọc theo ở cuối (1 từ, 1 câu), ngoài 12–16 câu chấm điểm; người học tự đánh giá "giống / chưa giống", không tính vào %, chưa giống thì từ mới vào danh sách cần ôn. Câu sai làm lại vẫn xếp sau cùng, tức là sau câu đọc theo.
+- Ghi âm (T12): MediaRecorder, tối đa 15 giây, chỉ giữ trong bộ nhớ (không lưu, không gửi đi), sang câu khác là xóa. "Hiện chưa nói được" tắt câu nói 15 phút (bảng `meta`, khóa `speakPausedUntil`, không vào sao lưu).
+- Tab Luyện có lượt "Đọc theo" 8 câu (`#/luyen/doc`), không lưu, chưa tính XP.
+- Đường cao độ và gợi ý thanh để T14. Dòng "đọc thành" (biến điệu) và mẹo đặt lưỡi chưa làm.
+- XP ở T19, linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
-- [x] T09  [x] T10  [~] T11  [ ] T12  [ ] T13  [ ] T14  [ ] T15
+- [x] T09  [x] T10  [x] T11  [~] T12  [ ] T13  [ ] T14  [ ] T15
 - [ ] T16  [ ] T17  [ ] T18  [ ] T19  [ ] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T27  [ ] T28  [ ] T29  → v1.0
@@ -77,7 +81,7 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/features/profile/` – trang Tôi: `ProfilePage`, `SettingsSection`, `BackupSection`, `CreditsSection`, `ChoiceGroup`, `useSettings`, `useBackup`, `downloadFile`, `profile.module.css`
 - `src/app/button.module.css` – nút nổi dùng chung
 - `src/core/content/repo.ts` – nạp nội dung vào app, tìm bài
-- `src/core/lesson/exercise.ts`, `session.ts` (+ test) – kiểu bài tập, trạng thái lượt làm bài
+- `src/core/lesson/exercise.ts`, `session.ts` (+ test) – kiểu bài tập, trạng thái lượt làm bài; `retry` (giới hạn làm lại), `summary` (tổng kết), `sessionParse`, `signature` (đọc bản lưu)
 - `src/core/generator/lessonBuilder.ts` (+ test) – bộ sinh bài theo quy tắc; `rules.ts` (con số), `order.ts`, `practice.ts`
 - `src/core/generator/wordExercises.ts` (+ test) – sinh E02–E04, E08
 - `src/core/generator/sentencePicker.ts`, `sentenceExercises.ts` (+ test), `vietnamese.ts`, `random.ts` – chọn câu, sinh E05–E07, E09, mảnh tiếng Việt, xáo trộn
@@ -87,7 +91,12 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/pinyin/ruby.ts` (+ test) – ghép pinyin lên từng chữ
 - `src/core/db/sessionRepo.ts` (+ test) – lưu bài đang làm dở
 - `src/core/audio/` – dịch vụ âm thanh: `speech` (đọc thường, chậm), `voices` (chọn giọng), `sound` (so âm), `listenPause` (+ `speech.test.ts`)
-- `src/core/db/listenRepo.ts` – lúc hết tạm tắt câu nghe
+- `src/core/db/listenRepo.ts` – lúc hết tạm tắt câu nghe, câu nói
+- `src/core/audio/recorder.ts` (+ test) – ghi âm
+- `src/core/generator/speakExercises.ts` – sinh E12; `src/core/phonics/speakRound.ts` (+ test) – lượt đọc theo
+- `src/features/speak/` – `SpeakPanel` (màn E12), `useRecorder`, `speak.module.css`
+- `src/features/practice/SpeakPage.tsx`, `SpeakPlayer.tsx` – lượt đọc theo ở tab Luyện
+- `src/features/lesson/ScoreStats.tsx` (điểm cuối bài), `retryNote.ts` (báo còn mấy lần làm lại)
 - `src/features/audio/` – `SoundButtons` (🔊 🐢), `useVoice`, `sound.module.css`
 - `src/core/audio/player.ts` – chọn bản ghi hay giọng máy; `clipLibrary.ts` (kho bản ghi), `clipStore.ts` (lưu offline), `clips.ts` (+ `clips.test.ts`)
 - `scripts/audio/buildStore.ts` (+ test) – tạo kho âm thanh, chạy trong Actions của kho `truc-han-audio`
@@ -110,7 +119,8 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - Gợi ý phát âm trong bảng pinyin là so sánh gần đúng, chưa được người bản ngữ soát.
 - Bản ghi đặt tên theo chữ Hán nên chữ đa âm (了, 长, 行, 还…) có thể đọc khác âm trong bài; soát khi thêm unit (T25, T27).
 - Chưa có nút xóa bản ghi đã lưu; bản ghi đã lưu không tự tải lại nếu kho đổi file cùng tên.
-- `session.ts` và `lesson.module.css` dài hơn 200 dòng, tách khi sửa lần tới.
+- `session.ts` (214 dòng) và `lesson.module.css` hơi dài, tách tiếp khi sửa lần tới.
+- Ghi âm chưa thử trên máy thật (Cốc Cốc, Android); câu dài đọc bằng giọng máy nên "Mẫu rồi mình" phụ thuộc máy có báo đọc xong.
 - Chưa có `package-lock.json` (file khóa phiên bản của thư viện phụ), nên Actions tự chọn phiên bản thư viện phụ mỗi lần cài.
 - Kiểm tra chữ phồn thể mới dùng danh sách chữ hay gặp, chưa đầy đủ (hoàn thiện ở T25).
 - "Nguồn dữ liệu" mới là một mục nhỏ ở tab Tôi; bổ sung khi thêm nguồn.
@@ -138,3 +148,5 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - 29/11/2026 – T10 – giao kho âm thanh và phát bản ghi người thật; đã chạy script tạo kho với dữ liệu thật, kiểm thử mới bằng bun, kiểm tra kiểu phần `core/audio` và script (TypeScript 6.0.2), thử mục âm thanh trên Chromium (không phải toàn app); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 30/11/2026 – T10 – người dùng báo đạt.
 - 30/11/2026 – T11 – giao chọn người đọc / máy đọc, bảng pinyin, E10, E11; kiểm thử bằng bun (không có Vitest, bỏ 2 file kiểm thử cần fake-indexeddb), kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế, đối chiếu đủ tên bản ghi âm tiết với kho nguồn, thử giao diện trên Chromium (bộ chuyển trang, cơ sở dữ liệu, giọng đọc và âm thanh đều giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 30/11/2026 – T11 – người dùng báo đạt.
+- 30/11/2026 – T12 – giao ghi âm đọc theo (E12), giới hạn làm lại 2 lần, điểm cuối bài; 401 kiểm thử đạt bằng bun (không có Vitest, bỏ 2 file kiểm thử cần fake-indexeddb), kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế, thử giao diện trên Chromium với micro giả (bộ chuyển trang, cơ sở dữ liệu giả, không có giọng đọc); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.

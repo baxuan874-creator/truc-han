@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
-import { isListenPaused } from '../../core/audio/listenPause';
+import { isPaused } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
 import type { LessonData } from '../../core/content/repo';
-import { currentExercise, progressOf, summarize } from '../../core/lesson/session';
+import { retriesLeft } from '../../core/lesson/retry';
+import { currentExercise } from '../../core/lesson/session';
+import { progressOf, summarize } from '../../core/lesson/summary';
+import { SpeakPanel } from '../speak/SpeakPanel';
 import { ChoiceCheck } from './ChoiceCheck';
 import { ClozeCheck } from './ClozeCheck';
 import { ExitDialog } from './ExitDialog';
 import styles from './lesson.module.css';
 import { MatchPairs } from './MatchPairs';
+import { RetriesLeft } from './retryNote';
 import { SummaryScreen } from './SummaryScreen';
 import { TileOrder } from './TileOrder';
 import { TopBar } from './TopBar';
@@ -16,15 +20,16 @@ import { WordCard } from './WordCard';
 
 export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () => void }) {
   const lesson = useLesson(data);
-  const { exercises, state, saved, check, order, match, goNext, restart, pauseListening } = lesson;
+  const { exercises, state, saved, check, order, match, goNext, rate, restart, pause } = lesson;
   const [leaving, setLeaving] = useState(false);
 
   // Rời bài thì ngừng đọc.
   useEffect(() => () => player.stop(), []);
 
   if (!state) return <p className={styles.loading}>Đang mở bài…</p>;
-  const { session, settings, pausedUntil } = state;
-  const quiet = isListenPaused(pausedUntil, Date.now());
+  const { session, settings, pauses } = state;
+  const quiet = isPaused(pauses.listen, Date.now());
+  const mute = isPaused(pauses.speak, Date.now());
   const exercise = currentExercise(session, exercises);
   const findWord = (id: string) => data.known.find((w) => w.id === id);
   const wordsOf = (ids: string[]) => ids.flatMap((id) => findWord(id) ?? []);
@@ -37,6 +42,25 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
           words={data.known}
           onRestart={restart}
           onLeave={onLeave}
+        />
+      );
+    }
+    if (exercise.type === 'E12') {
+      const word = exercise.kind === 'word' ? findWord(exercise.targetId) : undefined;
+      const sentence = data.sentences.find((s) => s.id === exercise.targetId);
+      const target = word
+        ? { zh: word.hanzi, pinyin: word.pinyin, meaning: word.vi[0] ?? '' }
+        : sentence && { zh: sentence.zh, pinyin: sentence.pinyin, meaning: sentence.vi };
+      if (!target) return null;
+      return (
+        <SpeakPanel
+          key={session.step}
+          {...target}
+          settings={settings}
+          autoPlay={!quiet}
+          skipLabel="Hiện chưa nói được"
+          onSkip={() => pause('speak')}
+          onRate={rate}
         />
       );
     }
@@ -67,7 +91,7 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
           settings={settings}
           autoPlay={!quiet}
           onCheck={order}
-          onSkip={pauseListening}
+          onSkip={() => pause('listen')}
           onNext={goNext}
         />
       );
@@ -110,7 +134,7 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
         settings={settings}
         autoPlay={!quiet}
         onCheck={check}
-        onSkip={pauseListening}
+        onSkip={() => pause('listen')}
         onNext={goNext}
       />
     );
@@ -132,7 +156,14 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
           🔇 Câu nghe đang tắt trong 15 phút.
         </p>
       )}
-      {renderStep()}
+      {mute && exercise && (
+        <p className={styles.notice} role="status">
+          🤐 Câu nói đang tắt trong 15 phút.
+        </p>
+      )}
+      <RetriesLeft value={retriesLeft(session.retries[exercise?.id ?? ''] ?? 0)}>
+        {renderStep()}
+      </RetriesLeft>
       {leaving && <ExitDialog saved={saved} onStay={() => setLeaving(false)} onLeave={onLeave} />}
     </div>
   );

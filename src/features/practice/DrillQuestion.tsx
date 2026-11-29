@@ -5,6 +5,7 @@ import type { Question, SoundOption } from '../../core/phonics/drills';
 import { SoundButtons } from '../audio/SoundButtons';
 import feedback from '../lesson/feedback.module.css';
 import lesson from '../lesson/lesson.module.css';
+import { retryText } from '../lesson/retryNote';
 import styles from './practice.module.css';
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
   tip: string; // mẹo của nhóm cặp âm, hiện khi trả lời sai
   choice: string | null; // khác null khi đã chấm
   onCheck: (label: string) => void;
+  retriesLeft: number;
   onNext: () => void;
 };
 
@@ -21,7 +23,8 @@ const titleOf = (question: Question) => {
 };
 
 /** E10, E11. Chấm xong thì chạm vào từng ô để nghe so sánh. */
-export function DrillQuestion({ question, tip, choice, onCheck, onNext }: Props) {
+export function DrillQuestion(props: Props) {
+  const { question, tip, choice, retriesLeft, onCheck, onNext } = props;
   const [picked, setPicked] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const graded = choice !== null;
@@ -94,7 +97,7 @@ export function DrillQuestion({ question, tip, choice, onCheck, onNext }: Props)
             {word && ` – ${word.vi[0]}`}
           </p>
           {!correct && tip && <p className={feedback.again}>💡 {tip}</p>}
-          {!correct && <p className={feedback.again}>Câu này sẽ quay lại ở cuối lượt.</p>}
+          {!correct && <p className={feedback.again}>{retryText(retriesLeft, 'lượt')}</p>}
           <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onNext}>
             Tiếp tục
           </button>

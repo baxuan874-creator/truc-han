@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isListenPaused, LISTEN_PAUSE_MS } from './listenPause';
+import { isPaused, PAUSE_MS } from './listenPause';
 import { soundOf } from './sound';
 import { createSpeaker, RATES, type SpeechEngine, type SpeechRequest } from './speech';
 import { mandarinRank, pickVoice, type VoiceInfo } from './voices';
@@ -90,6 +90,19 @@ describe('đọc thành tiếng', () => {
     expect(fails).toBe(1);
   });
 
+  it('báo đọc xong, trừ câu đã bị ngắt', () => {
+    const { engine, said } = fakeEngine([]);
+    const speaker = createSpeaker(engine);
+    const ended: string[] = [];
+    speaker.speak('一', 'normal', undefined, () => ended.push('一'));
+    speaker.speak('二', 'normal', undefined, () => ended.push('二'));
+    said[0]?.onEnd();
+    said[1]?.onEnd();
+    speaker.stop();
+    said[1]?.onEnd();
+    expect(ended).toEqual(['二']);
+  });
+
   it('trình duyệt không hỗ trợ thì báo ngay', () => {
     const speaker = createSpeaker(null);
     let fails = 0;
@@ -107,10 +120,10 @@ describe('âm và thời gian tạm tắt', () => {
 
   it('tắt đúng 15 phút', () => {
     const now = 1_000_000;
-    const until = now + LISTEN_PAUSE_MS;
-    expect(isListenPaused(until, now)).toBe(true);
-    expect(isListenPaused(until, until)).toBe(false);
-    expect(isListenPaused(0, now)).toBe(false);
-    expect(isListenPaused(until, now - 3_600_000)).toBe(false);
+    const until = now + PAUSE_MS;
+    expect(isPaused(until, now)).toBe(true);
+    expect(isPaused(until, until)).toBe(false);
+    expect(isPaused(0, now)).toBe(false);
+    expect(isPaused(until, now - 3_600_000)).toBe(false);
   });
 });

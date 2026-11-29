@@ -4,6 +4,7 @@ import type { Word } from '../content/types';
 import { splitSyllables, toneOf } from '../pinyin/pinyin';
 import { buildDrill, DRILL_SIZE, pairDrill, toneDrill, wordQuestion } from './drills';
 import { PAIR_GROUPS } from './pairs';
+import { MAX_RETRIES } from '../lesson/retry';
 import { accuracyOf, choose, currentQuestion, nextQuestion, startRun } from './run';
 import { audioKey, markTone, SYLLABLE_GROUPS, TONES } from './syllables';
 
@@ -125,6 +126,19 @@ describe('lượt luyện', () => {
   it('mã lạ thì không có bài', () => {
     expect(buildDrill('khong-co', WORDS, 's')).toBeNull();
     expect(buildDrill('thanh-dieu', WORDS, 's')?.questions).toHaveLength(DRILL_SIZE);
+  });
+
+  it('câu sai chỉ quay lại một số lần rồi lượt kết thúc', () => {
+    const questions = pairDrill(PAIR_GROUPS[0]!, 'c').slice(0, 1);
+    const wrong = questions[0]!.options.find((o) => o.label !== questions[0]!.answer)!.label;
+    let run = startRun(1);
+    for (let i = 0; i <= MAX_RETRIES; i++) {
+      expect(run.queue).toEqual([0]);
+      run = nextQuestion(choose(run, questions, wrong), questions);
+    }
+    expect(run.queue).toEqual([]);
+    expect(run.gaveUp).toEqual([0]);
+    expect(accuracyOf(run, 1)).toBe(0);
   });
 
   it('câu sai quay lại cuối, điểm tính theo lần đầu', () => {

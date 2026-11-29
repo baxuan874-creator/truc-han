@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { player } from '../../core/audio/player';
+import { retriesLeft } from '../../core/lesson/retry';
 import type { Drill } from '../../core/phonics/drills';
 import { choose, currentQuestion, nextQuestion, startRun } from '../../core/phonics/run';
 import { ExitDialog } from '../lesson/ExitDialog';
@@ -40,6 +41,7 @@ export function DrillPlayer({ drill, onAgain, onLeave }: Props) {
           question={question}
           tip={tip}
           choice={run.choice}
+          retriesLeft={retriesLeft(run.retries[run.queue[0] ?? 0] ?? 0)}
           onCheck={check}
           onNext={() => setRun(nextQuestion(run, questions))}
         />
