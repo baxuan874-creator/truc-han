@@ -1,0 +1,36 @@
+import { useCallback, useEffect, useState } from 'react';
+import { db } from '../../core/db/db';
+import { loadSettings, saveSettings } from '../../core/db/settingsRepo';
+import type { Settings } from '../../core/settings/settings';
+import { applyTheme } from '../../core/settings/theme';
+
+export function useSettings() {
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [error, setError] = useState('');
+
+  const show = useCallback((next: Settings) => {
+    applyTheme(next.theme);
+    setSettings(next);
+    setError('');
+  }, []);
+
+  const reload = useCallback(
+    () =>
+      loadSettings(db)
+        .then(show)
+        .catch(() => setError('Không mở được dữ liệu. Tab ẩn danh có thể chặn việc lưu.')),
+    [show],
+  );
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  const update = (patch: Partial<Settings>) => {
+    saveSettings(db, patch)
+      .then(show)
+      .catch(() => setError('Chưa lưu được. Hãy kiểm tra bộ nhớ máy rồi thử lại.'));
+  };
+
+  return { settings, error, update, reload };
+}

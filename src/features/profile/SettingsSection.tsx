@@ -1,0 +1,53 @@
+import type { Settings } from '../../core/settings/settings';
+import { ChoiceGroup } from './ChoiceGroup';
+import styles from './profile.module.css';
+
+type Props = { settings: Settings; onChange: (patch: Partial<Settings>) => void };
+
+export function SettingsSection({ settings, onChange }: Props) {
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.heading}>Cài đặt</h2>
+      <ChoiceGroup
+        legend="Giao diện"
+        value={settings.theme}
+        onChange={(theme) => onChange({ theme })}
+        options={[
+          { value: 'system', label: 'Theo máy' },
+          { value: 'light', label: 'Sáng' },
+          { value: 'dark', label: 'Tối' },
+        ]}
+      />
+      <p className={styles.note}>Ba mục dưới được lưu sẵn, có tác dụng khi app có bài học.</p>
+      <ChoiceGroup
+        legend="Mục tiêu mỗi ngày"
+        value={settings.dailyGoal}
+        onChange={(dailyGoal) => onChange({ dailyGoal })}
+        options={[
+          { value: 20, label: '20 XP' },
+          { value: 30, label: '30 XP' },
+          { value: 50, label: '50 XP' },
+        ]}
+      />
+      <ChoiceGroup
+        legend="Pinyin"
+        value={settings.pinyinMode}
+        onChange={(pinyinMode) => onChange({ pinyinMode })}
+        options={[
+          { value: 'always', label: 'Luôn hiện' },
+          { value: 'tap', label: 'Chạm mới hiện' },
+          { value: 'hidden', label: 'Ẩn' },
+        ]}
+      />
+      <ChoiceGroup
+        legend="Màu thanh điệu"
+        value={settings.toneColors ? 'on' : 'off'}
+        onChange={(value) => onChange({ toneColors: value === 'on' })}
+        options={[
+          { value: 'on', label: 'Bật' },
+          { value: 'off', label: 'Tắt' },
+        ]}
+      />
+    </section>
+  );
+}

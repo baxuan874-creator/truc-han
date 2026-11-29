@@ -1,0 +1,61 @@
+import type { ChangeEvent } from 'react';
+import { backupStatus } from '../../core/backup/reminder';
+import styles from './profile.module.css';
+import { useBackup } from './useBackup';
+
+export function BackupSection({ onRestored }: { onRestored: () => Promise<void> }) {
+  const backup = useBackup(onRestored);
+  const status = backup.last === undefined ? null : backupStatus(backup.last, new Date());
+
+  const pick = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Xóa lựa chọn để chọn lại cùng một file vẫn chạy.
+    event.target.value = '';
+    if (file) void backup.chooseFile(file);
+  };
+
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.heading}>Sao lưu</h2>
+      {status && (
+        <p className={status.due ? styles.warning : styles.note}>
+          {status.due ? '⚠️ ' : '✓ '}
+          {status.text}
+        </p>
+      )}
+      <button
+        type="button"
+        className={`${styles.button} ${styles.primary}`}
+        onClick={() => void backup.exportFile()}
+      >
+        Tạo file sao lưu
+      </button>
+      <label className={styles.button}>
+        Chọn file để khôi phục
+        {/* Không lọc đuôi file: vài máy Android làm mờ file .json. */}
+        <input className={styles.radio} type="file" onChange={pick} />
+      </label>
+
+      {backup.pending && (
+        <div className={styles.confirm}>
+          <p>
+            File tạo lúc {new Date(backup.pending.createdAt).toLocaleString('vi-VN')}. Khôi phục sẽ
+            thay dữ liệu hiện tại bằng dữ liệu trong file.
+          </p>
+          <button type="button" className={styles.button} onClick={backup.cancelRestore}>
+            Hủy
+          </button>
+          <button
+            type="button"
+            className={`${styles.button} ${styles.primary}`}
+            onClick={() => void backup.confirmRestore()}
+          >
+            Khôi phục
+          </button>
+        </div>
+      )}
+
+      <p role="status">{backup.message}</p>
+    </section>
+  );
+}

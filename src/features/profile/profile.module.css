@@ -1,0 +1,136 @@
+.section {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.section p {
+  margin: 0;
+}
+
+.section p:empty {
+  display: none;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex: 1 1 84px;
+}
+
+/* Ẩn ô gốc nhưng vẫn dùng được bằng bàn phím và trình đọc màn hình. */
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.choice {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.radio:checked + .choice {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  font-weight: 700;
+}
+
+.radio:checked + .choice::before {
+  content: '✓';
+  margin-right: 6px;
+}
+
+.radio:focus-visible + .choice {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+label.button:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.primary {
+  border-color: rgb(0 0 0 / 25%);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.warning {
+  font-weight: 600;
+}
+
+.confirm {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+}
