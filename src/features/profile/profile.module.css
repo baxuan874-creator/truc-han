@@ -134,3 +134,11 @@ label.button:has(:focus-visible) {
   border: 2px solid var(--accent);
   border-radius: 16px;
 }
+
+.credits {
+  margin-top: 20px;
+}
+
+.section a {
+  color: var(--primary);
+}

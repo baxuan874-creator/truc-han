@@ -1,0 +1,46 @@
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 1.75rem; /* chữ Hán trong bài tối thiểu 28px */
+  line-height: 2;
+  text-align: center;
+}
+
+.large {
+  font-size: 4rem;
+  line-height: 1.7;
+}
+
+.text ruby {
+  margin: 0 2px;
+}
+
+.reading,
+.line,
+.veiled {
+  font-family: system-ui, sans-serif;
+  font-size: max(1rem, 0.35em);
+  font-weight: 400;
+}
+
+.veiled {
+  visibility: hidden;
+}
+
+.tap {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.hint {
+  color: var(--muted);
+  font-family: system-ui, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}

@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T04** (Actions xanh, thử làm sai dữ liệu thấy đỏ), đạt thì đánh [x] và làm **T05**
+- Việc tiếp theo: **xác nhận T05** (Actions xanh, làm hết 1 bài giả trên điện thoại), đạt thì đánh [x] và làm **T06**
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
 - Điện thoại đang dùng: Android, dùng app bằng **Cốc Cốc** (dữ liệu học nằm trong trình duyệt này)
@@ -16,11 +16,14 @@
 
 - Nội dung: câu và tên riêng (`names`) nằm trong file unit; mã `s:hsk1-u01-001`, `g:hsk1-...`; thanh nhẹ trong mã từ ghi số 5.
 - Pinyin được đối chiếu với danh sách đề cương và pinyin của từng từ; chưa dùng pinyin-pro.
+- Bài đang làm dở lưu ở bảng `meta` (khóa `session:<mã bài>`), riêng máy này, không vào sao lưu; chưa đổi cấu trúc dữ liệu.
+- Câu sai quay về cuối bài; "đúng ngay lần đầu" tính theo lượt trả lời đầu tiên.
+- T06: thay câu thử `choice` bằng E02–E04. T09/T12: thêm nút "Hiện chưa nghe được / chưa nói được". XP ở T19, linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
-- [~] T04  [ ] T05  [ ] T06  [ ] T07  [ ] T08
+- [x] T04  [~] T05  [ ] T06  [ ] T07  [ ] T08
 - [ ] T09  [ ] T10  [ ] T11  [ ] T12  [ ] T13  [ ] T14  [ ] T15
 - [ ] T16  [ ] T17  [ ] T18  [ ] T19  [ ] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
@@ -55,7 +58,15 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `content/words/`, `grammar/`, `units/` – nội dung (hiện có HSK1 unit 1 mẫu, 12 từ, draft)
 - `content/syllabus/hsk1.tsv` (+ `SOURCE.md`) – 300 mục từ HSK1 đề cương 2025
 - `scripts/validate/` – kiểm tra nội dung: `schema`, `load`, `wordRules`, `sentenceRules`, `unitRules`, `validate`, `hanzi` (+ `content.test.ts`, `rules.test.ts`); chạy cùng `npm run check`
-- `src/features/profile/` – trang Tôi: `ProfilePage`, `SettingsSection`, `BackupSection`, `ChoiceGroup`, `useSettings`, `useBackup`, `downloadFile`, `profile.module.css`
+- `src/features/profile/` – trang Tôi: `ProfilePage`, `SettingsSection`, `BackupSection`, `CreditsSection`, `ChoiceGroup`, `useSettings`, `useBackup`, `downloadFile`, `profile.module.css`
+- `src/app/button.module.css` – nút nổi dùng chung
+- `src/core/content/repo.ts` – nạp nội dung vào app, tìm bài
+- `src/core/lesson/exercise.ts`, `session.ts` (+ test) – kiểu bài tập, trạng thái lượt làm bài
+- `src/core/generator/demoLesson.ts` (+ test) – sinh bài giả (E01 + câu thử chọn nghĩa)
+- `src/core/pinyin/ruby.ts` (+ test) – ghép pinyin lên từng chữ
+- `src/core/db/sessionRepo.ts` (+ test) – lưu bài đang làm dở
+- `src/features/learn/` – trang Học tạm: `LearnPage`, `unfinished`
+- `src/features/lesson/` – trình làm bài (đường dẫn `#/bai/<mã bài>`): `LessonPage`, `LessonPlayer`, `useLesson`, `TopBar`, `WordCard` (E01), `ChoiceCheck`, `FeedbackBar`, `ExitDialog`, `SummaryScreen`, `HanziText` (mỗi phần có file `.module.css`)
 
 ## Phiên bản thư viện
 react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vite 8.3.8 · vite-plugin-pwa 2.0.0 (MIT) · vitest 5.1.2 · dexie 4.4.7 (Apache-2.0) · fake-indexeddb 6.2.8 (chỉ để kiểm thử) · @types/react 19.2.17 · @types/react-dom 19.2.3 · @types/node 26.6.3
@@ -64,7 +75,7 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 ## Lỗi còn tồn
 - Chưa có `package-lock.json` (file khóa phiên bản của thư viện phụ), nên Actions tự chọn phiên bản thư viện phụ mỗi lần cài.
 - Kiểm tra chữ phồn thể mới dùng danh sách chữ hay gặp, chưa đầy đủ (hoàn thiện ở T25).
-- Trang "Nguồn dữ liệu" trong app chưa có; phải ghi công harukicoder/hsk30 (MIT) trước khi hiển thị dữ liệu này.
+- "Nguồn dữ liệu" mới là một mục nhỏ ở tab Tôi; bổ sung khi thêm nguồn.
 - Unit mẫu chưa được soát (draft), mới có 2 bài, chưa đủ 5 bài; T27 soạn đủ.
 
 ## Nhật ký (ngày – việc – ghi chú ngắn)
@@ -74,3 +85,5 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - 29/11/2026 – T03 – giao dữ liệu, cài đặt, sao lưu; chờ Actions xanh và thử trên điện thoại.
 - 29/11/2026 – T03 – người dùng báo đạt.
 - 29/11/2026 – T04 – giao mô hình dữ liệu, bộ kiểm tra, unit mẫu; chờ Actions xanh.
+- 29/11/2026 – T04 – người dùng báo đạt.
+- 29/11/2026 – T05 – giao trình làm bài, E01, bài giả; chờ Actions xanh và thử trên điện thoại.

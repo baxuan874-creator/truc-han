@@ -1,0 +1,55 @@
+.done {
+  margin: 16px 0 0;
+  text-align: center;
+}
+
+.stats {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  text-align: center;
+}
+
+.stats div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.praise {
+  text-align: center;
+}
+
+.review {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.review li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.reviewHanzi {
+  flex: none;
+  min-width: 3.5em;
+  font-size: 1.75rem;
+}

@@ -3,6 +3,7 @@ import pageStyles from '../../app/TabPage.module.css';
 import type { Tab } from '../../app/tabs';
 import { requestPersistentStorage } from '../../core/db/persist';
 import { BackupSection } from './BackupSection';
+import { CreditsSection } from './CreditsSection';
 import styles from './profile.module.css';
 import { SettingsSection } from './SettingsSection';
 import { useSettings } from './useSettings';
@@ -49,6 +50,9 @@ export function ProfilePage({ tab }: { tab: Tab }) {
           </li>
         ))}
       </ul>
+      <div className={styles.credits}>
+        <CreditsSection />
+      </div>
     </>
   );
 }

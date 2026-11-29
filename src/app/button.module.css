@@ -1,0 +1,36 @@
+/* Nút nổi theo docs/02: bo 16px, viền đáy dày, nhấn thì lún. */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.primary {
+  border-color: rgb(0 0 0 / 25%);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.button:disabled {
+  border-color: var(--border);
+  background: var(--border);
+  color: var(--muted);
+  cursor: default;
+}

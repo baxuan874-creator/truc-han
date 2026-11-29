@@ -1,0 +1,28 @@
+.unit {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.mission {
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.lesson {
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  border-color: var(--primary);
+}
+
+.action {
+  flex: none;
+  color: var(--primary);
+}
