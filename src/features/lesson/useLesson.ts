@@ -7,6 +7,7 @@ import { buildDemoLesson } from '../../core/generator/demoLesson';
 import {
   advance,
   answer,
+  arrange,
   matchTriple,
   startSession,
   type Session,
@@ -20,8 +21,10 @@ const buzz = (correct: boolean) => {
   if ('vibrate' in navigator) navigator.vibrate(correct ? 30 : [60, 60, 60]);
 };
 
-export function useLesson({ lesson, words }: LessonData) {
-  const exercises = useMemo(() => buildDemoLesson(lesson.id, words), [lesson.id, words]);
+export function useLesson(data: LessonData) {
+  const { lesson } = data;
+  // data giữ nguyên suốt bài (LessonPage nhớ theo mã bài).
+  const exercises = useMemo(() => buildDemoLesson(data), [data]);
   const [state, setState] = useState<State | null>(null);
   const [saved, setSaved] = useState(true);
   const stepStarted = useRef(Date.now());
@@ -53,12 +56,18 @@ export function useLesson({ lesson, words }: LessonData) {
     write.then(() => setSaved(true)).catch(() => setSaved(false));
   };
 
-  const check = (choice: string) => {
-    if (!state) return;
-    const next = answer(state.session, exercises, choice);
-    if (next === state.session) return;
+  const graded = (next: Session) => {
+    if (next === state?.session) return;
     if (next.result) buzz(next.result.correct);
     apply(next);
+  };
+
+  const check = (choice: string) => {
+    if (state) graded(answer(state.session, exercises, choice));
+  };
+
+  const order = (picks: number[]) => {
+    if (state) graded(arrange(state.session, exercises, picks));
   };
 
   const match = (triple: Triple) => {
@@ -83,5 +92,5 @@ export function useLesson({ lesson, words }: LessonData) {
     apply(startSession(lesson.id, exercises));
   };
 
-  return { exercises, state, saved, check, match, goNext, restart };
+  return { exercises, state, saved, check, order, match, goNext, restart };
 }

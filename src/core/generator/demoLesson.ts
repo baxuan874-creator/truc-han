@@ -1,26 +1,22 @@
-// Bài giả cho T05–T07: giới thiệu từng cặp từ rồi hỏi lại (E02–E04). T08 thay bằng bộ sinh theo quy tắc.
+// Bài giả cho T05–T07: giới thiệu từng cặp từ, hỏi lại (E02–E04) rồi làm câu (E05–E07).
+// T08 thay bằng bộ sinh theo quy tắc.
 import { shortMeaning } from '../content/meaning';
+import type { LessonData } from '../content/repo';
 import type { Word } from '../content/types';
 import type { ChoiceExercise, Exercise, MatchExercise } from '../lesson/exercise';
+import { shuffle } from './random';
+import {
+  canOrderChinese,
+  canOrderVietnamese,
+  cloze,
+  orderChinese,
+  orderVietnamese,
+} from './sentenceExercises';
 
 const OPTION_COUNT = 4;
 const GROUP_SIZE = 2;
 const PAIR_COUNT = 4;
-
-/** Số giả ngẫu nhiên cố định theo chuỗi, để học tiếp vẫn thấy đúng thứ tự cũ. */
-function hash(text: string): number {
-  let value = 2166136261;
-  for (const char of text) {
-    value = Math.imul(value ^ (char.codePointAt(0) ?? 0), 16777619);
-  }
-  // Trộn thêm để các chuỗi gần giống nhau không ra thứ tự giống nhau.
-  value = Math.imul(value ^ (value >>> 16), 2246822507);
-  return (value ^ (value >>> 13)) >>> 0;
-}
-
-function shuffle(ids: string[], seed: string): string[] {
-  return [...ids].sort((a, b) => hash(`${seed}/${a}`) - hash(`${seed}/${b}`));
-}
+const SENTENCE_ROUNDS = 2; // số câu mỗi dạng E05–E07
 
 /** Giữ lại các từ khác nhau ở mọi trường được hỏi, để chỉ có một đáp án đúng. */
 function distinct(words: readonly Word[]): Word[] {
@@ -82,7 +78,43 @@ function matchFor(id: string, words: readonly Word[], seed: string): MatchExerci
   };
 }
 
-export function buildDemoLesson(lessonId: string, words: readonly Word[]): Exercise[] {
+/** Mỗi câu chỉ dùng một lần. Xen kẽ điền chỗ trống, xếp tiếng Trung, dịch sang tiếng Việt. */
+function sentenceBlock({ lesson, words, sentences, known }: LessonData): Exercise[] {
+  const seed = (type: string, id: string) => `${lesson.id}/${type}/${id}`;
+  const byId = new Map(sentences.map((s) => [s.id, s]));
+  const mixed = shuffle([...byId.keys()], `${lesson.id}/cau`).flatMap((id) => byId.get(id) ?? []);
+  const used = new Set<string>();
+  const take = <T>(list: T[], idOf: (item: T) => string) => {
+    const picked = list.filter((item) => !used.has(idOf(item))).slice(0, SENTENCE_ROUNDS);
+    for (const item of picked) used.add(idOf(item));
+    return picked;
+  };
+
+  // E05 kén câu nhất nên chọn trước, ưu tiên câu dài.
+  const chinese = take(
+    mixed
+      .filter(canOrderChinese)
+      .sort((a, b) => Number(b.tokens.length > 2) - Number(a.tokens.length > 2)),
+    (s) => s.id,
+  ).map((s) => orderChinese(s, known, seed('E05', s.id)));
+  const vietnamese = take(mixed.filter(canOrderVietnamese), (s) => s.id).map((s) =>
+    orderVietnamese(s, sentences, known, seed('E06', s.id)),
+  );
+  const blanks = take(
+    mixed
+      .flatMap((s) => cloze(s, words, known, seed('E07', s.id)) ?? [])
+      .sort((a, b) => a.rank - b.rank),
+    (e) => e.sentenceId,
+  ).map(({ rank: _, ...exercise }) => exercise);
+
+  return Array.from({ length: SENTENCE_ROUNDS }, (_, i) =>
+    [blanks[i], chinese[i], vietnamese[i]].flatMap((e) => e ?? []),
+  ).flat();
+}
+
+export function buildDemoLesson(data: LessonData): Exercise[] {
+  const { words } = data;
+  const lessonId = data.lesson.id;
   const result: Exercise[] = [];
   const add = (exercise: Exercise | null) => exercise && result.push(exercise);
   const ask = (type: ChoiceExercise['type'], word: Word) =>
@@ -101,6 +133,7 @@ export function buildDemoLesson(lessonId: string, words: readonly Word[]): Exerc
 
   add(matchFor('E04:dau', words.slice(0, PAIR_COUNT), `${lessonId}/dau`));
   words.forEach((word, i) => ask(typeOf(i, 1), word));
+  result.push(...sentenceBlock(data));
   if (words.length > PAIR_COUNT) {
     add(matchFor('E04:cuoi', words.slice(-PAIR_COUNT), `${lessonId}/cuoi`));
   }

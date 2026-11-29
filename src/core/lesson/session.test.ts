@@ -3,6 +3,7 @@ import type { Exercise } from './exercise';
 import {
   advance,
   answer,
+  arrange,
   formatDuration,
   matchTriple,
   MAX_STEP_MS,
@@ -137,5 +138,52 @@ describe('ghép cặp (E04)', () => {
       meaning: 'w2',
     });
     expect(parseSession(JSON.stringify(s), 'l2', pairs)).toEqual(s);
+  });
+});
+
+describe('xếp mảnh (E05, E06) và điền chỗ trống (E07)', () => {
+  const list: Exercise[] = [
+    {
+      id: 't',
+      type: 'E05',
+      sentenceId: 's1',
+      tiles: ['好', '你', '我', '好'],
+      answer: ['你', '好'],
+      wordIds: ['w1', 'w2'],
+    },
+    { id: 'c', type: 'E07', sentenceId: 's2', blank: 0, wordId: 'w1', options: ['w1', 'w2'] },
+  ];
+  const begin = () => startSession('l3', list);
+
+  it('đúng thứ tự thì đúng, mảnh trùng chữ dùng cái nào cũng được', () => {
+    for (const picks of [[1, 0], [1, 3]]) {
+      expect(arrange(begin(), list, picks).result?.correct).toBe(true);
+    }
+  });
+
+  it.each([{ picks: [0, 1] }, { picks: [1] }, { picks: [1, 0, 2] }])(
+    'sai thì câu quay lại cuối bài: %o',
+    ({ picks }) => {
+      const wrong = arrange(begin(), list, picks);
+      expect(wrong.result).toEqual({ choice: picks.join(','), correct: false });
+      expect(wrong.missedWords).toEqual(['w1', 'w2']);
+      expect(advance(wrong, list, 0).queue).toEqual(['c', 't']);
+      expect(parseSession(JSON.stringify(wrong), 'l3', list)).toEqual(wrong);
+    },
+  );
+
+  it('bỏ qua lựa chọn không hợp lệ và chỉ chấm một lần', () => {
+    const s = begin();
+    for (const picks of [[], [1, 1], [9]]) expect(arrange(s, list, picks)).toBe(s);
+    const done = arrange(s, list, [1, 0]);
+    expect(arrange(done, list, [0])).toBe(done);
+    expect(answer(s, list, 'w1')).toBe(s);
+  });
+
+  it('E07 chấm như câu chọn đáp án', () => {
+    const asking = advance(arrange(begin(), list, [1, 0]), list, 0);
+    expect(arrange(asking, list, [0])).toBe(asking);
+    expect(answer(asking, list, 'w1').result?.correct).toBe(true);
+    expect(answer(asking, list, 'w2').missedWords).toEqual(['w1']);
   });
 });

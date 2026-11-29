@@ -26,18 +26,25 @@ export type LessonData = {
   lesson: Lesson;
   words: Word[]; // từ mới của bài, đúng thứ tự
   sentences: Sentence[]; // câu của bài
+  known: Word[]; // mọi từ đã học tính đến hết bài này
 };
 
+const wordsOf = (ids: readonly string[]) => ids.flatMap((id) => WORDS.get(id) ?? []);
+
 export function findLesson(lessonId: string): LessonData | null {
+  const learned: string[] = [];
   for (const unit of UNITS) {
-    const lesson = unit.lessons.find((item) => item.id === lessonId);
-    if (!lesson) continue;
-    return {
-      unit,
-      lesson,
-      words: lesson.newWords.flatMap((id) => WORDS.get(id) ?? []),
-      sentences: lesson.sentences.flatMap((id) => unit.sentences.find((s) => s.id === id) ?? []),
-    };
+    for (const lesson of unit.lessons) {
+      learned.push(...lesson.newWords);
+      if (lesson.id !== lessonId) continue;
+      return {
+        unit,
+        lesson,
+        words: wordsOf(lesson.newWords),
+        sentences: lesson.sentences.flatMap((id) => unit.sentences.find((s) => s.id === id) ?? []),
+        known: wordsOf([...new Set(learned)]),
+      };
+    }
   }
   return null;
 }

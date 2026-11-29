@@ -8,8 +8,9 @@ export async function loadUnfinished(): Promise<Set<string>> {
   const ids = UNITS.flatMap((unit) => unit.lessons.map((lesson) => lesson.id));
   const found = await Promise.all(
     ids.map(async (id) => {
-      const words = findLesson(id)?.words ?? [];
-      const session = await loadSession(db, id, buildDemoLesson(id, words));
+      const data = findLesson(id);
+      if (!data) return null;
+      const session = await loadSession(db, id, buildDemoLesson(data));
       // Mới mở bài mà chưa làm gì thì chưa tính là đang dở.
       return session && (session.step > 0 || session.result) ? id : null;
     }),

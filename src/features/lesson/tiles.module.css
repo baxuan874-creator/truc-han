@@ -1,0 +1,55 @@
+.answer,
+.bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 8px;
+}
+
+.answer {
+  min-height: 96px;
+  padding: 10px 0;
+  border-block: 2px dashed var(--border);
+}
+
+.answer.right {
+  border-color: var(--correct);
+}
+
+.answer.wrong {
+  border-color: var(--wrong);
+}
+
+.empty {
+  align-self: center;
+  margin: 0 auto;
+  color: var(--muted);
+}
+
+.tile {
+  flex-direction: column;
+  width: auto;
+  min-width: 56px;
+  padding: 6px 14px;
+  line-height: 1.35;
+}
+
+.hanzi {
+  font-size: 1.75rem;
+  font-weight: 400;
+}
+
+.pinyin {
+  font-weight: 400;
+}
+
+/* Mảnh đã dùng vẫn giữ chỗ để các mảnh khác không nhảy vị trí. */
+.tile.used:disabled {
+  background: var(--border);
+  color: transparent;
+}
+
+.used span {
+  visibility: hidden;
+}

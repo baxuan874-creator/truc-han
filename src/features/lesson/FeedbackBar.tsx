@@ -1,25 +1,34 @@
 import buttons from '../../app/button.module.css';
-import type { Word } from '../../core/content/types';
+import type { Sentence, Word } from '../../core/content/types';
 import type { Settings } from '../../core/settings/settings';
 import styles from './feedback.module.css';
 
 type Props = {
   correct: boolean;
   verdict: string;
-  words: Word[]; // đáp án cần nhắc lại; để trống nếu không cần
+  words?: Word[]; // từ cần nhắc lại; bỏ qua nếu không cần
+  sentence?: Sentence; // câu đáp án của E05–E07
   settings: Settings;
   onNext: () => void;
 };
 
 /** Thanh phản hồi dưới đáy: đúng/sai luôn có biểu tượng và chữ. */
-export function FeedbackBar({ correct, verdict, words, settings, onNext }: Props) {
+export function FeedbackBar(props: Props) {
+  const { correct, verdict, words = [], sentence, settings, onNext } = props;
   return (
     <div className={`${styles.bar} ${correct ? styles.correct : styles.wrong}`} role="status">
       <p className={styles.verdict}>
         {correct ? '✓' : '✗'} {verdict}
       </p>
-      {words.length > 0 && (
+      {(sentence || words.length > 0) && (
         <div className={styles.answers}>
+          {sentence && (
+            <p className={styles.answer}>
+              {correct ? '' : 'Đáp án: '}
+              <span lang="zh-CN">{sentence.zh}</span>
+              {settings.pinyinMode === 'hidden' ? '' : ` ${sentence.pinyin}`} – {sentence.vi}
+            </p>
+          )}
           {words.map((word) => (
             <p key={word.id} className={styles.answer}>
               {correct ? '' : 'Đáp án: '}

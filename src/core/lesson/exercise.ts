@@ -18,4 +18,29 @@ export type MatchExercise = {
   meaningOrder: string[];
 };
 
-export type Exercise = CardExercise | ChoiceExercise | MatchExercise;
+/** E05: xếp mảnh thành câu tiếng Trung. E06: xếp mảnh thành câu dịch tiếng Việt. */
+export type TileExercise = {
+  id: string;
+  type: 'E05' | 'E06';
+  sentenceId: string;
+  tiles: string[]; // mảnh đã xáo, gồm cả mảnh gây nhiễu
+  answer: string[]; // các mảnh đúng, đúng thứ tự
+  wordIds: string[]; // từ cần ôn nếu làm sai
+};
+
+/** E07: điền một từ vào chỗ trống trong câu. */
+export type ClozeExercise = {
+  id: string;
+  type: 'E07';
+  sentenceId: string;
+  blank: number; // vị trí trong tokens của câu
+  wordId: string; // đáp án đúng
+  options: string[]; // mã từ, gồm cả đáp án đúng
+};
+
+export type Exercise =
+  | CardExercise
+  | ChoiceExercise
+  | MatchExercise
+  | TileExercise
+  | ClozeExercise;

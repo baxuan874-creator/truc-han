@@ -5,7 +5,8 @@ import type { Exercise } from './exercise';
 /** Một bước chỉ tính tối đa chừng này, để lúc rời máy không bị cộng vào thời gian học. */
 export const MAX_STEP_MS = 120_000;
 
-export type Result = { choice: string; correct: boolean }; // E04: choice để trống
+/** choice: mã từ đã chọn; E05, E06: vị trí các mảnh đã xếp ("2,0,1"); E04: để trống. */
+export type Result = { choice: string; correct: boolean };
 
 /** Một lần chạm đủ ba ô của E04: mã từ đứng sau mỗi ô. */
 export type Triple = { hanzi: string; pinyin: string; meaning: string };
@@ -32,6 +33,8 @@ const signatureOf = (exercises: readonly Exercise[]) =>
     exercises.map((e) => {
       if (e.type === 'E01') return [e.id];
       if (e.type === 'E04') return [e.id, ...e.wordIds, ...e.pinyinOrder, ...e.meaningOrder];
+      if ('tiles' in e) return [e.id, e.tiles, e.answer];
+      if (e.type === 'E07') return [e.id, e.blank, ...e.options];
       return [e.id, ...e.options];
     }),
   );
@@ -60,14 +63,14 @@ export function currentExercise(
   return exercises.find((e) => e.id === session.queue[0]) ?? null;
 }
 
-/** Chấm câu chọn đáp án (E02, E03). Đã chấm rồi hoặc câu dạng khác thì giữ nguyên. */
+/** Chấm câu chọn đáp án (E02, E03, E07). Đã chấm rồi hoặc câu dạng khác thì giữ nguyên. */
 export function answer(
   session: Session,
   exercises: readonly Exercise[],
   choice: string,
 ): Session {
   const exercise = currentExercise(session, exercises);
-  if (!exercise || (exercise.type !== 'E02' && exercise.type !== 'E03')) return session;
+  if (!exercise || !('options' in exercise)) return session;
   if (session.result || !exercise.options.includes(choice)) return session;
   const correct = choice === exercise.wordId;
   return {
@@ -75,6 +78,32 @@ export function answer(
     result: { choice, correct },
     missed: correct ? session.missed : withItem(session.missed, exercise.id),
     missedWords: correct ? session.missedWords : withItem(session.missedWords, exercise.wordId),
+  };
+}
+
+/**
+ * Chấm câu xếp mảnh (E05, E06). picks là vị trí các mảnh theo thứ tự đã xếp.
+ * So theo chữ trên mảnh, nên hai mảnh giống nhau đổi chỗ vẫn đúng.
+ */
+export function arrange(
+  session: Session,
+  exercises: readonly Exercise[],
+  picks: readonly number[],
+): Session {
+  const exercise = currentExercise(session, exercises);
+  if (!exercise || (exercise.type !== 'E05' && exercise.type !== 'E06')) return session;
+  if (session.result || picks.length === 0 || new Set(picks).size !== picks.length) return session;
+  if (!picks.every((i) => exercise.tiles[i] !== undefined)) return session;
+  const correct =
+    picks.length === exercise.answer.length &&
+    picks.every((i, position) => exercise.tiles[i] === exercise.answer[position]);
+  return {
+    ...session,
+    result: { choice: picks.join(','), correct },
+    missed: correct ? session.missed : withItem(session.missed, exercise.id),
+    missedWords: correct
+      ? session.missedWords
+      : exercise.wordIds.reduce(withItem, session.missedWords),
   };
 }
 
