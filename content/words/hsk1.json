@@ -1,0 +1,176 @@
+[
+  {
+    "id": "w:你|ni3",
+    "hanzi": "你",
+    "pinyin": "nǐ",
+    "hanViet": "nhĩ",
+    "pos": [
+      "đại từ"
+    ],
+    "vi": [
+      "bạn",
+      "anh, chị, em (ngôi thứ hai)"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:您|nin2",
+    "hanzi": "您",
+    "pinyin": "nín",
+    "pos": [
+      "đại từ"
+    ],
+    "vi": [
+      "ông, bà, thầy, cô (ngôi thứ hai, lịch sự)"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:好|hao3",
+    "hanzi": "好",
+    "pinyin": "hǎo",
+    "hanViet": "hảo",
+    "pos": [
+      "tính từ"
+    ],
+    "vi": [
+      "tốt",
+      "khỏe"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:们|men5",
+    "hanzi": "们",
+    "pinyin": "men",
+    "hanViet": "môn",
+    "pos": [
+      "hậu tố"
+    ],
+    "vi": [
+      "(thêm sau từ chỉ người để chỉ số nhiều) các, chúng"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:老师|lao3shi1",
+    "hanzi": "老师",
+    "pinyin": "lǎoshī",
+    "hanViet": "lão sư",
+    "pos": [
+      "danh từ"
+    ],
+    "vi": [
+      "thầy giáo, cô giáo"
+    ],
+    "measure": [
+      "位",
+      "个"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:再见|zai4jian4",
+    "hanzi": "再见",
+    "pinyin": "zàijiàn",
+    "hanViet": "tái kiến",
+    "pos": [
+      "động từ"
+    ],
+    "vi": [
+      "tạm biệt",
+      "hẹn gặp lại"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:我|wo3",
+    "hanzi": "我",
+    "pinyin": "wǒ",
+    "hanViet": "ngã",
+    "pos": [
+      "đại từ"
+    ],
+    "vi": [
+      "tôi, mình, em (ngôi thứ nhất)"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:很|hen3",
+    "hanzi": "很",
+    "pinyin": "hěn",
+    "hanViet": "ngận",
+    "pos": [
+      "phó từ"
+    ],
+    "vi": [
+      "rất"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:呢|ne5",
+    "hanzi": "呢",
+    "pinyin": "ne",
+    "pos": [
+      "trợ từ"
+    ],
+    "vi": [
+      "còn … thì sao? (hỏi tiếp cùng một ý)"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:也|ye3",
+    "hanzi": "也",
+    "pinyin": "yě",
+    "hanViet": "dã",
+    "pos": [
+      "phó từ"
+    ],
+    "vi": [
+      "cũng"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:谢谢|xie4xie5",
+    "hanzi": "谢谢",
+    "pinyin": "xièxie",
+    "hanViet": "tạ tạ",
+    "pos": [
+      "động từ"
+    ],
+    "vi": [
+      "cảm ơn"
+    ],
+    "level": 1,
+    "status": "draft"
+  },
+  {
+    "id": "w:不客气|bu2ke4qi5",
+    "hanzi": "不客气",
+    "pinyin": "bú kèqi",
+    "hanViet": "bất khách khí",
+    "pos": [
+      "cụm từ"
+    ],
+    "vi": [
+      "không có gì",
+      "đừng khách sáo"
+    ],
+    "level": 1,
+    "status": "draft"
+  }
+]

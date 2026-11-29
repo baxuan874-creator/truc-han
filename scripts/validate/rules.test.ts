@@ -1,0 +1,77 @@
+// Cố tình làm hỏng bản sao của nội dung thật để chắc rằng từng luật bắt được lỗi.
+import { describe, expect, it } from 'vitest';
+import { contentFiles } from './files';
+import { loadContent, type Content } from './load';
+import { validateContent } from './validate';
+
+const original = loadContent(contentFiles).content;
+
+function broken(change: (content: Content) => void): string {
+  const copy = structuredClone(original);
+  change(copy);
+  return validateContent(copy).errors.join('\n');
+}
+const unit = (c: Content) => c.units[0]!;
+const word = (c: Content) => c.words[0]!;
+const sentence = (c: Content) => unit(c).sentences[0]!;
+
+describe('luật kiểm tra', () => {
+  it('trùng mã từ', () => {
+    expect(broken((c) => c.words.push({ ...word(c) }))).toContain('Trùng mã từ');
+  });
+
+  it('sai cấp hoặc sai pinyin so với đề cương', () => {
+    expect(broken((c) => (word(c).level = 2))).toContain('hsk2.tsv');
+    expect(broken((c) => (word(c).pinyin = 'ní'))).toContain('khác đề cương');
+  });
+
+  it('chữ phồn thể', () => {
+    expect(broken((c) => (sentence(c).zh = '你們好！'))).toContain('phồn thể');
+  });
+
+  it('từ chưa học', () => {
+    const errors = broken((c) => {
+      sentence(c).zh = '我好！';
+      sentence(c).tokens = ['我', '好'];
+    });
+    expect(errors).toContain('từ chưa học tới bài này: 我');
+  });
+
+  it('tên riêng đã khai báo được dùng', () => {
+    const errors = broken((c) => {
+      unit(c).names = [{ zh: '小明', pinyin: 'Xiǎomíng', vi: 'Tiểu Minh' }];
+      Object.assign(sentence(c), { zh: '小明好！', tokens: ['小明', '好'], pinyin: 'Xiǎomíng hǎo!' });
+    });
+    expect(errors).not.toContain('小明');
+  });
+
+  it('pinyin của câu', () => {
+    expect(broken((c) => (sentence(c).pinyin = 'Nǐ hē!'))).toContain('pinyin không khớp');
+    const copy = structuredClone(original);
+    sentence(copy).pinyin = 'Nǐ hào!';
+    expect(validateContent(copy).warnings.join()).toContain('thanh điệu');
+  });
+
+  it('từ mới lặp chưa đủ', () => {
+    const errors = broken((c) => {
+      unit(c).sentences = unit(c).sentences.filter((s) => !s.tokens.includes('呢'));
+    });
+    expect(errors).toContain('từ mới "呢" mới có trong 0 câu');
+  });
+
+  it('mã tham chiếu không tồn tại', () => {
+    expect(broken((c) => unit(c).lessons[0]!.sentences.push('s:x'))).toContain('không tồn tại');
+    expect(broken((c) => (c.grammar[0]!.examples[0] = 's:x'))).toContain('ví dụ s:x');
+  });
+
+  it('thiếu trường, thừa trường, JSON hỏng', () => {
+    const { errors } = loadContent({
+      'words/a.json': '[{"id":"w:x","nghia":"y"}]',
+      'words/b.json': '[',
+    });
+    const all = errors.join('\n');
+    expect(all).toContain('thiếu trường "hanzi"');
+    expect(all).toContain('trường lạ "nghia"');
+    expect(all).toContain('JSON hỏng');
+  });
+});

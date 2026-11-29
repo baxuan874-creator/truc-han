@@ -1,0 +1,34 @@
+[
+  {
+    "id": "g:hsk1-chao-hoi",
+    "level": 1,
+    "title": "Chào hỏi: người được chào + 好",
+    "pattern": "người được chào + 好",
+    "explainVi": "Tiếng Việt nói \"chào thầy\" (chào đứng trước), tiếng Trung đặt người được chào trước rồi mới đến 好: 老师好. Dùng 您 thay 你 khi cần lịch sự. Thêm 们 sau 你 hoặc 老师 để chỉ nhiều người.",
+    "examples": [
+      "s:hsk1-u01-001",
+      "s:hsk1-u01-003",
+      "s:hsk1-u01-004"
+    ],
+    "mistakes": [
+      "✗ 好老师 dùng để chào. 好老师 nghĩa là \"thầy giáo tốt\"; câu chào đúng là 老师好.",
+      "✗ 您们: khi nói thường không thêm 们 sau 您; hãy dùng 你们."
+    ]
+  },
+  {
+    "id": "g:hsk1-ne",
+    "level": 1,
+    "title": "呢: còn … thì sao?",
+    "pattern": "người hoặc vật + 呢？",
+    "explainVi": "Sau khi nói về một người, thêm 呢 sau người khác để hỏi cùng ý đó, giống \"còn bạn thì sao?\". Câu trả lời hay dùng 也 (cũng), đặt trước 很: 我也很好. Khi nói \"tôi khỏe\" thường có 很 trước 好, lúc này 很 không nhấn mạnh nghĩa \"rất\".",
+    "examples": [
+      "s:hsk1-u01-020",
+      "s:hsk1-u01-011",
+      "s:hsk1-u01-013"
+    ],
+    "mistakes": [
+      "✗ 我很好也. 也 đứng trước 很, không đứng cuối câu như \"cũng vậy\".",
+      "✗ 我是很好. Câu có tính từ không dùng 是."
+    ]
+  }
+]

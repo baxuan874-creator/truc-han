@@ -1,0 +1,410 @@
+{
+  "id": "hsk1-u01",
+  "level": 1,
+  "title": "Chào hỏi, cảm ơn",
+  "mission": "Chào thầy cô và bạn bè, cảm ơn và đáp lại lời cảm ơn.",
+  "lessons": [
+    {
+      "id": "hsk1-u01-l1",
+      "title": "Xin chào và tạm biệt",
+      "newWords": [
+        "w:你|ni3",
+        "w:您|nin2",
+        "w:好|hao3",
+        "w:们|men5",
+        "w:老师|lao3shi1",
+        "w:再见|zai4jian4"
+      ],
+      "grammar": [
+        "g:hsk1-chao-hoi"
+      ],
+      "sentences": [
+        "s:hsk1-u01-001",
+        "s:hsk1-u01-002",
+        "s:hsk1-u01-003",
+        "s:hsk1-u01-004",
+        "s:hsk1-u01-005",
+        "s:hsk1-u01-006",
+        "s:hsk1-u01-007",
+        "s:hsk1-u01-008",
+        "s:hsk1-u01-009"
+      ],
+      "dialogue": [
+        {
+          "speaker": "Cô giáo",
+          "sentence": "s:hsk1-u01-004"
+        },
+        {
+          "speaker": "Học sinh",
+          "sentence": "s:hsk1-u01-003"
+        },
+        {
+          "speaker": "Cô giáo",
+          "sentence": "s:hsk1-u01-008"
+        },
+        {
+          "speaker": "Học sinh",
+          "sentence": "s:hsk1-u01-007"
+        }
+      ]
+    },
+    {
+      "id": "hsk1-u01-l2",
+      "title": "Cảm ơn và hỏi lại",
+      "newWords": [
+        "w:我|wo3",
+        "w:很|hen3",
+        "w:呢|ne5",
+        "w:也|ye3",
+        "w:谢谢|xie4xie5",
+        "w:不客气|bu2ke4qi5"
+      ],
+      "grammar": [
+        "g:hsk1-ne"
+      ],
+      "sentences": [
+        "s:hsk1-u01-010",
+        "s:hsk1-u01-011",
+        "s:hsk1-u01-012",
+        "s:hsk1-u01-013",
+        "s:hsk1-u01-014",
+        "s:hsk1-u01-015",
+        "s:hsk1-u01-016",
+        "s:hsk1-u01-017",
+        "s:hsk1-u01-018",
+        "s:hsk1-u01-019",
+        "s:hsk1-u01-020",
+        "s:hsk1-u01-021",
+        "s:hsk1-u01-022",
+        "s:hsk1-u01-023",
+        "s:hsk1-u01-024"
+      ],
+      "dialogue": [
+        {
+          "speaker": "Cô giáo",
+          "sentence": "s:hsk1-u01-014"
+        },
+        {
+          "speaker": "Học sinh",
+          "sentence": "s:hsk1-u01-016"
+        },
+        {
+          "speaker": "Cô giáo",
+          "sentence": "s:hsk1-u01-018"
+        },
+        {
+          "speaker": "Học sinh",
+          "sentence": "s:hsk1-u01-007"
+        },
+        {
+          "speaker": "Cô giáo",
+          "sentence": "s:hsk1-u01-009"
+        }
+      ]
+    }
+  ],
+  "cultureNote": "Với thầy cô, người lớn tuổi hoặc khách, dùng 您 để tỏ ý tôn trọng. Người Trung Quốc thường gọi chức danh khi chào, ví dụ 老师好.",
+  "sentences": [
+    {
+      "id": "s:hsk1-u01-001",
+      "zh": "你好！",
+      "tokens": [
+        "你",
+        "好"
+      ],
+      "pinyin": "Nǐ hǎo!",
+      "vi": "Chào bạn!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-002",
+      "zh": "您好！",
+      "tokens": [
+        "您",
+        "好"
+      ],
+      "pinyin": "Nín hǎo!",
+      "vi": "Chào ông/bà ạ!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-003",
+      "zh": "老师好！",
+      "tokens": [
+        "老师",
+        "好"
+      ],
+      "pinyin": "Lǎoshī hǎo!",
+      "vi": "Em chào thầy/cô ạ!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-004",
+      "zh": "你们好！",
+      "tokens": [
+        "你",
+        "们",
+        "好"
+      ],
+      "pinyin": "Nǐmen hǎo!",
+      "vi": "Chào các bạn!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-005",
+      "zh": "老师，您好！",
+      "tokens": [
+        "老师",
+        "您",
+        "好"
+      ],
+      "pinyin": "Lǎoshī, nín hǎo!",
+      "vi": "Thưa thầy/cô, em chào thầy/cô ạ!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-006",
+      "zh": "老师们好！",
+      "tokens": [
+        "老师",
+        "们",
+        "好"
+      ],
+      "pinyin": "Lǎoshīmen hǎo!",
+      "vi": "Em chào các thầy cô ạ!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-007",
+      "zh": "老师，再见！",
+      "tokens": [
+        "老师",
+        "再见"
+      ],
+      "pinyin": "Lǎoshī, zàijiàn!",
+      "vi": "Em chào thầy/cô, em về ạ!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-008",
+      "zh": "你们，再见！",
+      "tokens": [
+        "你",
+        "们",
+        "再见"
+      ],
+      "pinyin": "Nǐmen, zàijiàn!",
+      "vi": "Tạm biệt các em!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-009",
+      "zh": "再见！",
+      "tokens": [
+        "再见"
+      ],
+      "pinyin": "Zàijiàn!",
+      "vi": "Tạm biệt!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-010",
+      "zh": "我很好。",
+      "tokens": [
+        "我",
+        "很",
+        "好"
+      ],
+      "pinyin": "Wǒ hěn hǎo.",
+      "vi": "Tôi khỏe.",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-011",
+      "zh": "你呢？",
+      "tokens": [
+        "你",
+        "呢"
+      ],
+      "pinyin": "Nǐ ne?",
+      "vi": "Còn bạn thì sao?",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-012",
+      "zh": "我也很好。",
+      "tokens": [
+        "我",
+        "也",
+        "很",
+        "好"
+      ],
+      "pinyin": "Wǒ yě hěn hǎo.",
+      "vi": "Tôi cũng khỏe.",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-013",
+      "zh": "您呢？",
+      "tokens": [
+        "您",
+        "呢"
+      ],
+      "pinyin": "Nín ne?",
+      "vi": "Còn thầy/cô thì sao ạ?",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-014",
+      "zh": "你很好！",
+      "tokens": [
+        "你",
+        "很",
+        "好"
+      ],
+      "pinyin": "Nǐ hěn hǎo!",
+      "vi": "Em tốt lắm!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-015",
+      "zh": "谢谢！",
+      "tokens": [
+        "谢谢"
+      ],
+      "pinyin": "Xièxie!",
+      "vi": "Cảm ơn!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-016",
+      "zh": "谢谢老师！",
+      "tokens": [
+        "谢谢",
+        "老师"
+      ],
+      "pinyin": "Xièxie lǎoshī!",
+      "vi": "Em cảm ơn thầy/cô ạ!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-017",
+      "zh": "谢谢您！",
+      "tokens": [
+        "谢谢",
+        "您"
+      ],
+      "pinyin": "Xièxie nín!",
+      "vi": "Cảm ơn ông/bà ạ!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-018",
+      "zh": "不客气！",
+      "tokens": [
+        "不客气"
+      ],
+      "pinyin": "Bú kèqi!",
+      "vi": "Không có gì!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-019",
+      "zh": "老师也很好。",
+      "tokens": [
+        "老师",
+        "也",
+        "很",
+        "好"
+      ],
+      "pinyin": "Lǎoshī yě hěn hǎo.",
+      "vi": "Thầy/cô cũng khỏe.",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-020",
+      "zh": "我很好，你呢？",
+      "tokens": [
+        "我",
+        "很",
+        "好",
+        "你",
+        "呢"
+      ],
+      "pinyin": "Wǒ hěn hǎo, nǐ ne?",
+      "vi": "Tôi khỏe, còn bạn?",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-021",
+      "zh": "老师呢？",
+      "tokens": [
+        "老师",
+        "呢"
+      ],
+      "pinyin": "Lǎoshī ne?",
+      "vi": "Còn thầy/cô thì sao ạ?",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-022",
+      "zh": "老师，不客气！",
+      "tokens": [
+        "老师",
+        "不客气"
+      ],
+      "pinyin": "Lǎoshī, bú kèqi!",
+      "vi": "Thưa thầy/cô, không có gì đâu ạ!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-023",
+      "zh": "不客气，再见！",
+      "tokens": [
+        "不客气",
+        "再见"
+      ],
+      "pinyin": "Bú kèqi, zàijiàn!",
+      "vi": "Không có gì, tạm biệt!",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    },
+    {
+      "id": "s:hsk1-u01-024",
+      "zh": "你们也很好。",
+      "tokens": [
+        "你",
+        "们",
+        "也",
+        "很",
+        "好"
+      ],
+      "pinyin": "Nǐmen yě hěn hǎo.",
+      "vi": "Các em cũng tốt lắm.",
+      "source": "Claude soạn (T04)",
+      "status": "draft"
+    }
+  ]
+}
