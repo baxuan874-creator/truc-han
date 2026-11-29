@@ -19,13 +19,15 @@ export function VoiceSection() {
   return (
     <section className={styles.section}>
       <h2 className={styles.heading}>Giọng đọc</h2>
-      <p className={styles.note}>Giọng máy dùng cho câu và từ chưa có bản ghi người thật.</p>
+      <p className={styles.note}>
+        Giọng máy dùng khi bạn chọn “Máy đọc”, và cho câu, từ chưa có bản ghi người thật.
+      </p>
       <p>
         {STATUS[status]}
         {name ? `: ${name}` : ''}
       </p>
       <p lang="zh-CN">{SAMPLE}</p>
-      <SoundButtons text={SAMPLE} large inVoiceSettings />
+      <SoundButtons text={SAMPLE} source="machine" large inVoiceSettings />
       <details>
         <summary>Không nghe thấy tiếng Trung?</summary>
         <ol className={styles.note}>

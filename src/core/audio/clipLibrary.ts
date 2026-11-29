@@ -1,6 +1,6 @@
 // Kho bản ghi: nạp danh mục, tải từng file khi cần và nhớ lại trên máy.
 import type { ClipStore } from './clipStore';
-import { clipKey, parseIndex, wordPath } from './clips';
+import { clipKey, clipPath, parseIndex } from './clips';
 
 /** idle: chưa mở; loading: đang mở lần đầu; unavailable: chưa lấy được danh mục. */
 export type LibraryStatus = 'idle' | 'loading' | 'ready' | 'unavailable';
@@ -66,7 +66,7 @@ export function createClipLibrary({ baseUrl, fetch, store, createUrl }: LibraryD
   const load = (): Promise<void> => (opening ??= open());
 
   const download = async (key: string): Promise<string> => {
-    const url = baseUrl + wordPath(key);
+    const url = baseUrl + clipPath(key);
     let blob = await store.match(url);
     if (!blob) {
       const response = await fetch(url);
@@ -118,7 +118,7 @@ export function createClipLibrary({ baseUrl, fetch, store, createUrl }: LibraryD
     forget(text: string): void {
       const key = clipKey(text);
       urls.delete(key);
-      void store.remove(baseUrl + wordPath(key));
+      void store.remove(baseUrl + clipPath(key));
     },
     /** Tải sẵn để nghe offline. Trả về null nếu chưa mở được kho. */
     async saveAll(
@@ -134,7 +134,7 @@ export function createClipLibrary({ baseUrl, fetch, store, createUrl }: LibraryD
         try {
           await fetchClip(key);
           // Chỉ tính là đã lưu khi thật sự nằm trên máy.
-          if (await store.match(baseUrl + wordPath(key))) saved++;
+          if (await store.match(baseUrl + clipPath(key))) saved++;
         } catch {
           // Bỏ qua file lỗi, tải tiếp file sau.
         }

@@ -2,8 +2,11 @@ import type { SettingsRow, TrucHanDb } from '../db/db';
 import { loadSettings } from '../db/settingsRepo';
 import { isRecord, parseSettings } from '../settings/settings';
 
-/** Tăng số này khi đổi cấu trúc file, và viết bước chuyển file cũ sang mới. */
-export const BACKUP_FORMAT = 1;
+/**
+ * Tăng số này khi đổi cấu trúc file, và viết bước chuyển file cũ sang mới.
+ * 2: thêm cài đặt voiceSource; file loại 1 thiếu mục này thì parseSettings điền mặc định.
+ */
+export const BACKUP_FORMAT = 2;
 
 export type Backup = {
   app: 'truc-han';

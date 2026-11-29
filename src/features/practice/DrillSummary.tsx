@@ -1,0 +1,52 @@
+import buttons from '../../app/button.module.css';
+import type { Question } from '../../core/phonics/drills';
+import { accuracyOf, type Run } from '../../core/phonics/run';
+import { SoundButtons } from '../audio/SoundButtons';
+import lesson from '../lesson/lesson.module.css';
+import summary from '../lesson/summary.module.css';
+import styles from './practice.module.css';
+
+type Props = { run: Run; questions: Question[]; onAgain: () => void; onLeave: () => void };
+
+export function DrillSummary({ run, questions, onAgain, onLeave }: Props) {
+  const review = run.missed.flatMap((index) => questions[index] ?? []);
+  return (
+    <>
+      <div className={lesson.body}>
+        <h1 className={summary.done}>🎉 Xong lượt luyện!</h1>
+        <dl className={summary.stats}>
+          <div>
+            <dt>Đúng ngay lần đầu</dt>
+            <dd>{accuracyOf(run, questions.length)}%</dd>
+          </div>
+        </dl>
+        {review.length === 0 ? (
+          <p className={summary.praise}>Bạn không sai câu nào. Tai thính lắm!</p>
+        ) : (
+          <div className={lesson.card}>
+            <h2 className={lesson.label}>Âm cần nghe lại</h2>
+            <ul className={summary.review}>
+              {review.map((question) => (
+                <li key={question.id} className={styles.missed}>
+                  <span>
+                    {question.word && <span lang="zh-CN">{question.word.hanzi} </span>}
+                    <span lang="zh-Latn">{question.answer}</span>
+                  </span>
+                  <SoundButtons text={question.sound} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      <div className={lesson.footer}>
+        <button type="button" className={buttons.button} onClick={onAgain}>
+          Luyện lượt mới
+        </button>
+        <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onLeave}>
+          Về trang Luyện
+        </button>
+      </div>
+    </>
+  );
+}

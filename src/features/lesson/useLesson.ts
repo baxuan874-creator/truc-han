@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isListenPaused, LISTEN_PAUSE_MS } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
+import { voiceChoice } from '../../core/audio/voiceSource';
 import type { LessonData } from '../../core/content/repo';
 import { db } from '../../core/db/db';
 import { loadListenPause, saveListenPause } from '../../core/db/listenRepo';
@@ -44,6 +45,8 @@ export function useLesson(data: LessonData) {
       .then(([settings, session, pausedUntil]) => {
         if (!active) return;
         stepStarted.current = Date.now();
+        // Đặt trước khi hiện câu đầu để câu tự đọc đúng giọng đã chọn.
+        voiceChoice.set(settings.voiceSource);
         setState({ settings, pausedUntil, session: settle(session ?? fresh(), pausedUntil) });
       })
       .catch(() => {

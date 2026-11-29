@@ -12,6 +12,7 @@ const CHANGED: Settings = {
   dailyGoal: 50,
   pinyinMode: 'tap',
   toneColors: false,
+  voiceSource: 'machine',
 };
 const now = new Date(2026, 10, 29, 9, 5);
 
@@ -50,6 +51,18 @@ describe('sao lưu', () => {
 
     expect(await loadSettings(db)).toEqual(CHANGED);
     expect(await loadLastBackup(db)).toBe(now.toISOString());
+  });
+
+  it('nhập được file loại 1, cài đặt mới lấy mặc định', () => {
+    const old = {
+      app: 'truc-han',
+      format: 1,
+      createdAt: now.toISOString(),
+      tables: { settings: [{ id: 'main', theme: 'dark', dailyGoal: 30 }] },
+    };
+    const result = parseBackup(JSON.stringify(old));
+    if (!result.ok) throw new Error(result.error);
+    expect(result.backup.tables.settings[0]).toMatchObject({ theme: 'dark', voiceSource: 'human' });
   });
 
   it('từ chối file sai', async () => {

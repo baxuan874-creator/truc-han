@@ -2,9 +2,14 @@ import { useEffect, useRef } from 'react';
 import buttons from '../../app/button.module.css';
 import styles from './lesson.module.css';
 
-type Props = { saved: boolean; onStay: () => void; onLeave: () => void };
+type Props = {
+  saved: boolean;
+  message?: string; // thay câu nói về tiến độ, cho lượt luyện không lưu
+  onStay: () => void;
+  onLeave: () => void;
+};
 
-export function ExitDialog({ saved, onStay, onLeave }: Props) {
+export function ExitDialog({ saved, message, onStay, onLeave }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -18,9 +23,10 @@ export function ExitDialog({ saved, onStay, onLeave }: Props) {
         Thoát bài?
       </h2>
       <p>
-        {saved
-          ? 'Tiến độ đã được lưu, lần sau bạn học tiếp từ đây.'
-          : 'Máy chưa lưu được tiến độ, thoát ra là phải học lại từ đầu.'}
+        {message ??
+          (saved
+            ? 'Tiến độ đã được lưu, lần sau bạn học tiếp từ đây.'
+            : 'Máy chưa lưu được tiến độ, thoát ra là phải học lại từ đầu.')}
       </p>
       <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onStay}>
         Học tiếp

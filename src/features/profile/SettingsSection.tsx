@@ -18,7 +18,22 @@ export function SettingsSection({ settings, onChange }: Props) {
           { value: 'dark', label: 'Tối' },
         ]}
       />
-      <p className={styles.note}>Ba mục dưới được lưu sẵn, có tác dụng khi app có bài học.</p>
+      <ChoiceGroup
+        legend="Người đọc hay máy đọc"
+        value={settings.voiceSource}
+        onChange={(voiceSource) => onChange({ voiceSource })}
+        options={[
+          { value: 'human', label: 'Người đọc' },
+          { value: 'machine', label: 'Máy đọc' },
+        ]}
+      />
+      <p className={styles.note}>
+        {settings.voiceSource === 'human'
+          ? 'Từ có bản ghi thì người thật đọc; câu và từ thiếu vẫn do máy đọc.'
+          : 'Từ và câu do giọng của điện thoại đọc. Thử giọng ở mục Giọng đọc bên dưới.'}{' '}
+        Âm tiết lẻ (bảng pinyin, luyện âm) luôn là người đọc vì máy chỉ đọc được chữ Hán.
+      </p>
+      <p className={styles.note}>Mục tiêu mỗi ngày được lưu sẵn, dùng khi app có điểm XP.</p>
       <ChoiceGroup
         legend="Mục tiêu mỗi ngày"
         value={settings.dailyGoal}

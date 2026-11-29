@@ -54,7 +54,7 @@ export function ClipSection() {
           <p>
             Nghe thử: <span lang="zh-CN">{SAMPLE}</span>
           </p>
-          <SoundButtons text={SAMPLE} large inVoiceSettings />
+          <SoundButtons text={SAMPLE} source="human" large inVoiceSettings />
           <button
             type="button"
             className={buttons.button}

@@ -10,7 +10,8 @@ export function NavBar() {
         <NavLink
           key={tab.id}
           to={tab.path}
-          end
+          // Trang con (ví dụ bảng pinyin) vẫn sáng tab của nó.
+          end={tab.path === '/'}
           replace
           className={({ isActive }) => (isActive ? `${styles.item} ${styles.active}` : styles.item)}
         >

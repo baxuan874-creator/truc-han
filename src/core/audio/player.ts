@@ -1,11 +1,16 @@
-// Dịch vụ phát âm thanh của app: ưu tiên bản ghi người thật, không được thì giọng máy.
+// Dịch vụ phát âm thanh của app: theo lựa chọn người đọc hay máy đọc.
+// Người đọc: phát bản ghi, không được thì giọng máy. Âm tiết pinyin luôn là bản ghi.
 import { createClipLibrary, type ClipLibrary } from './clipLibrary';
 import { browserClipStore } from './clipStore';
-import { CLIP_RATES } from './clips';
+import { CLIP_RATES, clipKey, isSyllableKey } from './clips';
 import { speaker, type Speed } from './speech';
+import { voiceChoice } from './voiceSource';
+import type { VoiceSource } from '../settings/settings';
 
 /** Chờ tải bản ghi tối đa chừng này rồi đọc bằng giọng máy. */
 export const WAIT_MS = 2500;
+/** Âm tiết lẻ không có giọng máy thay thế nên chờ lâu hơn. */
+export const SYLLABLE_WAIT_MS = 8000;
 
 /** Phần phát file của trình duyệt; tách ra để kiểm thử được. */
 export type AudioOutput = {
@@ -15,7 +20,12 @@ export type AudioOutput = {
 
 type Machine = Pick<typeof speaker, 'speak' | 'stop'>;
 
-export function createPlayer(library: ClipLibrary, machine: Machine, output: AudioOutput | null) {
+export function createPlayer(
+  library: ClipLibrary,
+  machine: Machine,
+  output: AudioOutput | null,
+  preferred: () => VoiceSource = () => 'human',
+) {
   let turn = 0; // tăng mỗi lần phát hoặc dừng, để bỏ kết quả đến muộn
 
   const stop = () => {
@@ -30,11 +40,19 @@ export function createPlayer(library: ClipLibrary, machine: Machine, output: Aud
     prepare(text: string): void {
       library.get(text).catch(() => undefined);
     },
-    speak(text: string, speed: Speed, onFail: () => void = () => undefined): void {
+    /** source: ép người đọc hoặc máy đọc (nút nghe thử); bỏ trống thì theo cài đặt. */
+    speak(
+      text: string,
+      speed: Speed,
+      onFail: () => void = () => undefined,
+      source: VoiceSource = preferred(),
+    ): void {
       stop();
       const mine = turn;
-      const fallback = () => machine.speak(text, speed, onFail);
-      if (!output) return fallback();
+      // Giọng máy chỉ đọc được chữ Hán, không đọc được âm tiết viết bằng pinyin.
+      const syllable = isSyllableKey(clipKey(text));
+      const fallback = syllable ? onFail : () => machine.speak(text, speed, onFail);
+      if (!output || (!syllable && source === 'machine')) return fallback();
       const playClip = (url: string) =>
         output.play(url, CLIP_RATES[speed], () => {
           if (mine !== turn) return;
@@ -54,7 +72,7 @@ export function createPlayer(library: ClipLibrary, machine: Machine, output: Aud
         if (url === null) fallback();
         else playClip(url);
       };
-      const timer = setTimeout(() => settle(null), WAIT_MS);
+      const timer = setTimeout(() => settle(null), syllable ? SYLLABLE_WAIT_MS : WAIT_MS);
       library.get(text).then(settle, () => settle(null));
     },
   };
@@ -105,4 +123,4 @@ export const clipLibrary = createClipLibrary({
   createUrl: (blob) => URL.createObjectURL(blob),
 });
 
-export const player = createPlayer(clipLibrary, speaker, browserOutput());
+export const player = createPlayer(clipLibrary, speaker, browserOutput(), voiceChoice.get);

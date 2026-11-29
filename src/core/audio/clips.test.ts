@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createClipLibrary } from './clipLibrary';
 import type { ClipStore } from './clipStore';
-import { CLIP_RATES, clipKey, parseIndex, wordPath } from './clips';
-import { createPlayer, WAIT_MS, type AudioOutput } from './player';
+import { CLIP_RATES, clipKey, clipPath, isSyllableKey, parseIndex } from './clips';
+import { createPlayer, SYLLABLE_WAIT_MS, WAIT_MS, type AudioOutput } from './player';
 
 const BASE = 'https://example.test/truc-han-audio/';
 const INDEX = `${BASE}index.json`;
@@ -68,7 +68,16 @@ describe('quy ước kho âm thanh', () => {
     expect(clipKey('谢谢！')).toBe('谢谢');
     expect(clipKey(' “再见。” ')).toBe('再见');
     expect(clipKey('你好，老师！')).toBe('你好，老师');
-    expect(wordPath('好')).toBe('words/%E5%A5%BD.mp3');
+    expect(clipPath('好')).toBe('words/%E5%A5%BD.mp3');
+  });
+
+  it('âm tiết nằm ở thư mục riêng', () => {
+    expect(isSyllableKey('lv4')).toBe(true);
+    expect(isSyllableKey('好')).toBe(false);
+    expect(clipPath('hao3')).toBe('syllables/hao3.mp3');
+    expect(parseIndex({ version: 1, words: ['好'], syllables: ['hao3'] })).toEqual(
+      new Set(['好', 'hao3']),
+    );
   });
 
   it('chỉ nhận danh mục đúng dạng', () => {
@@ -87,14 +96,14 @@ describe('kho bản ghi', () => {
     expect(first).toBe(second);
     expect(library.lookup('你')).toBe(first);
     expect(library.lookup('老师')).toBeNull();
-    expect(net.requests).toEqual([INDEX, BASE + wordPath('你')]);
+    expect(net.requests).toEqual([INDEX, BASE + clipPath('你')]);
     expect(files.size).toBe(2);
   });
 
   it('mở được kho đã lưu khi mất mạng', async () => {
     const { library, net, files } = setup();
     files.set(INDEX, indexBlob(['你']));
-    files.set(BASE + wordPath('你'), mp3());
+    files.set(BASE + clipPath('你'), mp3());
     net.online = false;
     expect(await library.get('你')).toBe('blob:1');
     expect(library.status()).toBe('ready');
@@ -150,7 +159,7 @@ describe('phát âm thanh', () => {
     await flush();
     breakFile();
     expect(log.at(-1)).toBe('máy 你');
-    expect(files.has(BASE + wordPath('你'))).toBe(false);
+    expect(files.has(BASE + clipPath('你'))).toBe(false);
   });
 
   it('đã dừng thì bản ghi tải xong muộn không phát nữa', async () => {
@@ -176,5 +185,52 @@ describe('phát âm thanh', () => {
     createPlayer(library, machine, output).speak('你', 'normal');
     vi.advanceTimersByTime(WAIT_MS);
     expect(log).toEqual(['máy 你']);
+  });
+
+  it('chọn máy đọc thì từ có bản ghi vẫn dùng giọng máy, trừ khi nơi gọi ép người đọc', async () => {
+    const { library } = setup();
+    const { log, output, machine } = fakeVoices();
+    const player = createPlayer(library, machine, output, () => 'machine');
+    await library.load();
+    player.speak('你', 'normal');
+    player.speak('你', 'normal', undefined, 'human');
+    await flush();
+    expect(log).toEqual(['máy 你', `file blob:1 ${CLIP_RATES.normal}`]);
+  });
+
+  it('âm tiết luôn phát bản ghi, kể cả khi chọn máy đọc', async () => {
+    const library = createClipLibrary({
+      baseUrl: BASE,
+      store: memoryStore().store,
+      createUrl: () => 'blob:am',
+      fetch: async (url) =>
+        new Response(
+          url === INDEX
+            ? new Blob([JSON.stringify({ version: 1, words: ['好'], syllables: ['hao3'] })])
+            : mp3(),
+        ),
+    });
+    const { log, output, machine } = fakeVoices();
+    createPlayer(library, machine, output, () => 'machine').speak('hao3', 'slow');
+    await flush();
+    expect(log).toEqual([`file blob:am ${CLIP_RATES.slow}`]);
+  });
+
+  it('âm tiết không tải được thì báo lỗi, không đưa cho giọng máy', () => {
+    vi.useFakeTimers();
+    const library = createClipLibrary({
+      baseUrl: BASE,
+      store: memoryStore().store,
+      createUrl: () => 'blob:x',
+      fetch: () => new Promise<Response>(() => undefined),
+    });
+    const { log, output, machine } = fakeVoices();
+    let fails = 0;
+    createPlayer(library, machine, output).speak('ma1', 'normal', () => fails++);
+    vi.advanceTimersByTime(WAIT_MS);
+    expect(fails).toBe(0);
+    vi.advanceTimersByTime(SYLLABLE_WAIT_MS);
+    expect(fails).toBe(1);
+    expect(log).toEqual([]);
   });
 });
