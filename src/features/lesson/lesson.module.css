@@ -134,6 +134,35 @@
   color: var(--wrong);
 }
 
+.question {
+  margin: 0;
+  padding: 4px 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile {
+  flex-direction: column;
+  min-height: 80px;
+  line-height: 1.35;
+}
+
+.tileHanzi {
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+.tilePinyin {
+  font-weight: 400;
+}
+
 .dialog {
   width: min(360px, calc(100vw - 32px));
   padding: 20px;

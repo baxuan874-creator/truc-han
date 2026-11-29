@@ -5,20 +5,39 @@ import type { Exercise } from './exercise';
 /** Một bước chỉ tính tối đa chừng này, để lúc rời máy không bị cộng vào thời gian học. */
 export const MAX_STEP_MS = 120_000;
 
-export type Result = { choice: string; correct: boolean };
+export type Result = { choice: string; correct: boolean }; // E04: choice để trống
+
+/** Một lần chạm đủ ba ô của E04: mã từ đứng sau mỗi ô. */
+export type Triple = { hanzi: string; pinyin: string; meaning: string };
+
+/** Tiến độ của câu ghép cặp đang làm. */
+export type Match = { done: string[]; wrong: string[] };
+
+const emptyMatch = (): Match => ({ done: [], wrong: [] });
 
 export type Session = {
   lessonId: string;
   signature: string; // danh sách bài tập; nội dung đổi thì bỏ bản lưu cũ
   queue: string[]; // mã bài tập còn lại, phần tử đầu là câu đang làm
   missed: string[]; // mã bài tập đã từng trả lời sai
+  missedWords: string[]; // mã từ cần ôn
+  match: Match;
   result: Result | null; // khác null khi đang hiện thanh phản hồi
   step: number;
   elapsedMs: number;
 };
 
 const signatureOf = (exercises: readonly Exercise[]) =>
-  JSON.stringify(exercises.map((e) => (e.type === 'choice' ? [e.id, ...e.options] : [e.id])));
+  JSON.stringify(
+    exercises.map((e) => {
+      if (e.type === 'E01') return [e.id];
+      if (e.type === 'E04') return [e.id, ...e.wordIds, ...e.pinyinOrder, ...e.meaningOrder];
+      return [e.id, ...e.options];
+    }),
+  );
+
+const withItem = (list: string[], item: string) =>
+  list.includes(item) ? list : [...list, item];
 
 export function startSession(lessonId: string, exercises: readonly Exercise[]): Session {
   return {
@@ -26,6 +45,8 @@ export function startSession(lessonId: string, exercises: readonly Exercise[]): 
     signature: signatureOf(exercises),
     queue: exercises.map((e) => e.id),
     missed: [],
+    missedWords: [],
+    match: emptyMatch(),
     result: null,
     step: 0,
     elapsedMs: 0,
@@ -39,20 +60,53 @@ export function currentExercise(
   return exercises.find((e) => e.id === session.queue[0]) ?? null;
 }
 
-/** Chấm câu đang làm. Đã chấm rồi hoặc câu không chấm điểm thì giữ nguyên. */
+/** Chấm câu chọn đáp án (E02, E03). Đã chấm rồi hoặc câu dạng khác thì giữ nguyên. */
 export function answer(
   session: Session,
   exercises: readonly Exercise[],
   choice: string,
 ): Session {
   const exercise = currentExercise(session, exercises);
-  if (!exercise || exercise.type !== 'choice' || session.result) return session;
+  if (!exercise || (exercise.type !== 'E02' && exercise.type !== 'E03')) return session;
+  if (session.result || !exercise.options.includes(choice)) return session;
   const correct = choice === exercise.wordId;
-  const addMissed = !correct && !session.missed.includes(exercise.id);
   return {
     ...session,
     result: { choice, correct },
-    missed: addMissed ? [...session.missed, exercise.id] : session.missed,
+    missed: correct ? session.missed : withItem(session.missed, exercise.id),
+    missedWords: correct ? session.missedWords : withItem(session.missedWords, exercise.wordId),
+  };
+}
+
+/**
+ * Chấm một bộ ba của E04. Ghép nhầm thì ghi từ của ô chữ vào danh sách cần ôn.
+ * Ghép xong hết thì có kết quả: đúng nếu không nhầm lần nào.
+ */
+export function matchTriple(
+  session: Session,
+  exercises: readonly Exercise[],
+  triple: Triple,
+): Session {
+  const exercise = currentExercise(session, exercises);
+  if (!exercise || exercise.type !== 'E04' || session.result) return session;
+  const { hanzi, pinyin, meaning } = triple;
+  const open = (id: string) => exercise.wordIds.includes(id) && !session.match.done.includes(id);
+  if (!open(hanzi) || !open(pinyin) || !open(meaning)) return session;
+
+  if (hanzi !== pinyin || hanzi !== meaning) {
+    return {
+      ...session,
+      match: { ...session.match, wrong: withItem(session.match.wrong, hanzi) },
+      missed: withItem(session.missed, exercise.id),
+      missedWords: withItem(session.missedWords, hanzi),
+    };
+  }
+  const match = { ...session.match, done: [...session.match.done, hanzi] };
+  const finished = match.done.length === exercise.wordIds.length;
+  return {
+    ...session,
+    match,
+    result: finished ? { choice: '', correct: match.wrong.length === 0 } : null,
   };
 }
 
@@ -63,12 +117,13 @@ export function advance(
   spentMs: number,
 ): Session {
   const exercise = currentExercise(session, exercises);
-  if (!exercise || (exercise.type === 'choice' && !session.result)) return session;
+  if (!exercise || (exercise.type !== 'E01' && !session.result)) return session;
   const rest = session.queue.slice(1);
   const retry = session.result?.correct === false;
   return {
     ...session,
     queue: retry ? [...rest, exercise.id] : rest,
+    match: emptyMatch(),
     result: null,
     step: session.step + 1,
     elapsedMs: session.elapsedMs + Math.min(Math.max(spentMs, 0), MAX_STEP_MS),
@@ -88,14 +143,14 @@ export type Summary = {
 };
 
 export function summarize(session: Session, exercises: readonly Exercise[]): Summary {
-  const graded = exercises.filter((e) => e.type === 'choice');
+  const graded = exercises.filter((e) => e.type !== 'E01');
   const missed = graded.filter((e) => session.missed.includes(e.id));
   return {
     accuracy:
       graded.length === 0
         ? null
         : Math.round(((graded.length - missed.length) / graded.length) * 100),
-    reviewWordIds: [...new Set(missed.map((e) => e.wordId))],
+    reviewWordIds: session.missedWords,
     elapsedMs: session.elapsedMs,
   };
 }
@@ -118,11 +173,12 @@ export function parseSession(
     return null;
   }
   if (!isRecord(raw)) return null;
-  const { signature, queue, missed, result, step, elapsedMs } = raw;
+  const { signature, queue, missed, missedWords, match, result, step, elapsedMs } = raw;
   if (raw['lessonId'] !== lessonId || signature !== signatureOf(exercises)) return null;
-  if (!isTextList(queue) || !isTextList(missed) || !isCount(step) || !isCount(elapsedMs)) {
-    return null;
-  }
+  if (!isTextList(queue) || !isTextList(missed) || !isTextList(missedWords)) return null;
+  if (!isCount(step) || !isCount(elapsedMs) || !isRecord(match)) return null;
+  const { done, wrong } = match;
+  if (!isTextList(done) || !isTextList(wrong)) return null;
   const known = new Set(exercises.map((e) => e.id));
   if (queue.length === 0 || !queue.every((id) => known.has(id))) return null;
 
@@ -132,7 +188,17 @@ export function parseSession(
     if (typeof choice !== 'string' || typeof correct !== 'boolean') return null;
     saved = { choice, correct };
   }
-  return { lessonId, signature, queue, missed, result: saved, step, elapsedMs };
+  return {
+    lessonId,
+    signature,
+    queue,
+    missed,
+    missedWords,
+    match: { done, wrong },
+    result: saved,
+    step,
+    elapsedMs,
+  };
 }
 
 /** 65000 → "1:05". */

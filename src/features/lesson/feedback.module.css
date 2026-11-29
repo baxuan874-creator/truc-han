@@ -54,3 +54,11 @@
     animation: none;
   }
 }
+
+/* Nhiều đáp án thì cuộn trong khung, nút Tiếp tục luôn thấy được. */
+.answers {
+  display: grid;
+  gap: 4px;
+  max-height: 30dvh;
+  overflow-y: auto;
+}

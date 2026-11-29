@@ -4,19 +4,70 @@ import { currentExercise, progressOf, summarize } from '../../core/lesson/sessio
 import { ChoiceCheck } from './ChoiceCheck';
 import { ExitDialog } from './ExitDialog';
 import styles from './lesson.module.css';
+import { MatchPairs } from './MatchPairs';
 import { SummaryScreen } from './SummaryScreen';
 import { TopBar } from './TopBar';
 import { useLesson } from './useLesson';
 import { WordCard } from './WordCard';
 
 export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () => void }) {
-  const { exercises, state, saved, check, goNext, restart } = useLesson(data);
+  const { exercises, state, saved, check, match, goNext, restart } = useLesson(data);
   const [leaving, setLeaving] = useState(false);
 
   if (!state) return <p className={styles.loading}>Đang mở bài…</p>;
   const { session, settings } = state;
   const exercise = currentExercise(session, exercises);
-  const word = data.words.find((w) => w.id === exercise?.wordId);
+  const findWord = (id: string) => data.words.find((w) => w.id === id);
+  const wordsOf = (ids: string[]) => ids.flatMap((id) => findWord(id) ?? []);
+
+  const renderStep = () => {
+    if (!exercise) {
+      return (
+        <SummaryScreen
+          summary={summarize(session, exercises)}
+          words={data.words}
+          onRestart={restart}
+          onLeave={onLeave}
+        />
+      );
+    }
+    if (exercise.type === 'E04') {
+      return (
+        <MatchPairs
+          key={session.step}
+          exercise={exercise}
+          words={wordsOf(exercise.wordIds)}
+          match={session.match}
+          result={session.result}
+          settings={settings}
+          onMatch={match}
+          onNext={goNext}
+        />
+      );
+    }
+    const word = findWord(exercise.wordId);
+    if (!word) return null;
+    return exercise.type === 'E01' ? (
+      <WordCard
+        key={session.step}
+        word={word}
+        example={data.sentences.find((s) => s.tokens.includes(word.hanzi))}
+        settings={settings}
+        onNext={goNext}
+      />
+    ) : (
+      <ChoiceCheck
+        key={session.step}
+        type={exercise.type}
+        word={word}
+        options={wordsOf(exercise.options)}
+        result={session.result}
+        settings={settings}
+        onCheck={check}
+        onNext={goNext}
+      />
+    );
+  };
 
   return (
     <div className={styles.screen}>
@@ -29,32 +80,7 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
           ⚠️ Chưa lưu được tiến độ trên máy này.
         </p>
       )}
-      {!exercise || !word ? (
-        <SummaryScreen
-          summary={summarize(session, exercises)}
-          words={data.words}
-          onRestart={restart}
-          onLeave={onLeave}
-        />
-      ) : exercise.type === 'E01' ? (
-        <WordCard
-          key={session.step}
-          word={word}
-          example={data.sentences.find((s) => s.tokens.includes(word.hanzi))}
-          settings={settings}
-          onNext={goNext}
-        />
-      ) : (
-        <ChoiceCheck
-          key={session.step}
-          word={word}
-          options={exercise.options.flatMap((id) => data.words.find((w) => w.id === id) ?? [])}
-          result={session.result}
-          settings={settings}
-          onCheck={check}
-          onNext={goNext}
-        />
-      )}
+      {renderStep()}
       {leaving && <ExitDialog saved={saved} onStay={() => setLeaving(false)} onLeave={onLeave} />}
     </div>
   );

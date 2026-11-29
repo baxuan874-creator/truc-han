@@ -4,6 +4,7 @@ import {
   advance,
   answer,
   formatDuration,
+  matchTriple,
   MAX_STEP_MS,
   parseSession,
   progressOf,
@@ -14,11 +15,23 @@ import {
 
 const exercises: Exercise[] = [
   { id: 'card', type: 'E01', wordId: 'w1' },
-  { id: 'q1', type: 'choice', wordId: 'w1', options: ['w1', 'w2'] },
-  { id: 'q2', type: 'choice', wordId: 'w2', options: ['w2', 'w1'] },
+  { id: 'q1', type: 'E02', wordId: 'w1', options: ['w1', 'w2'] },
+  { id: 'q2', type: 'E03', wordId: 'w2', options: ['w2', 'w1'] },
 ];
 const start = () => startSession('l1', exercises);
 const next = (s: Session) => advance(s, exercises, 1000);
+
+const pairs: Exercise[] = [
+  {
+    id: 'm',
+    type: 'E04',
+    wordIds: ['w1', 'w2'],
+    pinyinOrder: ['w2', 'w1'],
+    meaningOrder: ['w2', 'w1'],
+  },
+];
+const all = (id: string) => ({ hanzi: id, pinyin: id, meaning: id });
+const pair = (s: Session, id: string) => matchTriple(s, pairs, all(id));
 
 describe('lượt làm bài', () => {
   it('thẻ từ mới qua ngay, không chấm', () => {
@@ -29,8 +42,10 @@ describe('lượt làm bài', () => {
   it('câu hỏi phải trả lời rồi mới đi tiếp, chỉ chấm một lần', () => {
     const asking = next(start());
     expect(next(asking)).toBe(asking);
+    expect(answer(asking, exercises, 'la')).toBe(asking);
     const wrong = answer(asking, exercises, 'w2');
     expect(wrong.result).toEqual({ choice: 'w2', correct: false });
+    expect(wrong.missedWords).toEqual(['w1']);
     expect(answer(wrong, exercises, 'w1')).toBe(wrong);
   });
 
@@ -71,6 +86,7 @@ describe('lượt làm bài', () => {
       '{}',
       JSON.stringify({ ...s, queue: [] }),
       JSON.stringify({ ...s, queue: ['la'] }),
+      JSON.stringify({ ...s, match: null }),
       JSON.stringify({ ...s, result: { choice: 1 } }),
     ];
     for (const text of bad) expect(parseSession(text, 'l1', exercises)).toBeNull();
@@ -79,5 +95,47 @@ describe('lượt làm bài', () => {
 
   it('đổi mili giây sang phút:giây', () => {
     expect(formatDuration(65_000)).toBe('1:05');
+  });
+});
+
+describe('ghép cặp (E04)', () => {
+  const begin = () => startSession('l2', pairs);
+
+  it('ghép đúng hết thì đúng, xong bài', () => {
+    const one = pair(begin(), 'w1');
+    expect(one.result).toBeNull();
+    expect(advance(one, pairs, 0)).toBe(one);
+    expect(pair(one, 'w1')).toBe(one); // cặp đã xong
+    const two = pair(one, 'w2');
+    expect(two.result).toEqual({ choice: '', correct: true });
+    expect(advance(two, pairs, 0).queue).toEqual([]);
+  });
+
+  it.each([
+    { hanzi: 'w1', pinyin: 'w2', meaning: 'w1' },
+    { hanzi: 'w1', pinyin: 'w1', meaning: 'w2' },
+  ])('nhầm một ô là sai, câu lặp lại và làm lại từ đầu: %o', (triple) => {
+    const wrong = matchTriple(begin(), pairs, triple);
+    expect(wrong.match).toEqual({ done: [], wrong: ['w1'] });
+    const finished = pair(pair(wrong, 'w1'), 'w2');
+    expect(finished.result?.correct).toBe(false);
+    const again = advance(finished, pairs, 0);
+    expect(again.queue).toEqual(['m']);
+    expect(again.match).toEqual({ done: [], wrong: [] });
+    const fixed = advance(pair(pair(again, 'w1'), 'w2'), pairs, 0);
+    expect(summarize(fixed, pairs)).toEqual({
+      accuracy: 0,
+      reviewWordIds: ['w1'],
+      elapsedMs: 0,
+    });
+  });
+
+  it('thoát giữa chừng vẫn giữ cặp đã ghép và lần nhầm', () => {
+    const s = matchTriple(pair(begin(), 'w1'), pairs, {
+      hanzi: 'w2',
+      pinyin: 'w2',
+      meaning: 'w2',
+    });
+    expect(parseSession(JSON.stringify(s), 'l2', pairs)).toEqual(s);
   });
 });

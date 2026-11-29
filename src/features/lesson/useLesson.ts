@@ -4,7 +4,14 @@ import { db } from '../../core/db/db';
 import { clearSession, loadSession, saveSession } from '../../core/db/sessionRepo';
 import { loadSettings } from '../../core/db/settingsRepo';
 import { buildDemoLesson } from '../../core/generator/demoLesson';
-import { advance, answer, startSession, type Session } from '../../core/lesson/session';
+import {
+  advance,
+  answer,
+  matchTriple,
+  startSession,
+  type Session,
+  type Triple,
+} from '../../core/lesson/session';
 import { DEFAULT_SETTINGS, type Settings } from '../../core/settings/settings';
 
 type State = { session: Session; settings: Settings };
@@ -54,6 +61,15 @@ export function useLesson({ lesson, words }: LessonData) {
     apply(next);
   };
 
+  const match = (triple: Triple) => {
+    if (!state) return;
+    const next = matchTriple(state.session, exercises, triple);
+    if (next === state.session) return;
+    // Rung theo từng bộ ba vừa chạm.
+    buzz(triple.hanzi === triple.pinyin && triple.hanzi === triple.meaning);
+    apply(next);
+  };
+
   const goNext = () => {
     if (!state) return;
     const next = advance(state.session, exercises, Date.now() - stepStarted.current);
@@ -67,5 +83,5 @@ export function useLesson({ lesson, words }: LessonData) {
     apply(startSession(lesson.id, exercises));
   };
 
-  return { exercises, state, saved, check, goNext, restart };
+  return { exercises, state, saved, check, match, goNext, restart };
 }
