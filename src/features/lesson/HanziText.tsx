@@ -12,11 +12,14 @@ type Props = {
   blank?: Range | null; // các chữ bị che để người học điền (E07)
 };
 
-/** Chữ Hán kèm pinyin theo cài đặt: luôn hiện, chạm mới hiện hoặc ẩn. */
+/**
+ * Chữ Hán kèm pinyin. Cài đặt "luôn hiện" hoặc "chạm mới hiện" quyết định lúc đầu,
+ * mỗi lần chạm thì đổi giữa hiện và ẩn; "ẩn" thì không bao giờ hiện.
+ */
 export function HanziText({ zh, pinyin, settings, size = 'normal', blank }: Props) {
-  const [revealed, setRevealed] = useState(false);
+  const [toggled, setToggled] = useState(false);
   const mode = settings.pinyinMode;
-  const hidden = mode === 'tap' && !revealed;
+  const hidden = (mode === 'tap') !== toggled;
   const pieces = alignRuby(zh, pinyin);
   const color = (tone: number) =>
     settings.toneColors ? { color: `var(--tone-${tone === 5 ? 0 : tone})` } : undefined;
@@ -67,11 +70,18 @@ export function HanziText({ zh, pinyin, settings, size = 'normal', blank }: Prop
       </>
     );
 
-  if (!hidden) return <div className={className}>{content}</div>;
+  if (mode === 'hidden') return <div className={className}>{content}</div>;
   return (
-    <button type="button" className={`${className} ${styles.tap}`} onClick={() => setRevealed(true)}>
+    <button
+      type="button"
+      className={`${className} ${styles.tap}`}
+      aria-pressed={!hidden}
+      onClick={() => setToggled(!toggled)}
+    >
       {content}
-      <span className={styles.hint}>Chạm để xem pinyin</span>
+      {(hidden || mode === 'tap') && (
+        <span className={styles.hint}>Chạm để {hidden ? 'xem' : 'ẩn'} pinyin</span>
+      )}
     </button>
   );
 }

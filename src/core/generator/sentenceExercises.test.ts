@@ -70,6 +70,12 @@ describe('mảnh gây nhiễu', () => {
     expect(tiles).not.toContain('rất');
     expect(tiles.length).toBe(4);
   });
+
+  it.each(seeds)('E06 %s: không dùng "chào" vì "chào tạm biệt" cũng đúng', (seed) => {
+    const bye = sentence('再见', ['再见'], 'Tạm biệt!');
+    const hello = sentence('你好', ['你', '好'], 'Chào bạn!');
+    expect(orderVietnamese(bye, [bye, hello], known, seed).tiles).not.toContain('chào');
+  });
 });
 
 describe('điền chỗ trống', () => {

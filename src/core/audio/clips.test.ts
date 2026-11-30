@@ -61,8 +61,6 @@ function fakeVoices() {
   return { log, output, machine, breakFile: () => fail() };
 }
 
-const flush = () => new Promise((done) => setTimeout(done, 0));
-
 describe('quy ước kho âm thanh', () => {
   it('bỏ dấu câu hai đầu, giữ dấu ở giữa', () => {
     expect(clipKey('谢谢！')).toBe('谢谢');
@@ -132,6 +130,7 @@ describe('kho bản ghi', () => {
   });
 });
 
+// Bản ghi tải xong lúc nào tùy máy, nên chờ bằng chính library.get thay vì chờ một nhịp.
 describe('phát âm thanh', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -142,7 +141,7 @@ describe('phát âm thanh', () => {
     const { log, output, machine } = fakeVoices();
     const player = createPlayer(library, machine, output);
     player.speak('你', 'normal');
-    await flush();
+    await library.get('你');
     player.speak('你', 'slow');
     player.speak('不客气', 'normal');
     expect(log).toEqual([
@@ -165,7 +164,7 @@ describe('phát âm thanh', () => {
     let ended = 0;
     const speak = () => player.speak('你', 'normal', undefined, undefined, () => ended++);
     speak();
-    await flush();
+    await library.get('你');
     end();
     expect(ended).toBe(1);
     speak();
@@ -178,7 +177,7 @@ describe('phát âm thanh', () => {
     const { library, files } = setup();
     const { log, output, machine, breakFile } = fakeVoices();
     createPlayer(library, machine, output).speak('你', 'normal');
-    await flush();
+    await library.get('你');
     breakFile();
     expect(log.at(-1)).toBe('máy 你');
     expect(files.has(BASE + clipPath('你'))).toBe(false);
@@ -190,7 +189,7 @@ describe('phát âm thanh', () => {
     const player = createPlayer(library, machine, output);
     player.speak('你', 'normal');
     player.stop();
-    await flush();
+    await library.get('你');
     expect(log).toEqual([]);
   });
 
@@ -216,7 +215,7 @@ describe('phát âm thanh', () => {
     await library.load();
     player.speak('你', 'normal');
     player.speak('你', 'normal', undefined, 'human');
-    await flush();
+    await library.get('你');
     expect(log).toEqual(['máy 你', `file blob:1 ${CLIP_RATES.normal}`]);
   });
 
@@ -234,7 +233,7 @@ describe('phát âm thanh', () => {
     });
     const { log, output, machine } = fakeVoices();
     createPlayer(library, machine, output, () => 'machine').speak('hao3', 'slow');
-    await flush();
+    await library.get('hao3');
     expect(log).toEqual([`file blob:am ${CLIP_RATES.slow}`]);
   });
 

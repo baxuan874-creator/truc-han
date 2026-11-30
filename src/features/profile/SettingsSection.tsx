@@ -54,6 +54,9 @@ export function SettingsSection({ settings, onChange }: Props) {
           { value: 'hidden', label: 'Ẩn' },
         ]}
       />
+      {settings.pinyinMode !== 'hidden' && (
+        <p className={styles.note}>Trong bài, chạm vào câu chữ Hán để hiện hoặc ẩn pinyin.</p>
+      )}
       <ChoiceGroup
         legend="Màu thanh điệu"
         value={settings.toneColors ? 'on' : 'off'}

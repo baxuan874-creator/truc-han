@@ -13,5 +13,5 @@ export function vietnameseTiles(sentence: string): string[] {
 /** Tiếng đệm, xưng hô: thêm vào câu thường vẫn đúng nghĩa nên không dùng để gây nhiễu. */
 export const FILLERS: readonly string[] = [
   'ạ', 'à', 'nhé', 'đâu', 'đấy', 'thế', 'vậy', 'thì', 'là', 'lắm', 'em', 'con', 'cháu',
-  'thưa', 'các', 'những', 'chúng', 'thầy/cô', 'ông/bà', 'anh/chị',
+  'thưa', 'chào', 'các', 'những', 'chúng', 'thầy/cô', 'ông/bà', 'anh/chị',
 ];

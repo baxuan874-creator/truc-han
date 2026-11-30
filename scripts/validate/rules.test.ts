@@ -52,6 +52,17 @@ describe('luật kiểm tra', () => {
     expect(validateContent(copy).warnings.join()).toContain('thanh điệu');
   });
 
+  it('bản dịch không thêm xưng hô, tiếng đệm mà chữ Hán không có', () => {
+    expect(broken((c) => (sentence(c).vi = 'Chào bạn ạ!'))).toContain('bản dịch thêm "ạ"');
+    const thanks = broken((c) => {
+      Object.assign(sentence(c), { zh: '老师好！', tokens: ['老师', '好'], pinyin: 'Lǎoshī hǎo!' });
+      sentence(c).vi = 'Em chào thầy/cô!';
+    });
+    expect(thanks).toContain('bản dịch thêm "em"');
+    // 你 có nghĩa "em" nên dịch là "em" được.
+    expect(broken((c) => (sentence(c).vi = 'Chào em!'))).not.toContain('bản dịch thêm');
+  });
+
   it('từ mới lặp chưa đủ', () => {
     const errors = broken((c) => {
       unit(c).sentences = unit(c).sentences.filter((s) => !s.tokens.includes('呢'));

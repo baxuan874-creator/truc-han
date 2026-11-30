@@ -3,11 +3,13 @@ import type { Sentence, UnitFile, Word } from '../../src/core/content/types';
 import type { Content } from './load';
 import { checkUnique, type Report } from './report';
 import { checkSentence, type Readings } from './sentenceRules';
+import { checkTranslation, glossesOf, type Glosses } from './translationRules';
 
 const MIN_USES = 3;
 
 type State = {
   words: Map<string, Word>;
+  glosses: Glosses;
   grammar: Set<string>;
   /** Cộng dồn qua các unit theo thứ tự học. */
   readings: Readings;
@@ -24,6 +26,7 @@ function checkUnit(unit: UnitFile, state: State, report: Report): void {
     error(`mã unit phải có dạng hsk${unit.level}-u01`);
   }
   checkUnique(unit.lessons.map((l) => l.id), 'mã bài', report);
+  for (const sentence of unit.sentences) checkTranslation(sentence, state.glosses, report);
   const byId = new Map<string, Sentence>(unit.sentences.map((s) => [s.id, s]));
   const sentenceId = new RegExp(`^s:${unit.id}-\\d{3}$`);
   for (const id of byId.keys()) {
@@ -82,6 +85,7 @@ export function checkUnits({ units, words, grammar }: Content, report: Report): 
   checkUnique(units.flatMap((u) => u.sentences.map((s) => s.id)), 'mã câu', report);
   const state: State = {
     words: new Map(words.map((w) => [w.id, w])),
+    glosses: glossesOf(words),
     grammar: new Set(grammar.map((g) => g.id)),
     readings: new Map(),
     taught: new Set(),

@@ -125,7 +125,7 @@
         "好"
       ],
       "pinyin": "Nín hǎo!",
-      "vi": "Chào ông/bà ạ!",
+      "vi": "Chào ông/bà!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -137,7 +137,7 @@
         "好"
       ],
       "pinyin": "Lǎoshī hǎo!",
-      "vi": "Em chào thầy/cô ạ!",
+      "vi": "Chào thầy/cô!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -163,7 +163,7 @@
         "好"
       ],
       "pinyin": "Lǎoshī, nín hǎo!",
-      "vi": "Thưa thầy/cô, em chào thầy/cô ạ!",
+      "vi": "Chào thầy/cô!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -176,7 +176,7 @@
         "好"
       ],
       "pinyin": "Lǎoshīmen hǎo!",
-      "vi": "Em chào các thầy cô ạ!",
+      "vi": "Chào các thầy/cô!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -188,7 +188,7 @@
         "再见"
       ],
       "pinyin": "Lǎoshī, zàijiàn!",
-      "vi": "Em chào thầy/cô, em về ạ!",
+      "vi": "Tạm biệt thầy/cô!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -201,7 +201,7 @@
         "再见"
       ],
       "pinyin": "Nǐmen, zàijiàn!",
-      "vi": "Tạm biệt các em!",
+      "vi": "Tạm biệt các bạn!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -263,7 +263,7 @@
         "呢"
       ],
       "pinyin": "Nín ne?",
-      "vi": "Còn thầy/cô thì sao ạ?",
+      "vi": "Còn ông/bà thì sao?",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -276,7 +276,7 @@
         "好"
       ],
       "pinyin": "Nǐ hěn hǎo!",
-      "vi": "Em tốt lắm!",
+      "vi": "Bạn rất tốt!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -299,7 +299,7 @@
         "老师"
       ],
       "pinyin": "Xièxie lǎoshī!",
-      "vi": "Em cảm ơn thầy/cô ạ!",
+      "vi": "Cảm ơn thầy/cô!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -311,7 +311,7 @@
         "您"
       ],
       "pinyin": "Xièxie nín!",
-      "vi": "Cảm ơn ông/bà ạ!",
+      "vi": "Cảm ơn ông/bà!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -351,7 +351,7 @@
         "呢"
       ],
       "pinyin": "Wǒ hěn hǎo, nǐ ne?",
-      "vi": "Tôi khỏe, còn bạn?",
+      "vi": "Tôi khỏe, còn bạn thì sao?",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -363,7 +363,7 @@
         "呢"
       ],
       "pinyin": "Lǎoshī ne?",
-      "vi": "Còn thầy/cô thì sao ạ?",
+      "vi": "Còn thầy/cô thì sao?",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -375,7 +375,7 @@
         "不客气"
       ],
       "pinyin": "Lǎoshī, bú kèqi!",
-      "vi": "Thưa thầy/cô, không có gì đâu ạ!",
+      "vi": "Thầy/cô, không có gì!",
       "source": "Claude soạn (T04)",
       "status": "draft"
     },
@@ -402,7 +402,7 @@
         "好"
       ],
       "pinyin": "Nǐmen yě hěn hǎo.",
-      "vi": "Các em cũng tốt lắm.",
+      "vi": "Các bạn cũng rất tốt.",
       "source": "Claude soạn (T04)",
       "status": "draft"
     }

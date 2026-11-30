@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T13** (Actions xanh, thử "Đọc cho máy nghe" trên máy thật: Cốc Cốc, và Chrome nếu Cốc Cốc không chạy), đạt thì đánh [x] và làm **T14**
+- Việc tiếp theo: **xác nhận T13** (Actions xanh sau bản sửa ngày 30/11, thử "Đọc cho máy nghe" trên máy thật: Cốc Cốc, và Chrome nếu Cốc Cốc không chạy; thử chạm ẩn hiện pinyin và bản dịch mới), đạt thì đánh [x] và làm **T14**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -43,6 +43,8 @@
 - E13 hỏi đồng ý một lần trước khi dùng vì âm thanh có thể được gửi tới dịch vụ của trình duyệt. Bật tắt ở tab Tôi. Lưu ở bảng `meta` (khóa `asr`), riêng máy này, không vào sao lưu; chưa đổi cấu trúc dữ liệu.
 - Tự ẩn (con số ở `audio/asrState.ts`): không có API, hoặc trình duyệt từ chối dịch vụ, hoặc 2 lần liên tiếp lỗi mạng / không phản hồi khi đang có mạng → câu E13 làm bằng ghi âm như E12, lượt "Đọc cho máy nghe" bị ẩn; "Thử lại" ở tab Tôi. Mất mạng thì tạm dùng ghi âm. Không ghi âm và nhận dạng cùng lúc (tránh tranh micro).
 - Tab Luyện thêm lượt "Đọc cho máy nghe" 8 câu (`#/luyen/may-nghe`), không lưu, chưa tính XP.
+- Bản dịch câu (yêu cầu người dùng, 30/11): **bám sát chữ Hán**, không thêm xưng hô (em, con, cháu) hay tiếng đệm (ạ, à, nhé, đâu, đấy, lắm, thưa, xin) khi chữ Hán không có. Quy ước: 你 = bạn, 您 = ông/bà, 老师 = thầy/cô, 呢 = "còn … thì sao", 很 = rất (riêng câu tự nói mình khỏe thì "khỏe", xem ngữ pháp 呢). `scripts/validate/translationRules.ts` chặn các tiếng trên nếu nghĩa của từ trong câu không có tiếng đó. E06 cũng không đưa "chào" làm mảnh gây nhiễu ("chào tạm biệt" cũng đúng).
+- Pinyin (yêu cầu người dùng, 30/11): chạm vào câu chữ Hán để hiện, chạm lần nữa để ẩn. "Luôn hiện" và "Chạm mới hiện" chỉ khác trạng thái lúc đầu; "Ẩn" thì không hiện. Sang câu mới trở về theo cài đặt. Pinyin trên mảnh và ô lựa chọn không đổi theo lần chạm.
 - XP ở T19, linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
@@ -82,7 +84,7 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/pinyin/pinyin.ts` (+ test) – tách âm tiết, đổi pinyin sang dạng số
 - `content/words/`, `grammar/`, `units/` – nội dung (hiện có HSK1 unit 1 mẫu, 12 từ, draft)
 - `content/syllabus/hsk1.tsv` (+ `SOURCE.md`) – 300 mục từ HSK1 đề cương 2025
-- `scripts/validate/` – kiểm tra nội dung: `schema`, `load`, `wordRules`, `sentenceRules`, `unitRules`, `validate`, `hanzi` (+ `content.test.ts`, `rules.test.ts`); chạy cùng `npm run check`
+- `scripts/validate/` – kiểm tra nội dung: `schema`, `load`, `wordRules`, `sentenceRules`, `unitRules`, `validate`, `hanzi`, `translationRules` (+ `content.test.ts`, `rules.test.ts`); chạy cùng `npm run check`
 - `src/features/profile/` – trang Tôi: `ProfilePage`, `SettingsSection`, `BackupSection`, `CreditsSection`, `ChoiceGroup`, `useSettings`, `useBackup`, `downloadFile`, `profile.module.css`
 - `src/app/button.module.css` – nút nổi dùng chung
 - `src/core/content/repo.ts` – nạp nội dung vào app, tìm bài
@@ -135,6 +137,7 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - Kiểm tra chữ phồn thể mới dùng danh sách chữ hay gặp, chưa đầy đủ (hoàn thiện ở T25).
 - "Nguồn dữ liệu" mới là một mục nhỏ ở tab Tôi; bổ sung khi thêm nguồn.
 - Unit mẫu chưa được soát (draft), mới có 2 bài, chưa đủ 5 bài; T27 soạn đủ.
+- Bản dịch unit 1 vừa sửa theo kiểu bám sát, chưa được người bản ngữ soát. 老师好 và 老师，您好 hiện cùng dịch là "Chào thầy/cô!".
 
 ## Nhật ký (ngày – việc – ghi chú ngắn)
 - 29/11/2026 – T01 – đạt trên điện thoại.
@@ -162,3 +165,4 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - 30/11/2026 – T12 – giao ghi âm đọc theo (E12), giới hạn làm lại 2 lần, điểm cuối bài; 401 kiểm thử đạt bằng bun (không có Vitest, bỏ 2 file kiểm thử cần fake-indexeddb), kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế, thử giao diện trên Chromium với micro giả (bộ chuyển trang, cơ sở dữ liệu giả, không có giọng đọc); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 30/11/2026 – T12 – người dùng báo đạt.
 - 30/11/2026 – T13 – giao nhận dạng giọng nói (E13), tự ẩn nếu không hỗ trợ; 431 kiểm thử đạt bằng bun, 1 kiểm thử dùng pinyin-pro thật không chạy được vì chưa cài thư viện (bỏ 2 file kiểm thử cần fake-indexeddb); kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản T12); thử giao diện trên Chromium với bộ nhận dạng giả (bộ chuyển trang, cơ sở dữ liệu, pinyin-pro giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 30/11/2026 – T13 – Actions đỏ: 3 kiểm thử phát âm thanh (có từ trước) chờ bản ghi tải chưa đủ lâu; kiểm tra kiểu và 437 kiểm thử khác đạt. Đã sửa cách chờ (giả lập tải chậm thì bản cũ trượt, bản mới đạt). Cùng bản này: chạm ẩn hiện pinyin, dịch sát chữ Hán. Chạy bằng bun và Chromium giả lập, chưa chạy `npm run check`, build; chờ Actions xanh.
