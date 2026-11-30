@@ -1,11 +1,11 @@
 // Dấu nhận diện danh sách bài tập, để bỏ bản lưu không còn khớp nội dung.
-import type { Exercise } from './exercise';
+import { isSpeaking, type Exercise } from './exercise';
 
 export const signatureOf = (exercises: readonly Exercise[]) =>
   JSON.stringify(
     exercises.map((e) => {
       if (e.type === 'E01') return [e.id];
-      if (e.type === 'E12') return [e.id, e.kind, e.targetId];
+      if (isSpeaking(e)) return [e.id, e.kind, e.targetId];
       if (e.type === 'E04') return [e.id, ...e.wordIds, ...e.pinyinOrder, ...e.meaningOrder];
       if ('tiles' in e) return [e.id, e.tiles, e.answer];
       if (e.type === 'E07') return [e.id, e.blank, ...e.options];

@@ -23,7 +23,8 @@ export function App() {
       <Routes>
         <Route path="/bai/:lessonId" element={<LessonPage />} />
         <Route path="/luyen/nghe/:drillId" element={<DrillPage />} />
-        <Route path="/luyen/doc" element={<SpeakPage />} />
+        <Route path="/luyen/doc" element={<SpeakPage key="doc" />} />
+        <Route path="/luyen/may-nghe" element={<SpeakPage key="may-nghe" machine />} />
         <Route element={<Layout />}>
           {TABS.map((tab) => (
             <Route key={tab.id} path={tab.path} element={pageFor(tab)} />

@@ -20,6 +20,13 @@ export function CreditsSection() {
         (giấy phép CC BY-SA). Từ: Yue Tan (Shtooka); âm tiết: Chen Wang; nén và đặt tên file: Hugo
         Lopez.
       </p>
+      <p className={styles.note}>
+        Đổi chữ Hán sang pinyin khi chấm đọc:{' '}
+        <a href="https://github.com/zh-lx/pinyin-pro" target="_blank" rel="noreferrer">
+          zh-lx/pinyin-pro
+        </a>{' '}
+        (giấy phép MIT).
+      </p>
       <p className={styles.note}>Câu ví dụ và nghĩa tiếng Việt: bản nháp do Claude soạn.</p>
     </section>
   );

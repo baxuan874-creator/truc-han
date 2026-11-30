@@ -1,6 +1,6 @@
 // Trạng thái một lượt làm bài. Hàm thuần: nhận trạng thái cũ, trả trạng thái mới.
 // Tổng kết ở summary.ts, đọc bản lưu ở sessionParse.ts.
-import type { Exercise } from './exercise';
+import { isSpeaking, type Exercise } from './exercise';
 import { MAX_RETRIES } from './retry';
 import { signatureOf } from './signature';
 
@@ -26,7 +26,7 @@ export type Session = {
   missedWords: string[]; // mã từ cần ôn
   retries: Record<string, number>; // mã câu → số lần đã quay lại cuối bài
   gaveUp: string[]; // mã câu vẫn sai sau khi hết lượt làm lại
-  rated: Record<string, boolean>; // E12: người học thấy mình đọc giống mẫu chưa
+  rated: Record<string, boolean>; // câu nói (E12, E13): đã đọc đạt chưa
   skipped: string[]; // mã câu nghe, câu nói đã bỏ vì chưa làm được
   match: Match;
   result: Result | null; // khác null khi đang hiện thanh phản hồi
@@ -147,7 +147,7 @@ const stepOn = (session: Session, spentMs: number) => ({
 
 /**
  * Sang bước tiếp theo. Câu sai được đưa về cuối hàng để làm lại, tối đa MAX_RETRIES lần;
- * hết lượt mà vẫn sai thì bỏ khỏi hàng. E12 đi tiếp bằng assess.
+ * hết lượt mà vẫn sai thì bỏ khỏi hàng. Câu nói đi tiếp bằng assess.
  */
 export function advance(
   session: Session,
@@ -155,7 +155,7 @@ export function advance(
   spentMs: number,
 ): Session {
   const exercise = currentExercise(session, exercises);
-  if (!exercise || exercise.type === 'E12') return session;
+  if (!exercise || isSpeaking(exercise)) return session;
   if (exercise.type !== 'E01' && !session.result) return session;
   const rest = session.queue.slice(1);
   const wrong = session.result?.correct === false;
@@ -170,7 +170,7 @@ export function advance(
   };
 }
 
-/** E12: ghi lại tự đánh giá rồi sang câu sau. Chưa giống thì đưa từ vào danh sách cần ôn. */
+/** Câu nói: ghi lại kết quả rồi sang câu sau. Chưa đạt thì đưa từ vào danh sách cần ôn. */
 export function assess(
   session: Session,
   exercises: readonly Exercise[],
@@ -178,7 +178,7 @@ export function assess(
   spentMs: number,
 ): Session {
   const exercise = currentExercise(session, exercises);
-  if (!exercise || exercise.type !== 'E12') return session;
+  if (!exercise || !isSpeaking(exercise)) return session;
   return {
     ...session,
     ...stepOn(session, spentMs),

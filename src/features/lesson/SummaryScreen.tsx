@@ -28,7 +28,7 @@ export function SummaryScreen({ summary, words, onRestart, onLeave }: Props) {
         />
         {summary.spoken.total > 0 && (
           <p className={styles.praise}>
-            🎙 Đọc theo: bạn thấy giống mẫu {summary.spoken.good}/{summary.spoken.total} câu.
+            🎙 Phần nói: đạt {summary.spoken.good}/{summary.spoken.total} câu.
           </p>
         )}
         {review.length === 0 ? (

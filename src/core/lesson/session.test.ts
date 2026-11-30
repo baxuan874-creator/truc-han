@@ -310,3 +310,26 @@ describe('đọc theo (E12)', () => {
     expect(summarize(skipped, list)).toMatchObject({ accuracy: 100, spoken: { total: 0 } });
   });
 });
+
+describe('đọc cho máy nghe (E13)', () => {
+  const sentence = { id: 'b', kind: 'sentence', targetId: 's1', wordIds: ['w2'] } as const;
+  const list: Exercise[] = [{ ...sentence, type: 'E13', wordIds: ['w2'] }];
+
+  it('đi tiếp bằng kết quả đọc, không tính vào độ chính xác', () => {
+    const s = startSession('l6', list);
+    expect(advance(s, list, 0)).toBe(s);
+    const done = assess(s, list, false, 0);
+    expect(summarize(done, list)).toMatchObject({
+      accuracy: null,
+      spoken: { good: 0, total: 1 },
+      reviewWordIds: ['w2'],
+    });
+    expect(skipExercises(s, list, isSpeaking).queue).toEqual([]);
+  });
+
+  it('bài lưu dở từ bản trước (câu này còn là E12) vẫn mở lại được', () => {
+    const old: Exercise[] = [{ ...sentence, type: 'E12', wordIds: ['w2'] }];
+    const saved = JSON.stringify(startSession('l6', old));
+    expect(parseSession(saved, 'l6', list)).not.toBeNull();
+  });
+});

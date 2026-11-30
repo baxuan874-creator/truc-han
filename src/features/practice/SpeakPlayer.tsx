@@ -1,20 +1,21 @@
 import { useMemo, useState } from 'react';
 import buttons from '../../app/button.module.css';
 import type { Sentence, Word } from '../../core/content/types';
-import { speakRound } from '../../core/phonics/speakRound';
+import { machineRound, speakRound } from '../../core/phonics/speakRound';
 import { DEFAULT_SETTINGS, type Settings } from '../../core/settings/settings';
 import { SoundButtons } from '../audio/SoundButtons';
 import { ExitDialog } from '../lesson/ExitDialog';
 import lesson from '../lesson/lesson.module.css';
 import summary from '../lesson/summary.module.css';
 import { TopBar } from '../lesson/TopBar';
-import { SpeakPanel } from '../speak/SpeakPanel';
+import { SpeakStep } from '../speak/SpeakStep';
 import styles from './practice.module.css';
 
 type Props = {
   words: readonly Word[];
   sentences: readonly Sentence[];
   seed: string;
+  machine?: boolean; // lượt đọc cho máy nghe
   settings?: Settings;
   onAgain: () => void;
   onLeave: () => void;
@@ -22,7 +23,11 @@ type Props = {
 
 export function SpeakPlayer(props: Props) {
   const { words, sentences, seed, settings = DEFAULT_SETTINGS, onAgain, onLeave } = props;
-  const items = useMemo(() => speakRound(words, sentences, seed), [words, sentences, seed]);
+  const { machine = false } = props;
+  const items = useMemo(
+    () => (machine ? machineRound(sentences, seed) : speakRound(words, sentences, seed)),
+    [machine, words, sentences, seed],
+  );
   // Mỗi phần tử là đánh giá của một câu; null là đã bỏ qua.
   const [ratings, setRatings] = useState<(boolean | null)[]>([]);
   const [leaving, setLeaving] = useState(false);
@@ -39,8 +44,9 @@ export function SpeakPlayer(props: Props) {
         onExit={() => (item ? setLeaving(true) : onLeave())}
       />
       {item ? (
-        <SpeakPanel
+        <SpeakStep
           key={item.id}
+          machine={machine}
           zh={item.zh}
           pinyin={item.pinyin}
           meaning={item.meaning}
@@ -55,11 +61,11 @@ export function SpeakPlayer(props: Props) {
           <div className={lesson.body}>
             <h1 className={summary.done}>🎉 Xong lượt đọc!</h1>
             {rated === 0 ? (
-              <p className={summary.praise}>Bạn chưa đánh giá câu nào.</p>
+              <p className={summary.praise}>Bạn đã bỏ qua cả lượt.</p>
             ) : (
               <dl className={summary.stats}>
                 <div>
-                  <dt>Bạn thấy giống mẫu</dt>
+                  <dt>{machine ? 'Đọc đạt' : 'Bạn thấy giống mẫu'}</dt>
                   <dd>{Math.round((good / rated) * 100)}%</dd>
                   <dd className={summary.sub}>
                     {good}/{rated} câu

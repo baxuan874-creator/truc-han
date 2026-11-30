@@ -7,17 +7,17 @@ import { SpeakPlayer } from './SpeakPlayer';
 
 const ALL_SENTENCES = UNITS.flatMap((unit) => unit.sentences);
 
-/** Trang đọc theo, toàn màn hình. Mỗi lần vào là một lượt mới, không lưu. */
-export function SpeakPage() {
+/** Trang đọc theo hoặc đọc cho máy nghe, toàn màn hình. Mỗi lần vào là một lượt mới, không lưu. */
+export function SpeakPage({ machine = false }: { machine?: boolean }) {
   const [seed, setSeed] = useState(() => String(Date.now()));
   const { settings, error } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    document.title = 'Đọc theo · Trúc Hán';
+    document.title = `${machine ? 'Đọc cho máy nghe' : 'Đọc theo'} · Trúc Hán`;
     window.scrollTo(0, 0);
-  }, []);
+  }, [machine]);
 
   const leave = () => {
     if (location.key === 'default') void navigate('/luyen', { replace: true });
@@ -32,6 +32,7 @@ export function SpeakPage() {
       words={ALL_WORDS}
       sentences={ALL_SENTENCES}
       seed={seed}
+      machine={machine}
       settings={settings ?? undefined}
       onAgain={() => setSeed(String(Date.now()))}
       onLeave={leave}

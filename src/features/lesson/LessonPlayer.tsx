@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { isPaused } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
 import type { LessonData } from '../../core/content/repo';
+import { isSpeaking } from '../../core/lesson/exercise';
 import { retriesLeft } from '../../core/lesson/retry';
 import { currentExercise } from '../../core/lesson/session';
 import { progressOf, summarize } from '../../core/lesson/summary';
-import { SpeakPanel } from '../speak/SpeakPanel';
+import { SpeakStep } from '../speak/SpeakStep';
 import { ChoiceCheck } from './ChoiceCheck';
 import { ClozeCheck } from './ClozeCheck';
 import { ExitDialog } from './ExitDialog';
@@ -45,7 +46,7 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
         />
       );
     }
-    if (exercise.type === 'E12') {
+    if (isSpeaking(exercise)) {
       const word = exercise.kind === 'word' ? findWord(exercise.targetId) : undefined;
       const sentence = data.sentences.find((s) => s.id === exercise.targetId);
       const target = word
@@ -53,8 +54,9 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
         : sentence && { zh: sentence.zh, pinyin: sentence.pinyin, meaning: sentence.vi };
       if (!target) return null;
       return (
-        <SpeakPanel
+        <SpeakStep
           key={session.step}
+          machine={exercise.type === 'E13'}
           {...target}
           settings={settings}
           autoPlay={!quiet}

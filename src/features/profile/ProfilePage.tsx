@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import pageStyles from '../../app/TabPage.module.css';
 import type { Tab } from '../../app/tabs';
 import { requestPersistentStorage } from '../../core/db/persist';
+import { AsrSection } from './AsrSection';
 import { BackupSection } from './BackupSection';
 import { ClipSection } from './ClipSection';
 import { CreditsSection } from './CreditsSection';
@@ -39,6 +40,7 @@ export function ProfilePage({ tab }: { tab: Tab }) {
       )}
       <ClipSection />
       <VoiceSection />
+      <AsrSection />
       {persisted !== null && (
         <p className={styles.note}>
           {persisted

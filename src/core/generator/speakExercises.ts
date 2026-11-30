@@ -1,4 +1,5 @@
-// Sinh E12 (đọc theo): một từ mới và một câu có từ mới; bài không có câu thì đọc từ.
+// Sinh câu nói: E12 đọc theo một từ mới, E13 đọc một câu có từ mới cho máy nghe.
+// Bài không có câu thì đọc theo từ.
 import type { LessonData } from '../content/repo';
 import type { SpeakExercise } from '../lesson/exercise';
 import { shuffle } from './random';
@@ -30,8 +31,9 @@ export function speakingFor(data: LessonData): SpeakExercise[] {
     .map((w) => ({ id: `E12:${w.id}`, type: 'E12', kind: 'word', targetId: w.id, wordIds: [w.id] }));
   if (sentence) {
     result.push({
+      // Giữ tiền tố mã cũ để bài đang làm dở từ bản trước không bị mất.
       id: `E12:${sentence.id}`,
-      type: 'E12',
+      type: 'E13',
       kind: 'sentence',
       targetId: sentence.id,
       wordIds: newIn(sentence.tokens),

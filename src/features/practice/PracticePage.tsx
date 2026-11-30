@@ -6,12 +6,16 @@ import type { Tab } from '../../app/tabs';
 import { TONE_DRILL_ID } from '../../core/phonics/drills';
 import { PAIR_GROUPS } from '../../core/phonics/pairs';
 import { SPEAK_ROUND } from '../../core/phonics/speakRound';
+import { useAsr } from '../speak/useAsr';
 import styles from './practice.module.css';
 
 const COMING_SOON = ['Viết chữ', 'Trò chơi'];
 
-/** Tab Luyện: bảng pinyin, các lượt luyện nghe âm và đọc theo. */
+/** Tab Luyện: bảng pinyin, các lượt luyện nghe âm và luyện nói. */
 export function PracticePage({ tab }: { tab: Tab }) {
+  const { mode } = useAsr();
+  // Trình duyệt không chấm bằng máy được thì ẩn lượt này.
+  const machine = mode !== null && mode !== 'unsupported' && mode !== 'broken';
   useEffect(() => {
     document.title = `${tab.title} · Trúc Hán`;
     window.scrollTo(0, 0);
@@ -40,6 +44,7 @@ export function PracticePage({ tab }: { tab: Tab }) {
       <section className={styles.section}>
         <h2 className={styles.heading}>Nói</h2>
         {item('/luyen/doc', `Đọc theo, ghi âm (${SPEAK_ROUND} câu)`, 'Luyện ▶')}
+        {machine && item('/luyen/may-nghe', `Đọc cho máy nghe (${SPEAK_ROUND} câu)`, 'Luyện ▶')}
       </section>
       <ul className={pageStyles.list}>
         {COMING_SOON.map((feature) => (

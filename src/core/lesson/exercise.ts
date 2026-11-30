@@ -50,13 +50,16 @@ export type ClozeExercise = {
   options: string[]; // mã từ, gồm cả đáp án đúng
 };
 
-/** E12: đọc theo mẫu, ghi âm, nghe lại rồi tự đánh giá (không tính vào độ chính xác). */
+/**
+ * E12: đọc theo mẫu, ghi âm, nghe lại rồi tự đánh giá. E13: đọc câu cho máy nhận dạng;
+ * máy không dùng được thì làm như E12. Cả hai không tính vào độ chính xác.
+ */
 export type SpeakExercise = {
   id: string;
-  type: 'E12';
+  type: 'E12' | 'E13';
   kind: 'word' | 'sentence';
   targetId: string; // mã từ hoặc mã câu cần đọc
-  wordIds: string[]; // từ cần ôn nếu tự thấy chưa giống
+  wordIds: string[]; // từ cần ôn nếu đọc chưa đạt
 };
 
 export type Exercise =
@@ -73,8 +76,9 @@ export const isListening = (exercise: Exercise): boolean =>
   exercise.type === 'E08' || exercise.type === 'E09';
 
 /** Câu phải nói mới làm được. */
-export const isSpeaking = (exercise: Exercise): boolean => exercise.type === 'E12';
+export const isSpeaking = (exercise: Exercise): exercise is SpeakExercise =>
+  exercise.type === 'E12' || exercise.type === 'E13';
 
 /** Câu máy chấm đúng sai; thẻ từ mới và câu đọc theo thì không. */
 export const isGraded = (exercise: Exercise): boolean =>
-  exercise.type !== 'E01' && exercise.type !== 'E12';
+  exercise.type !== 'E01' && !isSpeaking(exercise);

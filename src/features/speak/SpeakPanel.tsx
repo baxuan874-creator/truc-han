@@ -9,7 +9,7 @@ import lesson from '../lesson/lesson.module.css';
 import styles from './speak.module.css';
 import { useRecorder } from './useRecorder';
 
-type Props = {
+export type SpeakProps = {
   zh: string;
   pinyin: string;
   meaning: string;
@@ -18,6 +18,8 @@ type Props = {
   skipLabel: string;
   onSkip: () => void;
   onRate: (good: boolean) => void;
+  note?: string; // vì sao câu này không chấm bằng máy
+  onMachine?: () => void; // có thì cho quay lại chấm bằng máy
 };
 
 const PROBLEMS: Record<RecordProblem, string> = {
@@ -31,8 +33,9 @@ const PROBLEMS: Record<RecordProblem, string> = {
 };
 
 /** E12: nghe mẫu, ghi âm, nghe lại rồi tự đánh giá. */
-export function SpeakPanel(props: Props) {
+export function SpeakPanel(props: SpeakProps) {
   const { zh, pinyin, meaning, settings, autoPlay, skipLabel, onSkip, onRate } = props;
+  const { note, onMachine } = props;
   const { state, start, stop, playMine, stopMine, playFailed } = useRecorder();
   const [sampleFailed, setSampleFailed] = useState(false);
   const { status, problem } = state;
@@ -57,6 +60,11 @@ export function SpeakPanel(props: Props) {
     <>
       <div className={lesson.body}>
         <h1 className={lesson.prompt}>Đọc theo mẫu</h1>
+        {note && (
+          <p className={styles.note} role="status">
+            ℹ️ {note}
+          </p>
+        )}
         <div className={lesson.card}>
           <HanziText zh={zh} pinyin={pinyin} settings={settings} />
           <p className={lesson.translation}>{meaning}</p>
@@ -118,9 +126,16 @@ export function SpeakPanel(props: Props) {
             </div>
           </>
         ) : null}
-        <button type="button" className={lesson.skip} onClick={onSkip}>
-          {skipLabel}
-        </button>
+        <div className={styles.links}>
+          {onMachine && (
+            <button type="button" className={lesson.skip} onClick={onMachine}>
+              Quay lại chấm bằng máy
+            </button>
+          )}
+          <button type="button" className={lesson.skip} onClick={onSkip}>
+            {skipLabel}
+          </button>
+        </div>
       </div>
     </>
   );

@@ -11,7 +11,7 @@ export const RULES = {
   options: 4,
   /** Số câu nghe một từ (E08) mỗi bài: ít nhất 1, còn chỗ thì đủ chừng này. */
   listenWords: 2,
-  /** Số câu đọc theo (E12) cuối bài, không tính vào số câu chấm điểm. */
+  /** Số câu nói (E12, E13) cuối bài, không tính vào số câu chấm điểm. */
   speakItems: 2,
   /** Số cặp trong một câu E04. */
   pairs: 4,
