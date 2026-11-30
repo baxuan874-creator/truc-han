@@ -45,6 +45,8 @@
 - Tab Luyện thêm lượt "Đọc cho máy nghe" 8 câu (`#/luyen/may-nghe`), không lưu, chưa tính XP.
 - Bản dịch câu (yêu cầu người dùng, 30/11): **bám sát chữ Hán**, không thêm xưng hô (em, con, cháu) hay tiếng đệm (ạ, à, nhé, đâu, đấy, lắm, thưa, xin) khi chữ Hán không có. Quy ước: 你 = bạn, 您 = ông/bà, 老师 = thầy/cô, 呢 = "còn … thì sao", 很 = rất (riêng câu tự nói mình khỏe thì "khỏe", xem ngữ pháp 呢). `scripts/validate/translationRules.ts` chặn các tiếng trên nếu nghĩa của từ trong câu không có tiếng đó. E06 cũng không đưa "chào" làm mảnh gây nhiễu ("chào tạm biệt" cũng đúng).
 - Pinyin (yêu cầu người dùng, 30/11): chạm vào câu chữ Hán để hiện, chạm lần nữa để ẩn. "Luôn hiện" và "Chạm mới hiện" chỉ khác trạng thái lúc đầu; "Ẩn" thì không hiện. Sang câu mới trở về theo cài đặt. Pinyin trên mảnh và ô lựa chọn không đổi theo lần chạm.
+- Chấp nhận nhiều cách dịch đúng (người dùng đồng ý, 30/11): một câu được có thêm các bản dịch đúng khác, bài dịch (E06) chấm đúng nếu khớp một trong số đó. Mọi bản dịch vẫn theo quy tắc bám sát chữ Hán. Làm ở việc **T26-b**, trước T27; chưa làm.
+- Không làm nút "Báo lỗi" trong app (người dùng quyết, 30/11; thay bước 5 của quy trình nội dung ở file 05): thấy sai thì gửi ảnh chụp màn hình cho Claude.
 - XP ở T19, linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
@@ -54,7 +56,7 @@
 - [x] T09  [x] T10  [x] T11  [x] T12  [~] T13  [ ] T14  [ ] T15
 - [ ] T16  [ ] T17  [ ] T18  [ ] T19  [ ] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
-- [ ] T25  [ ] T26  [ ] T27  [ ] T28  [ ] T29  → v1.0
+- [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
 
