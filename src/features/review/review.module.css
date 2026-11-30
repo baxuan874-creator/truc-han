@@ -1,0 +1,64 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.panel p {
+  margin: 0;
+}
+
+.count strong {
+  display: block;
+  font-size: 3rem;
+  line-height: 1.2;
+}
+
+.note {
+  color: var(--muted);
+}
+
+.heading {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.days {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.days li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.schedule {
+  margin-bottom: 20px;
+}
+
+.schedule summary {
+  min-height: 48px;
+  align-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hanzi {
+  font-size: 1.5rem;
+}

@@ -38,6 +38,17 @@ export function CreditsSection() {
         </a>{' '}
         (giấy phép MIT).
       </p>
+      <p className={styles.note}>
+        Tính lịch ôn tập (FSRS):{' '}
+        <a
+          href="https://github.com/open-spaced-repetition/ts-fsrs"
+          target="_blank"
+          rel="noreferrer"
+        >
+          open-spaced-repetition/ts-fsrs
+        </a>{' '}
+        (giấy phép MIT).
+      </p>
       <p className={styles.note}>Câu ví dụ và nghĩa tiếng Việt: bản nháp do Claude soạn.</p>
     </section>
   );

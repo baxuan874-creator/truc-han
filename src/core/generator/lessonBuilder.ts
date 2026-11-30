@@ -22,10 +22,19 @@ const firstType = (index: number): ChoiceType => (index % 2 === 0 ? 'E02' : 'E03
 const otherType = (type: ChoiceType): ChoiceType => (type === 'E02' ? 'E03' : 'E02');
 const compact = <T>(items: (T | null)[]): T[] => items.filter((item): item is T => item !== null);
 
-/** Ôn nhanh từ của các bài trước, chọn cố định theo bài. T16 sẽ thay bằng thẻ đến hạn. */
-function reviewOf(lessonId: string, old: readonly Word[], limit: number): Exercise[] {
+/**
+ * Ôn nhanh từ của các bài trước. Từ có thẻ đến hạn (due) được hỏi trước;
+ * còn chỗ thì lấy thêm từ cũ khác, chọn cố định theo bài.
+ */
+function reviewOf(
+  lessonId: string,
+  old: readonly Word[],
+  due: readonly string[],
+  limit: number,
+): Exercise[] {
   const byId = new Map(old.map((w) => [w.id, w]));
-  const picked = shuffle([...byId.keys()], `${lessonId}/on`)
+  const rest = shuffle([...byId.keys()], `${lessonId}/on`);
+  const picked = [...new Set([...due, ...rest])]
     .flatMap((id) => byId.get(id) ?? [])
     .slice(0, limit);
   return compact(
@@ -53,7 +62,8 @@ function introduce(data: LessonData, old: Word[], practice: Practice): Exercise[
   return result;
 }
 
-export function buildLesson(data: LessonData): Exercise[] {
+/** due: mã từ có thẻ đến hạn, từ hẹn lâu nhất đứng trước. */
+export function buildLesson(data: LessonData, due: readonly string[] = []): Exercise[] {
   const { lesson, words, known } = data;
   const practice = trackPractice();
   const pick = sentencePicker(data, practice);
@@ -94,7 +104,8 @@ export function buildLesson(data: LessonData): Exercise[] {
   const required = sentences.length + (firstMatch ? 1 : 0) + listening.length;
   let room = RULES.maxGraded - asked - required;
 
-  const review = reviewOf(lesson.id, old, Math.max(0, Math.min(RULES.reviewWords, room)));
+  const reviewRoom = Math.max(0, Math.min(RULES.reviewWords, room));
+  const review = reviewOf(lesson.id, old, due, reviewRoom);
   room -= review.length;
 
   while (room > 0 && listening.length < RULES.listenWords && listen()) room--;

@@ -7,12 +7,15 @@ import { PracticePage } from '../features/practice/PracticePage';
 import { SpeakPage } from '../features/practice/SpeakPage';
 import { TonePage } from '../features/practice/TonePage';
 import { ProfilePage } from '../features/profile/ProfilePage';
+import { ReviewPage } from '../features/review/ReviewPage';
+import { ReviewTab } from '../features/review/ReviewTab';
 import { Layout } from './Layout';
 import { TabPage } from './TabPage';
 import { TABS, type Tab } from './tabs';
 
 function pageFor(tab: Tab) {
   if (tab.id === 'hoc') return <LearnPage tab={tab} />;
+  if (tab.id === 'on') return <ReviewTab tab={tab} />;
   if (tab.id === 'luyen') return <PracticePage tab={tab} />;
   if (tab.id === 'toi') return <ProfilePage tab={tab} />;
   return <TabPage tab={tab} />;
@@ -26,6 +29,7 @@ export function App() {
         <Route path="/luyen/nghe/:drillId" element={<DrillPage />} />
         <Route path="/luyen/doc" element={<SpeakPage key="doc" />} />
         <Route path="/luyen/may-nghe" element={<SpeakPage key="may-nghe" machine />} />
+        <Route path="/on/lam" element={<ReviewPage />} />
         <Route element={<Layout />}>
           {TABS.map((tab) => (
             <Route key={tab.id} path={tab.path} element={pageFor(tab)} />

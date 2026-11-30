@@ -1,0 +1,81 @@
+// Đọc ghi thẻ ôn. Mỗi thay đổi lịch đi cùng một dòng attempts trong một giao dịch.
+import type { Word } from '../content/types';
+import { cardId, newCard, startingKinds, type Attempt, type StudyCard } from '../srs/card';
+import { dayOf } from '../srs/day';
+import { isDue } from '../srs/queue';
+import { SRS } from '../srs/rules';
+import { reviewCard } from '../srs/scheduler';
+import type { TrucHanDb } from './db';
+
+export const loadCards = (db: TrucHanDb): Promise<StudyCard[]> => db.cards.toArray();
+
+/** Số thẻ đã ôn ở tab Ôn trong ngày, để tính giới hạn. */
+export const countReviewed = (db: TrucHanDb, now: Date): Promise<number> =>
+  db.attempts
+    .where('day')
+    .equals(dayOf(now))
+    .filter((a) => a.source === 'review')
+    .count();
+
+/**
+ * Ghi kết quả một thẻ và trả thẻ với lịch mới. Thẻ không còn đến hạn (đã chấm rồi,
+ * chẳng hạn ở thẻ trình duyệt khác) thì giữ nguyên và trả null.
+ */
+export function gradeCard(
+  db: TrucHanDb,
+  id: string,
+  correct: boolean,
+  now: Date,
+  source: Attempt['source'],
+): Promise<StudyCard | null> {
+  const today = dayOf(now);
+  return db.transaction('rw', db.cards, db.attempts, async () => {
+    const card = await db.cards.get(id);
+    if (!card || !isDue(card, today)) return null;
+    const next = reviewCard(card, correct, today);
+    await db.cards.put(next);
+    await db.attempts.add({
+      cardId: id,
+      wordId: card.wordId,
+      day: today,
+      at: now.toISOString(),
+      correct,
+      source,
+    });
+    // Nhận mặt chữ đã vững thì mở thẻ nhớ – nói.
+    if (next.kind === 'read' && correct && next.scheduledDays >= SRS.recallAfterDays) {
+      const recall = cardId(card.wordId, 'recall');
+      if (!(await db.cards.get(recall))) {
+        await db.cards.add(newCard(card.wordId, 'recall', today));
+      }
+    }
+    return next;
+  });
+}
+
+export type Reviewed = { wordId: string; correct: boolean };
+
+/**
+ * Ghi lại một bài vừa học xong: tạo thẻ cho từ mới (thẻ đã có thì giữ nguyên lịch),
+ * chấm thẻ đọc của từ cũ đã ôn đầu bài nếu đang đến hạn. Trả số thẻ mới tạo.
+ */
+export function recordLesson(
+  db: TrucHanDb,
+  words: readonly Word[],
+  reviewed: readonly Reviewed[],
+  now: Date,
+): Promise<number> {
+  const today = dayOf(now);
+  return db.transaction('rw', db.cards, db.attempts, async () => {
+    const wanted = words.flatMap((word) =>
+      startingKinds(word).map((kind) => newCard(word.id, kind, today)),
+    );
+    const existing = await db.cards.bulkGet(wanted.map((c) => c.id));
+    const missing = wanted.filter((_, i) => !existing[i]);
+    await db.cards.bulkAdd(missing);
+    for (const item of reviewed) {
+      await gradeCard(db, cardId(item.wordId, 'read'), item.correct, now, 'lesson');
+    }
+    return missing.length;
+  });
+}

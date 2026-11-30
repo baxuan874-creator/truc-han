@@ -42,6 +42,11 @@ export function BackupSection({ onRestored }: { onRestored: () => Promise<void> 
             File tạo lúc {new Date(backup.pending.createdAt).toLocaleString('vi-VN')}. Khôi phục sẽ
             thay dữ liệu hiện tại bằng dữ liệu trong file.
           </p>
+          <p>
+            {backup.pending.tables.cards
+              ? `File có ${backup.pending.tables.cards.length} thẻ ôn.`
+              : 'File cũ không có thẻ ôn: thẻ đang có trên máy được giữ nguyên.'}
+          </p>
           <button type="button" className={styles.button} onClick={backup.cancelRestore}>
             Hủy
           </button>

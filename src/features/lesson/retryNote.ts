@@ -3,6 +3,8 @@ import { createContext } from 'react';
 import { MAX_RETRIES } from '../../core/lesson/retry';
 
 export const RetriesLeft = createContext<number>(MAX_RETRIES);
+/** Câu sai quay lại ở cuối bài học hay cuối lượt ôn. */
+export const RetryPlace = createContext<'bài' | 'lượt'>('bài');
 
 export const retryText = (left: number, place: 'bài' | 'lượt'): string =>
   left > 0

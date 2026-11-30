@@ -163,3 +163,31 @@ describe('bài thiếu dữ liệu', () => {
     expect(buildLesson(data).map((e) => e.type)).toEqual(['E01', 'E12']);
   });
 });
+
+describe('ôn nhanh đầu bài', () => {
+  const data = testLesson(6, 12);
+  const old = data.known.slice(0, 12).map((w) => w.id);
+  const head = (due: string[]) =>
+    wordsIn(buildLesson(data, due)[0] as Exercise).concat(
+      buildLesson(data, due).slice(1, RULES.reviewWords).flatMap(wordsIn),
+    );
+
+  it('hỏi từ đến hạn trước, đúng thứ tự', () => {
+    const due = [old[7], old[2], old[9]] as string[];
+    expect(head(due)).toEqual(due);
+  });
+
+  it('thiếu từ đến hạn thì lấy thêm từ cũ khác; bỏ qua từ không phải từ cũ', () => {
+    const fresh = data.words[0]?.id ?? '';
+    const picked = head([fresh, 'w:khong-co', old[5] as string]);
+    expect(picked[0]).toBe(old[5]);
+    expect(picked).toHaveLength(RULES.reviewWords);
+    expect(picked).not.toContain(fresh);
+    expect(new Set(picked).size).toBe(RULES.reviewWords);
+  });
+
+  it('không có từ đến hạn thì bài như cũ', () => {
+    expect(buildLesson(data, [])).toEqual(buildLesson(data));
+  });
+});
+

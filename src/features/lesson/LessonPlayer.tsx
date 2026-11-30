@@ -21,14 +21,14 @@ import { WordCard } from './WordCard';
 
 export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () => void }) {
   const lesson = useLesson(data);
-  const { exercises, state, saved, check, order, match, goNext, rate, restart, pause } = lesson;
+  const { state, saved, addedCards, check, order, match, goNext, rate, restart, pause } = lesson;
   const [leaving, setLeaving] = useState(false);
 
   // Rời bài thì ngừng đọc.
   useEffect(() => () => player.stop(), []);
 
   if (!state) return <p className={styles.loading}>Đang mở bài…</p>;
-  const { session, settings, pauses } = state;
+  const { session, exercises, settings, pauses } = state;
   const quiet = isPaused(pauses.listen, Date.now());
   const mute = isPaused(pauses.speak, Date.now());
   const exercise = currentExercise(session, exercises);
@@ -41,6 +41,7 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
         <SummaryScreen
           summary={summarize(session, exercises)}
           words={data.known}
+          addedCards={addedCards}
           onRestart={restart}
           onLeave={onLeave}
         />

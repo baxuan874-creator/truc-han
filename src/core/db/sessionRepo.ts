@@ -5,6 +5,8 @@ import { parseSession } from '../lesson/sessionParse';
 import type { TrucHanDb } from './db';
 
 const keyOf = (lessonId: string) => `session:${lessonId}`;
+/** Các từ đến hạn lúc mở bài: cần để dựng lại đúng danh sách câu khi học tiếp. */
+const reviewKeyOf = (lessonId: string) => `review:${lessonId}`;
 
 export async function loadSession(
   db: TrucHanDb,
@@ -15,10 +17,32 @@ export async function loadSession(
   return row ? parseSession(row.value, lessonId, exercises) : null;
 }
 
-export async function saveSession(db: TrucHanDb, session: Session): Promise<void> {
-  await db.meta.put({ key: keyOf(session.lessonId), value: JSON.stringify(session) });
+const parseIds = (text: string | undefined): string[] => {
+  try {
+    const raw: unknown = JSON.parse(text ?? '[]');
+    return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+};
+
+/** null: bài không có bản lưu. Bản lưu của app cũ không ghi từ ôn thì trả danh sách rỗng. */
+export async function loadReview(db: TrucHanDb, lessonId: string): Promise<string[] | null> {
+  const [session, review] = await db.meta.bulkGet([keyOf(lessonId), reviewKeyOf(lessonId)]);
+  return session ? parseIds(review?.value) : null;
+}
+
+export async function saveSession(
+  db: TrucHanDb,
+  session: Session,
+  review: readonly string[] = [],
+): Promise<void> {
+  await db.meta.bulkPut([
+    { key: keyOf(session.lessonId), value: JSON.stringify(session) },
+    { key: reviewKeyOf(session.lessonId), value: JSON.stringify(review) },
+  ]);
 }
 
 export async function clearSession(db: TrucHanDb, lessonId: string): Promise<void> {
-  await db.meta.delete(keyOf(lessonId));
+  await db.meta.bulkDelete([keyOf(lessonId), reviewKeyOf(lessonId)]);
 }

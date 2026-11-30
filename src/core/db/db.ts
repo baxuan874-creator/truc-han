@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type { Settings } from '../settings/settings';
+import type { Attempt, StudyCard } from '../srs/card';
 
 export type SettingsRow = Settings & { id: 'main' };
 /** Thông tin riêng của máy này, không đưa vào file sao lưu. */
@@ -8,6 +9,8 @@ export type MetaRow = { key: string; value: string };
 export type TrucHanDb = Dexie & {
   settings: Table<SettingsRow, string>;
   meta: Table<MetaRow, string>;
+  cards: Table<StudyCard, string>;
+  attempts: Table<Attempt, number>;
 };
 
 export function createDb(name: string): TrucHanDb {
@@ -17,6 +20,11 @@ export function createDb(name: string): TrucHanDb {
   database.version(1).stores({
     settings: 'id',
     meta: 'key',
+  });
+  // 2 (T16): thẻ ôn và các lần trả lời. Chỉ thêm bảng, dữ liệu cũ giữ nguyên.
+  database.version(2).stores({
+    cards: 'id',
+    attempts: '++id, day',
   });
   return database;
 }
