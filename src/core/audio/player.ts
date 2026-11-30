@@ -1,5 +1,6 @@
 // Dịch vụ phát âm thanh của app: theo lựa chọn người đọc hay máy đọc.
-// Người đọc: phát bản ghi, không được thì giọng máy. Âm tiết pinyin luôn là bản ghi.
+// Người đọc: phát file trong kho (từ: người thật; câu: Kokoro tạo sẵn), không được thì giọng máy.
+// Âm tiết pinyin luôn là bản ghi.
 import { createClipLibrary, type ClipLibrary } from './clipLibrary';
 import { browserClipStore } from './clipStore';
 import { CLIP_RATES, clipKey, isSyllableKey } from './clips';

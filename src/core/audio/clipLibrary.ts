@@ -1,6 +1,6 @@
 // Kho bản ghi: nạp danh mục, tải từng file khi cần và nhớ lại trên máy.
 import type { ClipStore } from './clipStore';
-import { clipKey, clipPath, parseIndex } from './clips';
+import { clipKey, parseIndex } from './clips';
 
 /** idle: chưa mở; loading: đang mở lần đầu; unavailable: chưa lấy được danh mục. */
 export type LibraryStatus = 'idle' | 'loading' | 'ready' | 'unavailable';
@@ -14,10 +14,10 @@ export type LibraryDeps = {
 
 export function createClipLibrary({ baseUrl, fetch, store, createUrl }: LibraryDeps) {
   const indexUrl = `${baseUrl}index.json`;
-  let words: ReadonlySet<string> | null = null;
+  let clips: ReadonlyMap<string, string> | null = null; // chữ → đường dẫn trong kho
   let status: LibraryStatus = 'idle';
   let opening: Promise<void> | null = null;
-  const urls = new Map<string, string>(); // file đã sẵn trong bộ nhớ
+  const urls = new Map<string, string>(); // file đã sẵn trong bộ nhớ, theo đường dẫn
   const pending = new Map<string, Promise<string>>();
   const listeners = new Set<() => void>();
 
@@ -30,7 +30,7 @@ export function createClipLibrary({ baseUrl, fetch, store, createUrl }: LibraryD
     try {
       const found = parseIndex(JSON.parse(await blob.text()));
       if (!found) return false;
-      words = found;
+      clips = found;
       set('ready');
       return true;
     } catch {
@@ -58,15 +58,17 @@ export function createClipLibrary({ baseUrl, fetch, store, createUrl }: LibraryD
       return;
     }
     await refresh();
-    if (words) return;
+    if (clips) return;
     opening = null; // lần sau thử lại
     set('unavailable');
   };
 
   const load = (): Promise<void> => (opening ??= open());
 
-  const download = async (key: string): Promise<string> => {
-    const url = baseUrl + clipPath(key);
+  const pathOf = (text: string): string | undefined => clips?.get(clipKey(text));
+
+  const download = async (path: string): Promise<string> => {
+    const url = baseUrl + path;
     let blob = await store.match(url);
     if (!blob) {
       const response = await fetch(url);
@@ -77,17 +79,17 @@ export function createClipLibrary({ baseUrl, fetch, store, createUrl }: LibraryD
       await store.put(url, blob);
     }
     const local = createUrl(blob);
-    urls.set(key, local);
+    urls.set(path, local);
     return local;
   };
 
-  const fetchClip = (key: string): Promise<string> => {
-    const ready = urls.get(key);
+  const fetchClip = (path: string): Promise<string> => {
+    const ready = urls.get(path);
     if (ready) return Promise.resolve(ready);
-    let job = pending.get(key);
+    let job = pending.get(path);
     if (!job) {
-      job = download(key).finally(() => pending.delete(key));
-      pending.set(key, job);
+      job = download(path).finally(() => pending.delete(path));
+      pending.set(path, job);
     }
     return job;
   };
@@ -95,30 +97,31 @@ export function createClipLibrary({ baseUrl, fetch, store, createUrl }: LibraryD
   /** Đường dẫn phát được của bản ghi; null nếu kho không có. */
   const get = async (text: string): Promise<string | null> => {
     await load();
-    const key = clipKey(text);
-    return words?.has(key) ? fetchClip(key) : null;
+    const path = pathOf(text);
+    return path === undefined ? null : fetchClip(path);
   };
 
   return {
     load,
     get,
     status: (): LibraryStatus => status,
-    has: (text: string): boolean => words?.has(clipKey(text)) ?? false,
+    has: (text: string): boolean => pathOf(text) !== undefined,
     /** Trả lời ngay: đường dẫn nếu đã tải, null nếu không có, undefined nếu phải chờ. */
     lookup(text: string): string | null | undefined {
-      if (!words) {
+      if (!clips) {
         if (status !== 'unavailable') return undefined;
         void load();
         return null;
       }
-      const key = clipKey(text);
-      return words.has(key) ? urls.get(key) : null;
+      const path = pathOf(text);
+      return path === undefined ? null : urls.get(path);
     },
     /** Bỏ file phát bị lỗi để lần sau tải lại. */
     forget(text: string): void {
-      const key = clipKey(text);
-      urls.delete(key);
-      void store.remove(baseUrl + clipPath(key));
+      const path = pathOf(text);
+      if (path === undefined) return;
+      urls.delete(path);
+      void store.remove(baseUrl + path);
     },
     /** Tải sẵn để nghe offline. Trả về null nếu chưa mở được kho. */
     async saveAll(
@@ -126,21 +129,21 @@ export function createClipLibrary({ baseUrl, fetch, store, createUrl }: LibraryD
       onProgress: (done: number, total: number) => void = () => undefined,
     ): Promise<{ saved: number; total: number } | null> {
       await load();
-      if (!words) return null;
-      const known = words;
-      const keys = [...new Set(texts.map(clipKey))].filter((key) => known.has(key));
+      if (!clips) return null;
+      // Nhiều chữ có thể chung một file ("再见" và "再见！") nên đếm theo file.
+      const paths = [...new Set(texts.flatMap((text) => pathOf(text) ?? []))];
       let saved = 0;
-      for (const [index, key] of keys.entries()) {
+      for (const [index, path] of paths.entries()) {
         try {
-          await fetchClip(key);
+          await fetchClip(path);
           // Chỉ tính là đã lưu khi thật sự nằm trên máy.
-          if (await store.match(baseUrl + clipPath(key))) saved++;
+          if (await store.match(baseUrl + path)) saved++;
         } catch {
           // Bỏ qua file lỗi, tải tiếp file sau.
         }
-        onProgress(index + 1, keys.length);
+        onProgress(index + 1, paths.length);
       }
-      return { saved, total: keys.length };
+      return { saved, total: paths.length };
     },
     subscribe(listener: () => void): () => void {
       listeners.add(listener);

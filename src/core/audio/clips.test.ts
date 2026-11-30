@@ -74,15 +74,59 @@ describe('quy ước kho âm thanh', () => {
     expect(isSyllableKey('好')).toBe(false);
     expect(clipPath('hao3')).toBe('syllables/hao3.mp3');
     expect(parseIndex({ version: 1, words: ['好'], syllables: ['hao3'] })).toEqual(
-      new Set(['好', 'hao3']),
+      new Map([
+        ['好', clipPath('好')],
+        ['hao3', 'syllables/hao3.mp3'],
+      ]),
     );
   });
 
   it('chỉ nhận danh mục đúng dạng', () => {
-    expect(parseIndex({ version: 1, words: ['好', 3] })).toEqual(new Set(['好']));
+    expect(parseIndex({ version: 1, words: ['好', 3] })).toEqual(
+      new Map([['好', clipPath('好')]]),
+    );
     for (const bad of [null, 'x', {}, { version: 2, words: ['好'] }, { version: 1, words: [] }]) {
       expect(parseIndex(bad)).toBeNull();
     }
+  });
+});
+
+describe('tiếng câu tạo sẵn', () => {
+  const FILE = 'sentences/0123456789abcdef.mp3';
+
+  it('chỉ nhận tên file đúng mẫu; bản người thật được ưu tiên', () => {
+    const clips = parseIndex({
+      version: 1,
+      words: ['好'],
+      sentences: { 你呢: FILE, 好: FILE, 坏: '../x.mp3', 错: 3 },
+    });
+    expect(clips).toEqual(
+      new Map([
+        ['你呢', FILE],
+        ['好', clipPath('好')],
+      ]),
+    );
+  });
+
+  it('phát theo câu, tải một file cho các cách viết dấu câu', async () => {
+    const { files, store } = memoryStore();
+    const requests: string[] = [];
+    const library = createClipLibrary({
+      baseUrl: BASE,
+      store,
+      createUrl: () => 'blob:cau',
+      fetch: async (url) => {
+        requests.push(url);
+        const index = { version: 1, words: ['好'], sentences: { 你呢: FILE } };
+        return new Response(url === INDEX ? new Blob([JSON.stringify(index)]) : mp3());
+      },
+    });
+    expect(await library.saveAll(['你呢？', '你呢', '没有'])).toEqual({ saved: 1, total: 1 });
+    expect(library.lookup('你呢？')).toBe('blob:cau');
+    expect(requests).toEqual([INDEX, BASE + FILE]);
+    library.forget('你呢？');
+    await Promise.resolve();
+    expect(files.has(BASE + FILE)).toBe(false);
   });
 });
 

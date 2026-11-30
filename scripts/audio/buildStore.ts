@@ -47,6 +47,11 @@ giấy phép CC BY-SA
 <li>Nén và đặt tên file: Hugo Lopez.</li>
 </ul>
 <p>Thay đổi ở đây: chép bản 64 kbps và bỏ tiền tố "cmn-" trong tên file; không sửa âm thanh.</p>
+<h2>Tiếng đọc câu</h2>
+<p>Máy tạo bằng
+<a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh">Kokoro-82M-v1.1-zh</a>
+(giấy phép Apache 2.0; dữ liệu tiếng Trung do LongMaoData cung cấp).
+<a href="nghe-thu.html">Trang nghe thử</a></p>
 </body>
 </html>
 `;

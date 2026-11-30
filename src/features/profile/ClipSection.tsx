@@ -1,19 +1,22 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import buttons from '../../app/button.module.css';
 import { clipLibrary } from '../../core/audio/player';
-import { ALL_WORDS } from '../../core/content/repo';
+import { ALL_WORDS, UNITS } from '../../core/content/repo';
 import { SoundButtons } from '../audio/SoundButtons';
 import styles from './profile.module.css';
 
 const SAMPLE = '老师';
-const TEXTS = ALL_WORDS.map((word) => word.hanzi);
+const WORDS = ALL_WORDS.map((word) => word.hanzi);
+const SENTENCES = UNITS.flatMap((unit) => unit.sentences.map((sentence) => sentence.zh));
+const TEXTS = [...WORDS, ...SENTENCES];
 
-/** Tình trạng kho bản ghi người thật và nút tải sẵn để nghe offline. */
+/** Tình trạng kho âm thanh và nút tải sẵn để nghe offline. */
 export function ClipSection() {
   const status = useSyncExternalStore(clipLibrary.subscribe, clipLibrary.status);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const covered = TEXTS.filter(clipLibrary.has).length;
+  const words = WORDS.filter(clipLibrary.has).length;
+  const sentences = SENTENCES.filter(clipLibrary.has).length;
 
   useEffect(() => {
     void clipLibrary.load();
@@ -28,21 +31,21 @@ export function ClipSection() {
       !result
         ? '⚠️ Chưa mở được kho. Kiểm tra mạng rồi thử lại.'
         : result.saved === result.total
-          ? `✓ Đã lưu ${result.saved} bản ghi trên máy.`
-          : `⚠️ Mới lưu được ${result.saved}/${result.total} bản ghi. Hãy thử lại.`,
+          ? `✓ Đã lưu ${result.saved} file âm thanh trên máy.`
+          : `⚠️ Mới lưu được ${result.saved}/${result.total} file. Hãy thử lại.`,
     );
     setBusy(false);
   };
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.heading}>Bản ghi người thật</h2>
+      <h2 className={styles.heading}>Âm thanh thu sẵn</h2>
       <p role="status">
         {status === 'ready'
-          ? `✓ Đã nối kho. ${covered}/${TEXTS.length} từ trong khóa học có bản ghi.`
+          ? `✓ Đã nối kho. Có tiếng cho ${words}/${WORDS.length} từ và ${sentences}/${SENTENCES.length} câu trong khóa học.`
           : status === 'unavailable'
-            ? '⚠️ Chưa mở được kho bản ghi, app đang dùng giọng máy.'
-            : 'Đang mở kho bản ghi…'}
+            ? '⚠️ Chưa mở được kho âm thanh, app đang dùng giọng máy.'
+            : 'Đang mở kho âm thanh…'}
       </p>
       {status === 'unavailable' && (
         <button type="button" className={buttons.button} onClick={() => void clipLibrary.load()}>

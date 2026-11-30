@@ -1,0 +1,9 @@
+# Thư viện tạo âm thanh câu, chỉ dùng trong Actions của kho truc-han-audio (Python 3.12).
+# Bản torch chạy bằng CPU để khỏi tải bộ cài card đồ họa vài GB.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0+cpu
+kokoro==0.9.4
+misaki[zh]==0.9.4
+# transformers 5 làm kokoro 0.9.4 không nạp được model.
+transformers==4.57.1
+huggingface_hub==0.36.2

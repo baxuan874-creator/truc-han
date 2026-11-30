@@ -20,7 +20,7 @@ export function VoiceSection() {
     <section className={styles.section}>
       <h2 className={styles.heading}>Giọng đọc</h2>
       <p className={styles.note}>
-        Giọng máy dùng khi bạn chọn “Máy đọc”, và cho câu, từ chưa có bản ghi người thật.
+        Giọng của điện thoại dùng khi bạn chọn “Máy đọc”, và cho câu, từ chưa có tiếng thu sẵn.
       </p>
       <p>
         {STATUS[status]}

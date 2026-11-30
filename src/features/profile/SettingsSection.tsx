@@ -29,7 +29,7 @@ export function SettingsSection({ settings, onChange }: Props) {
       />
       <p className={styles.note}>
         {settings.voiceSource === 'human'
-          ? 'Từ có bản ghi thì người thật đọc; câu và từ thiếu vẫn do máy đọc.'
+          ? 'Từ do người thật đọc, câu do giọng Kokoro tạo sẵn đọc; chỗ nào thiếu thì giọng điện thoại đọc.'
           : 'Từ và câu do giọng của điện thoại đọc. Thử giọng ở mục Giọng đọc bên dưới.'}{' '}
         Âm tiết lẻ (bảng pinyin, luyện âm) luôn là người đọc vì máy chỉ đọc được chữ Hán.
       </p>

@@ -4,7 +4,7 @@ import { clipLibrary, player } from '../../core/audio/player';
 import { voiceChoice } from '../../core/audio/voiceSource';
 import type { VoiceSource } from '../../core/settings/settings';
 
-/** Chạm nút có phát bản ghi người thật không; nếu có thì tải trước để chạm là nghe ngay. */
+/** Chạm nút có phát file trong kho không; nếu có thì tải trước để chạm là nghe ngay. */
 export function useClip(text: string, source?: VoiceSource): boolean {
   const chosen = useSyncExternalStore(voiceChoice.subscribe, voiceChoice.get);
   const wanted = isSyllableKey(text) || (source ?? chosen) === 'human';

@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T14** (Actions xanh; trên máy thật: Luyện → "Đọc thanh điệu", hiệu chỉnh giọng rồi đọc 4 thanh; ghi âm một từ ở "Đọc theo"), đạt thì đánh [x] và làm **T15**
+- Việc tiếp theo: **xác nhận T15** (Actions của cả hai kho xanh; mở `https://baxuan874-creator.github.io/truc-han-audio/nghe-thu.html` nghe 20 câu giọng A; thử câu trong app), đạt thì đánh [x] và làm **T16**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -28,7 +28,7 @@
 - E08: nghe một từ, chọn nghĩa hoặc chữ; không có hai lựa chọn đọc giống nhau; không hỏi riêng trợ từ, hậu tố (máy dễ đọc sai khi đứng một mình). E09: nghe câu rồi xếp mảnh chữ Hán, nhận cả câu có dấu phẩy.
 - Câu nghe: pinyin chỉ hiện sau khi chấm. Mỗi bài 1–2 câu E08 và 1–2 câu E09, vẫn trong 12–16 câu.
 - "Hiện chưa nghe được": bỏ câu nghe còn lại, tắt tự đọc 15 phút (bảng `meta`, khóa `listenPausedUntil`, không vào sao lưu); câu bỏ qua chưa trả lời thì không tính điểm.
-- Kho bản ghi (T10): kho riêng `truc-han-audio` tự chép trọn bộ 64 kbps từ `hugolpz/audio-cmn` (cố định ở commit `f759a0f`), không đưa file âm thanh vào kho app. File đặt tên theo chữ Hán (`words/老师.mp3`) và âm tiết (`syllables/hao3.mp3`), không theo mã nội dung như file 04, để thêm bài mới không phải tạo lại kho. Câu tạo bằng Kokoro (T15) đặt tên sẽ quyết sau.
+- Kho bản ghi (T10): kho riêng `truc-han-audio` tự chép trọn bộ 64 kbps từ `hugolpz/audio-cmn` (cố định ở commit `f759a0f`), không đưa file âm thanh vào kho app. File đặt tên theo chữ Hán (`words/老师.mp3`) và âm tiết (`syllables/hao3.mp3`), không theo mã nội dung như file 04, để thêm bài mới không phải tạo lại kho. Câu tạo bằng Kokoro đặt tên theo mã băm (xem T15).
 - Phát âm thanh (`core/audio/player.ts`): có bản ghi trùng cả chuỗi (bỏ dấu câu hai đầu) thì phát bản ghi, chậm 0.75; không có, lỗi hoặc chờ quá 2,5 giây thì dùng giọng máy. Câu nhiều từ dùng giọng máy.
 - File đã nghe được giữ trong Cache API (`truc-han-audio-v1`), có nút "Tải để nghe offline" ở tab Tôi; không đổi cấu trúc dữ liệu người học. Khóa học nhiều unit thì đổi sang tải theo unit.
 - Người đọc / máy đọc (T11): cài đặt `voiceSource` (mặc định người đọc). Người đọc: bản ghi, thiếu thì giọng máy. Máy đọc: giọng điện thoại cho từ và câu. Âm tiết lẻ luôn là bản ghi người thật vì giọng máy chỉ đọc được chữ Hán. File sao lưu lên loại 2, vẫn nhập được file loại 1.
@@ -49,13 +49,16 @@
 - Không làm nút "Báo lỗi" trong app (người dùng quyết, 30/11; thay bước 5 của quy trình nội dung ở file 05): thấy sai thì gửi ảnh chụp màn hình cho Claude.
 - Đường cao độ (T14, `core/pitch/`): đo ngay trên máy bằng YIN, khung 40ms bước 10ms; chỉ cho từ **1–2 âm tiết** ở E12 và trang `#/luyen/thanh`. Mẫu là hình vẽ chuẩn của thanh (thang 1–5, file 04), không đo từ tiếng mẫu. Chỉ khuyên, không chấm điểm, không đổi kết quả tự đánh giá; không đủ rõ thì báo "chưa đo được". Thanh cần đọc đã tính biến điệu 3+3, 不, 一 và ghi "đọc thành" trong lời khuyên.
 - Hiệu chỉnh giọng (T14): nút ở trang "Đọc thanh điệu" (đọc mā má mǎ mà), chưa bắt buộc ở lần đầu như file 04 (chờ người dùng ý kiến). Chưa hiệu chỉnh thì chỉ so dáng. Lưu ở bảng `meta` (khóa `voice`), riêng máy này, không vào sao lưu; chưa đổi cấu trúc dữ liệu.
+- Tiếng câu (T15): `scripts/audio/sentences.py` chạy trong Actions của kho `truc-han-audio`, model `hexgrad/Kokoro-82M-v1.1-zh` cố định ở commit `01e7505`, giọng app `zf_001` (nữ), tốc độ 0.9, MP3 64 kbps. Tên file `sentences/<mã băm 16 ký tự>.mp3`; mã đổi khi đổi chữ, giọng, tốc độ hay model nên máy không phát nhầm file cũ. `index.json` vẫn loại 1, thêm mục `sentences` (khóa là câu bỏ dấu câu hai đầu). Chữ đã có bản ghi người thật thì dùng bản người thật.
+- "Người đọc" (mặc định) gồm cả tiếng câu Kokoro; "Máy đọc" vẫn chỉ dùng giọng điện thoại.
+- Thêm hoặc sửa câu trong kho app xong phải vào kho `truc-han-audio` → Actions → "Tao kho am thanh" → Run workflow (không tự chạy).
 - XP ở T19, linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
-- [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [~] T14  [ ] T15
+- [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [~] T15
 - [ ] T16  [ ] T17  [ ] T18  [ ] T19  [ ] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
@@ -117,7 +120,8 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/features/audio/` – `SoundButtons` (🔊 🐢), `useVoice`, `sound.module.css`
 - `src/core/audio/player.ts` – chọn bản ghi hay giọng máy; `clipLibrary.ts` (kho bản ghi), `clipStore.ts` (lưu offline), `clips.ts` (+ `clips.test.ts`)
 - `scripts/audio/buildStore.ts` (+ test) – tạo kho âm thanh, chạy trong Actions của kho `truc-han-audio`
-- `src/features/audio/useClip.ts`, `src/features/profile/ClipSection.tsx` – mục "Bản ghi người thật" ở tab Tôi
+- `src/features/audio/useClip.ts`, `src/features/profile/ClipSection.tsx` – mục "Âm thanh thu sẵn" ở tab Tôi
+- `scripts/audio/sentences.py`, `requirements.txt` – tạo tiếng câu bằng Kokoro và trang nghe thử
 - `src/features/profile/VoiceSection.tsx` – thử giọng đọc ở tab Tôi
 - `src/core/audio/voiceSource.ts` – lựa chọn người đọc hay máy đọc đang dùng
 - `src/core/phonics/` – `syllables` (bảng âm, đặt dấu thanh, tên bản ghi), `pairs` (cặp âm dễ nhầm), `drills` (sinh E10, E11), `run` (lượt luyện) (+ `phonics.test.ts`)
@@ -128,6 +132,7 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 ## Phiên bản thư viện
 react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vite 8.3.8 · vite-plugin-pwa 2.0.0 (MIT) · vitest 5.1.2 · dexie 4.4.7 (Apache-2.0) · pinyin-pro 3.29.4 (MIT) · fake-indexeddb 6.2.8 (chỉ để kiểm thử) · @types/react 19.2.17 · @types/react-dom 19.2.3 · @types/node 26.6.3
 (Actions dùng Node 24.)
+Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) · misaki[zh] 0.9.4 · transformers 4.57.1 · huggingface_hub 0.36.2
 
 ## Lỗi còn tồn
 - Trong bài chưa có thẻ ngữ pháp, hội thoại (file 03).
@@ -135,7 +140,10 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - Chưa nghe soát bản ghi âm tiết (nhất là cặp u/ü, -n/-ng). Âm tiết chỉ nghe offline được sau khi đã nghe một lần (nút tải ở tab Tôi chỉ tải từ).
 - Gợi ý phát âm trong bảng pinyin là so sánh gần đúng, chưa được người bản ngữ soát.
 - Bản ghi đặt tên theo chữ Hán nên chữ đa âm (了, 长, 行, 还…) có thể đọc khác âm trong bài; soát khi thêm unit (T25, T27).
-- Chưa có nút xóa bản ghi đã lưu; bản ghi đã lưu không tự tải lại nếu kho đổi file cùng tên.
+- Chưa có nút xóa bản ghi đã lưu; bản ghi người thật đã lưu không tự tải lại nếu kho đổi file cùng tên. File câu cũ vẫn nằm trên máy sau khi đổi giọng.
+- T15 mới chạy thử với giọng giả: chưa cài và chạy Kokoro thật, chưa chạy workflow mới.
+- Thư viện phụ của Kokoro (numpy, spacy…) chưa cố định phiên bản.
+- Câu rất ngắn Kokoro có thể đọc kém; hai câu chỉ khác dấu câu cuối dùng chung một file.
 - `session.ts` (214 dòng) và `lesson.module.css` hơi dài, tách tiếp khi sửa lần tới.
 - Câu dài đọc bằng giọng máy nên "Mẫu rồi mình" phụ thuộc máy có báo đọc xong.
 - E13 không chấm thanh điệu. Câu rất ngắn máy dễ nghe sai.
@@ -176,3 +184,5 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - 30/11/2026 – T13 – Actions đỏ: 3 kiểm thử phát âm thanh (có từ trước) chờ bản ghi tải chưa đủ lâu; kiểm tra kiểu và 437 kiểm thử khác đạt. Đã sửa cách chờ (giả lập tải chậm thì bản cũ trượt, bản mới đạt). Cùng bản này: chạm ẩn hiện pinyin, dịch sát chữ Hán. Chạy bằng bun và Chromium giả lập, chưa chạy `npm run check`, build; chờ Actions xanh.
 - 30/11/2026 – T13 – người dùng báo đạt (ảnh máy thật: đọc 您 chưa đúng, máy nghe ra 你; người dùng xác nhận mình đọc sai, không phải lỗi).
 - 30/11/2026 – T14 – giao đường cao độ, gợi ý thanh, hiệu chỉnh giọng; 20 kiểm thử mới đạt bằng bun; kiểm thử cũ cho kết quả như trước khi sửa (một số không chạy được vì chưa cài thư viện); kiểm tra kiểu file mới bằng TypeScript 6.0.3 với khai báo thay thế; thử giao diện trên Chromium với micro giả (bộ chuyển trang, cơ sở dữ liệu giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 30/11/2026 – T14 – người dùng báo đạt.
+- 30/11/2026 – T15 – giao tạo tiếng câu bằng Kokoro và phát trong app; script chạy thử với giọng giả và ffmpeg thật, 2 kiểm thử mới đạt bằng bun (các kiểm thử không chạy được vì chưa cài thư viện giống bản trước), kiểm tra kiểu phần `core/audio` bằng TypeScript 7.0.2 với khai báo thay thế; chưa chạy Kokoro, `npm run check`, build, giao diện; chờ Actions xanh và nghe thử.

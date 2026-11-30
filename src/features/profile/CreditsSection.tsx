@@ -21,6 +21,17 @@ export function CreditsSection() {
         Lopez.
       </p>
       <p className={styles.note}>
+        Giọng đọc câu: máy tạo sẵn bằng{' '}
+        <a
+          href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Kokoro-82M-v1.1-zh
+        </a>{' '}
+        (giấy phép Apache 2.0; dữ liệu tiếng Trung do LongMaoData cung cấp).
+      </p>
+      <p className={styles.note}>
         Đổi chữ Hán sang pinyin khi chấm đọc:{' '}
         <a href="https://github.com/zh-lx/pinyin-pro" target="_blank" rel="noreferrer">
           zh-lx/pinyin-pro
