@@ -10,11 +10,13 @@ type Props = {
   example: Sentence | undefined;
   settings: Settings;
   autoPlay: boolean;
+  title?: string;
   onNext: () => void;
 };
 
-/** E01: giới thiệu từ mới. */
-export function WordCard({ word, example, settings, autoPlay, onNext }: Props) {
+/** E01: giới thiệu từ mới; cũng dùng để xem lại từ hay quên. */
+export function WordCard(props: Props) {
+  const { word, example, settings, autoPlay, title = 'Từ mới', onNext } = props;
   const facts = [
     ['Hán Việt', word.hanViet],
     ['Từ loại', word.pos.join(', ')],
@@ -24,7 +26,7 @@ export function WordCard({ word, example, settings, autoPlay, onNext }: Props) {
   return (
     <>
       <div className={styles.body}>
-        <h1 className={styles.prompt}>Từ mới</h1>
+        <h1 className={styles.prompt}>{title}</h1>
         <div className={styles.card}>
           <HanziText zh={word.hanzi} pinyin={word.pinyin} settings={settings} size="large" />
           <SoundButtons text={word.hanzi} autoPlay={autoPlay} />

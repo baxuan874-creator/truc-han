@@ -22,6 +22,7 @@ import {
   type Triple,
 } from '../../core/lesson/session';
 import { isListening, isSpeaking, type Exercise } from '../../core/lesson/exercise';
+import { mistakesOf } from '../../core/lesson/mistakes';
 import { reviewedWords } from '../../core/lesson/reviewed';
 import { DEFAULT_SETTINGS, type Settings } from '../../core/settings/settings';
 
@@ -103,13 +104,14 @@ export function useLesson(data: LessonData) {
     };
   }, [data]);
 
-  // Học xong: tạo thẻ ôn rồi mới xóa bản lưu, để ghi lỗi thì mở lại bài vẫn ghi được.
+  // Học xong: tạo thẻ ôn, ghi sổ lỗi rồi mới xóa bản lưu, để ghi lỗi thì mở lại bài vẫn ghi được.
   const done = state && state.session.queue.length === 0 ? state : null;
   const finished = done?.session;
   useEffect(() => {
     if (!done) return;
     const reviewed = reviewedWords(data, done.exercises, done.session);
-    recordLesson(db, data.words, reviewed, new Date())
+    const mistakes = mistakesOf(done.exercises, done.session);
+    recordLesson(db, data.words, reviewed, new Date(), mistakes)
       .then(async (added) => {
         setAddedCards(added);
         await clearSession(db, lesson.id);

@@ -9,12 +9,13 @@ type Props = {
   summary: Summary;
   words: Word[];
   addedCards: number; // thẻ ôn vừa tạo
+  noted: number; // mục ghi vào sổ lỗi sai
   onRestart: () => void;
   onLeave: () => void;
 };
 
 /** Màn kết thúc. XP thêm ở T19, linh vật ở T20. */
-export function SummaryScreen({ summary, words, addedCards, onRestart, onLeave }: Props) {
+export function SummaryScreen({ summary, words, addedCards, noted, onRestart, onLeave }: Props) {
   const review = words.filter((word) => summary.reviewWordIds.includes(word.id));
   return (
     <>
@@ -36,6 +37,9 @@ export function SummaryScreen({ summary, words, addedCards, onRestart, onLeave }
           <p className={styles.praise}>
             📚 Đã thêm {addedCards} thẻ vào tab Ôn, hẹn ôn từ ngày mai.
           </p>
+        )}
+        {noted > 0 && (
+          <p className={styles.praise}>📒 {noted} mục sai đã vào sổ lỗi sai ở tab Ôn.</p>
         )}
         {review.length === 0 ? (
           <p className={styles.praise}>Không có từ nào cần ôn. Giỏi lắm!</p>

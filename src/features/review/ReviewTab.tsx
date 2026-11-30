@@ -6,11 +6,12 @@ import type { Tab } from '../../app/tabs';
 import { dayLabel } from '../../core/srs/day';
 import { forecast } from '../../core/srs/queue';
 import { SRS } from '../../core/srs/rules';
+import { NotebookPanel } from '../notebook/NotebookPanel';
 import { CardSchedule } from './CardSchedule';
 import styles from './review.module.css';
 import { useOverview } from './useOverview';
 
-/** Tab Ôn: số thẻ đến hạn và lịch sắp tới. Sổ lỗi sai thêm ở T17. */
+/** Tab Ôn: số thẻ đến hạn, lịch sắp tới và sổ lỗi sai. */
 export function ReviewTab({ tab }: { tab: Tab }) {
   const { overview, failed } = useOverview();
   useEffect(() => {
@@ -83,12 +84,7 @@ export function ReviewTab({ tab }: { tab: Tab }) {
       <h1 className={pageStyles.title}>{tab.title}</h1>
       <p className={pageStyles.intro}>{tab.intro}</p>
       {renderCards()}
-      <ul className={pageStyles.list}>
-        <li className={pageStyles.card}>
-          <span>Sổ lỗi sai</span>
-          <span className={pageStyles.badge}>Sắp có</span>
-        </li>
-      </ul>
+      <NotebookPanel />
     </>
   );
 }

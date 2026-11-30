@@ -33,9 +33,10 @@ export function parseSession(
   const retries = raw['retries'] ?? {};
   const gaveUp = raw['gaveUp'] ?? [];
   const rated = raw['rated'] ?? {};
+  const pairSlips = raw['pairSlips'] ?? [];
   if (raw['lessonId'] !== lessonId || signature !== signatureOf(exercises)) return null;
   if (!isTextList(queue) || !isTextList(missed) || !isTextList(missedWords)) return null;
-  if (!isTextList(skipped) || !isTextList(gaveUp)) return null;
+  if (!isTextList(skipped) || !isTextList(gaveUp) || !isTextList(pairSlips)) return null;
   if (!isMapOf(retries, isCount) || !isMapOf(rated, isFlag)) return null;
   if (!isCount(step) || !isCount(elapsedMs) || !isRecord(match)) return null;
   const { done, wrong } = match;
@@ -58,6 +59,7 @@ export function parseSession(
     retries,
     gaveUp,
     rated,
+    pairSlips,
     skipped,
     match: { done, wrong },
     result: saved,

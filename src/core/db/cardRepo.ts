@@ -1,11 +1,14 @@
 // Đọc ghi thẻ ôn. Mỗi thay đổi lịch đi cùng một dòng attempts trong một giao dịch.
+// Lỗi sai ghi vào sổ trong cùng giao dịch đó.
 import type { Word } from '../content/types';
+import type { Mistake } from '../notebook/entry';
 import { cardId, newCard, startingKinds, type Attempt, type StudyCard } from '../srs/card';
 import { dayOf } from '../srs/day';
 import { isDue } from '../srs/queue';
 import { SRS } from '../srs/rules';
 import { reviewCard } from '../srs/scheduler';
 import type { TrucHanDb } from './db';
+import { addMistakes } from './noteRepo';
 
 export const loadCards = (db: TrucHanDb): Promise<StudyCard[]> => db.cards.toArray();
 
@@ -29,7 +32,7 @@ export function gradeCard(
   source: Attempt['source'],
 ): Promise<StudyCard | null> {
   const today = dayOf(now);
-  return db.transaction('rw', db.cards, db.attempts, async () => {
+  return db.transaction('rw', db.cards, db.attempts, db.notebook, async () => {
     const card = await db.cards.get(id);
     if (!card || !isDue(card, today)) return null;
     const next = reviewCard(card, correct, today);
@@ -42,6 +45,10 @@ export function gradeCard(
       correct,
       source,
     });
+    // Lỗi trong bài học được ghi một lượt ở recordLesson.
+    if (!correct && source === 'review') {
+      await addMistakes(db, [{ id: card.wordId, type: 'word' }], today);
+    }
     // Nhận mặt chữ đã vững thì mở thẻ nhớ – nói.
     if (next.kind === 'read' && correct && next.scheduledDays >= SRS.recallAfterDays) {
       const recall = cardId(card.wordId, 'recall');
@@ -57,16 +64,18 @@ export type Reviewed = { wordId: string; correct: boolean };
 
 /**
  * Ghi lại một bài vừa học xong: tạo thẻ cho từ mới (thẻ đã có thì giữ nguyên lịch),
- * chấm thẻ đọc của từ cũ đã ôn đầu bài nếu đang đến hạn. Trả số thẻ mới tạo.
+ * chấm thẻ đọc của từ cũ đã ôn đầu bài nếu đang đến hạn, ghi lỗi vào sổ.
+ * Trả số thẻ mới tạo.
  */
 export function recordLesson(
   db: TrucHanDb,
   words: readonly Word[],
   reviewed: readonly Reviewed[],
   now: Date,
+  mistakes: readonly Mistake[] = [],
 ): Promise<number> {
   const today = dayOf(now);
-  return db.transaction('rw', db.cards, db.attempts, async () => {
+  return db.transaction('rw', db.cards, db.attempts, db.notebook, async () => {
     const wanted = words.flatMap((word) =>
       startingKinds(word).map((kind) => newCard(word.id, kind, today)),
     );
@@ -76,6 +85,7 @@ export function recordLesson(
     for (const item of reviewed) {
       await gradeCard(db, cardId(item.wordId, 'read'), item.correct, now, 'lesson');
     }
+    await addMistakes(db, mistakes, today);
     return missing.length;
   });
 }

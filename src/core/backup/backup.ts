@@ -1,5 +1,7 @@
 import type { SettingsRow, TrucHanDb } from '../db/db';
 import { loadSettings } from '../db/settingsRepo';
+import type { NoteEntry } from '../notebook/entry';
+import { parseNote } from '../notebook/parse';
 import { isRecord, parseSettings } from '../settings/settings';
 import type { Attempt, StudyCard } from '../srs/card';
 import { parseAttempt, parseCard } from '../srs/parse';
@@ -8,21 +10,28 @@ import { parseAttempt, parseCard } from '../srs/parse';
  * Tăng số này khi đổi cấu trúc file, và viết bước chuyển file cũ sang mới.
  * 2: thêm cài đặt voiceSource; file loại 1 thiếu mục này thì parseSettings điền mặc định.
  * 3: thêm cards và attempts; file cũ hơn không có thì khi khôi phục giữ thẻ đang có trên máy.
+ * 4: thêm notebook (sổ lỗi sai); file cũ hơn không có thì giữ sổ đang có trên máy.
  */
-export const BACKUP_FORMAT = 3;
+export const BACKUP_FORMAT = 4;
 
 export type Backup = {
   app: 'truc-han';
   format: number;
   createdAt: string;
-  tables: { settings: SettingsRow[]; cards?: StudyCard[]; attempts?: Attempt[] };
+  tables: {
+    settings: SettingsRow[];
+    cards?: StudyCard[];
+    attempts?: Attempt[];
+    notebook?: NoteEntry[];
+  };
 };
 
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; error: string };
 
 export function createBackup(db: TrucHanDb, now: Date): Promise<Backup> {
-  // Đọc trong một giao dịch để thẻ và lịch sử khớp nhau.
-  return db.transaction('r', db.settings, db.cards, db.attempts, async () => {
+  // Đọc trong một giao dịch để thẻ, lịch sử và sổ lỗi khớp nhau.
+  const tables = [db.settings, db.cards, db.attempts, db.notebook];
+  return db.transaction('r', tables, async () => {
     const settings = await loadSettings(db);
     return {
       app: 'truc-han' as const,
@@ -32,6 +41,7 @@ export function createBackup(db: TrucHanDb, now: Date): Promise<Backup> {
         settings: [{ id: 'main' as const, ...settings }],
         cards: await db.cards.toArray(),
         attempts: await db.attempts.toArray(),
+        notebook: await db.notebook.toArray(),
       },
     };
   });
@@ -87,19 +97,30 @@ export function parseBackup(text: string): ParseResult {
     result.tables.cards = cards;
     result.tables.attempts = attempts;
   }
+  if (format >= 4) {
+    const notebook = parseRows(tables['notebook'], parseNote);
+    if (!notebook) return fail(BROKEN);
+    result.tables.notebook = notebook;
+  }
   return { ok: true, backup: result };
 }
 
 /** Thay dữ liệu đang có bằng dữ liệu trong file; lỗi giữa chừng thì giữ nguyên bản cũ. */
 export async function restoreBackup(db: TrucHanDb, backup: Backup): Promise<void> {
-  const { settings, cards, attempts } = backup.tables;
-  await db.transaction('rw', db.settings, db.cards, db.attempts, async () => {
+  const { settings, cards, attempts, notebook } = backup.tables;
+  const tables = [db.settings, db.cards, db.attempts, db.notebook];
+  await db.transaction('rw', tables, async () => {
     await db.settings.clear();
     await db.settings.bulkPut(settings);
-    if (!cards || !attempts) return;
-    await db.cards.clear();
-    await db.cards.bulkPut(cards);
-    await db.attempts.clear();
-    await db.attempts.bulkPut(attempts);
+    if (cards && attempts) {
+      await db.cards.clear();
+      await db.cards.bulkPut(cards);
+      await db.attempts.clear();
+      await db.attempts.bulkPut(attempts);
+    }
+    if (notebook) {
+      await db.notebook.clear();
+      await db.notebook.bulkPut(notebook);
+    }
   });
 }

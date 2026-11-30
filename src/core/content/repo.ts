@@ -50,3 +50,11 @@ export function findLesson(lessonId: string): LessonData | null {
   }
   return null;
 }
+
+/** Bài đầu tiên dạy từ này hoặc có câu này; nội dung không còn thì trả null. */
+export function findHome(id: string): LessonData | null {
+  const lesson = UNITS.flatMap((u) => u.lessons).find(
+    (l) => l.newWords.includes(id) || l.sentences.includes(id),
+  );
+  return lesson ? findLesson(lesson.id) : null;
+}

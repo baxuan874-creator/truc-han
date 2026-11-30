@@ -3,6 +3,7 @@ import { isPaused } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
 import type { LessonData } from '../../core/content/repo';
 import { isSpeaking } from '../../core/lesson/exercise';
+import { mistakesOf } from '../../core/lesson/mistakes';
 import { retriesLeft } from '../../core/lesson/retry';
 import { currentExercise } from '../../core/lesson/session';
 import { progressOf, summarize } from '../../core/lesson/summary';
@@ -42,6 +43,7 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
           summary={summarize(session, exercises)}
           words={data.known}
           addedCards={addedCards}
+          noted={mistakesOf(exercises, session).length}
           onRestart={restart}
           onLeave={onLeave}
         />

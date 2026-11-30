@@ -27,6 +27,7 @@ export type Session = {
   retries: Record<string, number>; // mã câu → số lần đã quay lại cuối bài
   gaveUp: string[]; // mã câu vẫn sai sau khi hết lượt làm lại
   rated: Record<string, boolean>; // câu nói (E12, E13): đã đọc đạt chưa
+  pairSlips: string[]; // mã từ đã ghép nhầm ở E04, để ghi sổ lỗi
   skipped: string[]; // mã câu nghe, câu nói đã bỏ vì chưa làm được
   match: Match;
   result: Result | null; // khác null khi đang hiện thanh phản hồi
@@ -47,6 +48,7 @@ export function startSession(lessonId: string, exercises: readonly Exercise[]): 
     retries: {},
     gaveUp: [],
     rated: {},
+    pairSlips: [],
     skipped: [],
     match: emptyMatch(),
     result: null,
@@ -127,6 +129,7 @@ export function matchTriple(
       match: { ...session.match, wrong: withItem(session.match.wrong, hanzi) },
       missed: withItem(session.missed, exercise.id),
       missedWords: withItem(session.missedWords, hanzi),
+      pairSlips: withItem(session.pairSlips, hanzi),
     };
   }
   const match = { ...session.match, done: [...session.match.done, hanzi] };

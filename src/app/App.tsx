@@ -1,6 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { LearnPage } from '../features/learn/LearnPage';
 import { LessonPage } from '../features/lesson/LessonPage';
+import { NotebookPage } from '../features/notebook/NotebookPage';
 import { DrillPage } from '../features/practice/DrillPage';
 import { PinyinTablePage } from '../features/practice/PinyinTablePage';
 import { PracticePage } from '../features/practice/PracticePage';
@@ -30,6 +31,7 @@ export function App() {
         <Route path="/luyen/doc" element={<SpeakPage key="doc" />} />
         <Route path="/luyen/may-nghe" element={<SpeakPage key="may-nghe" machine />} />
         <Route path="/on/lam" element={<ReviewPage />} />
+        <Route path="/on/loi" element={<NotebookPage />} />
         <Route element={<Layout />}>
           {TABS.map((tab) => (
             <Route key={tab.id} path={tab.path} element={pageFor(tab)} />

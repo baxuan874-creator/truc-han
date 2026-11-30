@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import type { NoteEntry } from '../notebook/entry';
 import type { Settings } from '../settings/settings';
 import type { Attempt, StudyCard } from '../srs/card';
 
@@ -11,6 +12,7 @@ export type TrucHanDb = Dexie & {
   meta: Table<MetaRow, string>;
   cards: Table<StudyCard, string>;
   attempts: Table<Attempt, number>;
+  notebook: Table<NoteEntry, string>;
 };
 
 export function createDb(name: string): TrucHanDb {
@@ -25,6 +27,10 @@ export function createDb(name: string): TrucHanDb {
   database.version(2).stores({
     cards: 'id',
     attempts: '++id, day',
+  });
+  // 3 (T17): sổ lỗi sai. Chỉ thêm bảng.
+  database.version(3).stores({
+    notebook: 'id',
   });
   return database;
 }
