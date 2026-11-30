@@ -5,6 +5,7 @@ import { DrillPage } from '../features/practice/DrillPage';
 import { PinyinTablePage } from '../features/practice/PinyinTablePage';
 import { PracticePage } from '../features/practice/PracticePage';
 import { SpeakPage } from '../features/practice/SpeakPage';
+import { TonePage } from '../features/practice/TonePage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { Layout } from './Layout';
 import { TabPage } from './TabPage';
@@ -30,6 +31,7 @@ export function App() {
             <Route key={tab.id} path={tab.path} element={pageFor(tab)} />
           ))}
           <Route path="/luyen/bang-pinyin" element={<PinyinTablePage />} />
+          <Route path="/luyen/thanh" element={<TonePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

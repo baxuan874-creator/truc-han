@@ -52,5 +52,5 @@ export function useRecorder() {
     void recorder.start();
   };
 
-  return { state, start, stop: recorder.stop, playMine, stopMine, playFailed };
+  return { state, start, stop: recorder.stop, reset: recorder.cancel, playMine, stopMine, playFailed };
 }

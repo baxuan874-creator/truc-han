@@ -1,0 +1,112 @@
+.panel {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.panel p {
+  margin: 0;
+}
+
+.figure {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.plot {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: auto;
+  gap: 8px;
+}
+
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 128px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: 128px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.grid,
+.sample,
+.mine {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+/* Hai đường khác nhau cả nét (đứt, liền) lẫn màu. */
+.sample {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.mine {
+  stroke: var(--primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.syllable {
+  font-weight: 700;
+  text-align: center;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-size: 0.875rem;
+}
+
+.keySample,
+.keyMine {
+  display: inline-block;
+  width: 24px;
+  margin-right: 4px;
+  border-top: 2px dashed var(--text);
+  vertical-align: middle;
+}
+
+.keyMine {
+  border-top: 4px solid var(--primary);
+}
+
+.advice {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.advice li {
+  display: flex;
+  gap: 8px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

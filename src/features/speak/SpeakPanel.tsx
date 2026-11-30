@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import buttons from '../../app/button.module.css';
 import { player } from '../../core/audio/player';
-import type { RecordProblem } from '../../core/audio/recorder';
+import { expectedTones } from '../../core/pitch/expected';
 import type { Settings } from '../../core/settings/settings';
 import { SoundButtons } from '../audio/SoundButtons';
 import { HanziText } from '../lesson/HanziText';
 import lesson from '../lesson/lesson.module.css';
+import { PitchPanel } from './PitchPanel';
+import { RECORD_PROBLEMS } from './recordText';
 import styles from './speak.module.css';
 import { useRecorder } from './useRecorder';
+import { useVoiceProfile } from './useVoiceProfile';
 
 export type SpeakProps = {
   zh: string;
@@ -22,22 +25,15 @@ export type SpeakProps = {
   onMachine?: () => void; // có thì cho quay lại chấm bằng máy
 };
 
-const PROBLEMS: Record<RecordProblem, string> = {
-  unsupported: 'Trình duyệt này không ghi âm được.',
-  denied:
-    'App chưa được phép dùng micro. Chạm biểu tượng ổ khóa cạnh địa chỉ trang, cho phép Micro rồi thử lại.',
-  'no-mic': 'Không tìm thấy micro trên máy.',
-  busy: 'Micro đang bận. Tắt cuộc gọi hoặc app đang ghi âm rồi thử lại.',
-  empty: 'Chưa thu được tiếng. Hãy thử lại.',
-  failed: 'Ghi âm bị lỗi. Hãy thử lại.',
-};
-
 /** E12: nghe mẫu, ghi âm, nghe lại rồi tự đánh giá. */
 export function SpeakPanel(props: SpeakProps) {
   const { zh, pinyin, meaning, settings, autoPlay, skipLabel, onSkip, onRate } = props;
   const { note, onMachine } = props;
   const { state, start, stop, playMine, stopMine, playFailed } = useRecorder();
   const [sampleFailed, setSampleFailed] = useState(false);
+  // Đường cao độ chỉ đáng tin với 1–2 âm tiết; câu dài trả về null.
+  const expected = useMemo(() => expectedTones(zh, pinyin), [zh, pinyin]);
+  const { voice } = useVoiceProfile();
   const { status, problem } = state;
   const recording = status === 'recording';
   const ready = status === 'ready';
@@ -98,13 +94,19 @@ export function SpeakPanel(props: SpeakProps) {
         )}
         {problem && (
           <p className={styles.problem} role="alert">
-            ⚠️ {PROBLEMS[problem]}
+            ⚠️ {RECORD_PROBLEMS[problem]}
           </p>
         )}
         {(playFailed || sampleFailed) && (
           <p className={styles.problem} role="alert">
             ⚠️ Chưa phát được {playFailed ? 'bản ghi của bạn' : 'tiếng mẫu'}.
           </p>
+        )}
+        {state.clip && expected && voice !== undefined && (
+          <PitchPanel clip={state.clip} expected={expected} voice={voice} />
+        )}
+        {ready && !expected && (
+          <p className={styles.note}>Đường cao độ chỉ đo được với từ 1–2 âm tiết.</p>
         )}
         <p className={styles.note}>Bản ghi chỉ nằm trên máy này, sang câu khác là xóa.</p>
       </div>

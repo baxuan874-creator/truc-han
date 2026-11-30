@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T13** (Actions xanh sau bản sửa ngày 30/11, thử "Đọc cho máy nghe" trên máy thật: Cốc Cốc, và Chrome nếu Cốc Cốc không chạy; thử chạm ẩn hiện pinyin và bản dịch mới), đạt thì đánh [x] và làm **T14**
+- Việc tiếp theo: **xác nhận T14** (Actions xanh; trên máy thật: Luyện → "Đọc thanh điệu", hiệu chỉnh giọng rồi đọc 4 thanh; ghi âm một từ ở "Đọc theo"), đạt thì đánh [x] và làm **T15**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -37,7 +37,7 @@
 - E12 (T12): mỗi bài thêm 2 câu đọc theo ở cuối (1 từ, 1 câu), ngoài 12–16 câu chấm điểm; người học tự đánh giá "giống / chưa giống", không tính vào %, chưa giống thì từ mới vào danh sách cần ôn. Câu sai làm lại vẫn xếp sau cùng, tức là sau câu đọc theo.
 - Ghi âm (T12): MediaRecorder, tối đa 15 giây, chỉ giữ trong bộ nhớ (không lưu, không gửi đi), sang câu khác là xóa. "Hiện chưa nói được" tắt câu nói 15 phút (bảng `meta`, khóa `speakPausedUntil`, không vào sao lưu).
 - Tab Luyện có lượt "Đọc theo" 8 câu (`#/luyen/doc`), không lưu, chưa tính XP.
-- Đường cao độ và gợi ý thanh để T14. Dòng "đọc thành" (biến điệu) và mẹo đặt lưỡi chưa làm.
+- Đường cao độ và gợi ý thanh để T14. Dòng "đọc thành" (biến điệu) trên thẻ câu và mẹo đặt lưỡi chưa làm.
 - E13 (T13): câu đọc theo dạng **câu** cuối mỗi bài chuyển thành E13, câu đọc theo dạng từ vẫn là E12; tổng số câu nói không đổi. Kết quả không tính vào %; đọc đạt một lần là đạt, có nút "Máy nghe sai, mình đọc đúng"; chưa đạt thì từ mới vào danh sách cần ôn.
 - So kết quả E13 (`pinyin/heard.ts`): so từng chữ theo âm tiết **bỏ thanh điệu** (chữ đồng âm tính đúng), chữ số đổi sang chữ Hán, chọn cách hiểu khớp nhất trong 3 cách của máy. Đạt khi nghe ra đủ chữ và thừa tối đa 1 chữ; gần đúng từ 60%.
 - E13 hỏi đồng ý một lần trước khi dùng vì âm thanh có thể được gửi tới dịch vụ của trình duyệt. Bật tắt ở tab Tôi. Lưu ở bảng `meta` (khóa `asr`), riêng máy này, không vào sao lưu; chưa đổi cấu trúc dữ liệu.
@@ -47,13 +47,15 @@
 - Pinyin (yêu cầu người dùng, 30/11): chạm vào câu chữ Hán để hiện, chạm lần nữa để ẩn. "Luôn hiện" và "Chạm mới hiện" chỉ khác trạng thái lúc đầu; "Ẩn" thì không hiện. Sang câu mới trở về theo cài đặt. Pinyin trên mảnh và ô lựa chọn không đổi theo lần chạm.
 - Chấp nhận nhiều cách dịch đúng (người dùng đồng ý, 30/11): một câu được có thêm các bản dịch đúng khác, bài dịch (E06) chấm đúng nếu khớp một trong số đó. Mọi bản dịch vẫn theo quy tắc bám sát chữ Hán. Làm ở việc **T26-b**, trước T27; chưa làm.
 - Không làm nút "Báo lỗi" trong app (người dùng quyết, 30/11; thay bước 5 của quy trình nội dung ở file 05): thấy sai thì gửi ảnh chụp màn hình cho Claude.
+- Đường cao độ (T14, `core/pitch/`): đo ngay trên máy bằng YIN, khung 40ms bước 10ms; chỉ cho từ **1–2 âm tiết** ở E12 và trang `#/luyen/thanh`. Mẫu là hình vẽ chuẩn của thanh (thang 1–5, file 04), không đo từ tiếng mẫu. Chỉ khuyên, không chấm điểm, không đổi kết quả tự đánh giá; không đủ rõ thì báo "chưa đo được". Thanh cần đọc đã tính biến điệu 3+3, 不, 一 và ghi "đọc thành" trong lời khuyên.
+- Hiệu chỉnh giọng (T14): nút ở trang "Đọc thanh điệu" (đọc mā má mǎ mà), chưa bắt buộc ở lần đầu như file 04 (chờ người dùng ý kiến). Chưa hiệu chỉnh thì chỉ so dáng. Lưu ở bảng `meta` (khóa `voice`), riêng máy này, không vào sao lưu; chưa đổi cấu trúc dữ liệu.
 - XP ở T19, linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
-- [x] T09  [x] T10  [x] T11  [x] T12  [~] T13  [ ] T14  [ ] T15
+- [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [~] T14  [ ] T15
 - [ ] T16  [ ] T17  [ ] T18  [ ] T19  [ ] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
@@ -107,6 +109,9 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/audio/recognizer.ts` (+ test) – nhận dạng giọng nói; `asrState.ts` (+ test) – bật, tắt, tự ẩn; `src/core/db/asrRepo.ts` – lưu trạng thái
 - `src/core/pinyin/heard.ts` (+ test), `digits.ts`, `toPinyin.ts` – so câu máy nghe được
 - `src/features/profile/AsrSection.tsx` – mục "Chấm đọc bằng máy" ở tab Tôi
+- `src/core/pitch/` – `yin` (đo cao độ), `contour` (đường từng âm tiết), `expected` (thanh cần đọc, biến điệu), `tones` (dáng mẫu, lời khuyên), `voice` (hiệu chỉnh), `analyze` (gộp) (+ `pitch.test.ts`); `src/core/db/voiceRepo.ts`
+- `src/features/speak/PitchPanel.tsx`, `PitchChart.tsx`, `useDecoded.ts`, `useVoiceProfile.ts`, `pitchText.ts`, `recordText.ts`, `pitch.module.css` – biểu đồ và gợi ý thanh
+- `src/features/practice/TonePage.tsx`, `ToneTrainer.tsx`, `Calibration.tsx`, `RecordButton.tsx` – trang đọc thanh điệu (`#/luyen/thanh`)
 - `src/features/practice/SpeakPage.tsx`, `SpeakPlayer.tsx` – hai lượt luyện nói ở tab Luyện
 - `src/features/lesson/ScoreStats.tsx` (điểm cuối bài), `retryNote.ts` (báo còn mấy lần làm lại)
 - `src/features/audio/` – `SoundButtons` (🔊 🐢), `useVoice`, `sound.module.css`
@@ -133,8 +138,9 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - Chưa có nút xóa bản ghi đã lưu; bản ghi đã lưu không tự tải lại nếu kho đổi file cùng tên.
 - `session.ts` (214 dòng) và `lesson.module.css` hơi dài, tách tiếp khi sửa lần tới.
 - Câu dài đọc bằng giọng máy nên "Mẫu rồi mình" phụ thuộc máy có báo đọc xong.
-- E13 chưa thử trên máy thật; chưa rõ Cốc Cốc có chạy dịch vụ nhận dạng không.
-- E13 không chấm thanh điệu (T14 làm đường cao độ). Câu rất ngắn máy dễ nghe sai.
+- E13 không chấm thanh điệu. Câu rất ngắn máy dễ nghe sai.
+- T14 mới thử bằng tiếng giả, chưa thử với giọng người thật; các ngưỡng ở `pitch/tones.ts` có thể phải chỉnh theo máy thật.
+- Câu từ 3 âm tiết chưa có đường cao độ. Từ hai âm tiết đọc liền, không có chỗ nhỏ tiếng thì báo "chưa tách được".
 - Chưa có `package-lock.json` (file khóa phiên bản của thư viện phụ), nên Actions tự chọn phiên bản thư viện phụ mỗi lần cài.
 - Kiểm tra chữ phồn thể mới dùng danh sách chữ hay gặp, chưa đầy đủ (hoàn thiện ở T25).
 - "Nguồn dữ liệu" mới là một mục nhỏ ở tab Tôi; bổ sung khi thêm nguồn.
@@ -168,3 +174,5 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 - 30/11/2026 – T12 – người dùng báo đạt.
 - 30/11/2026 – T13 – giao nhận dạng giọng nói (E13), tự ẩn nếu không hỗ trợ; 431 kiểm thử đạt bằng bun, 1 kiểm thử dùng pinyin-pro thật không chạy được vì chưa cài thư viện (bỏ 2 file kiểm thử cần fake-indexeddb); kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản T12); thử giao diện trên Chromium với bộ nhận dạng giả (bộ chuyển trang, cơ sở dữ liệu, pinyin-pro giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 30/11/2026 – T13 – Actions đỏ: 3 kiểm thử phát âm thanh (có từ trước) chờ bản ghi tải chưa đủ lâu; kiểm tra kiểu và 437 kiểm thử khác đạt. Đã sửa cách chờ (giả lập tải chậm thì bản cũ trượt, bản mới đạt). Cùng bản này: chạm ẩn hiện pinyin, dịch sát chữ Hán. Chạy bằng bun và Chromium giả lập, chưa chạy `npm run check`, build; chờ Actions xanh.
+- 30/11/2026 – T13 – người dùng báo đạt (ảnh máy thật: đọc 您 chưa đúng, máy nghe ra 你; người dùng xác nhận mình đọc sai, không phải lỗi).
+- 30/11/2026 – T14 – giao đường cao độ, gợi ý thanh, hiệu chỉnh giọng; 20 kiểm thử mới đạt bằng bun; kiểm thử cũ cho kết quả như trước khi sửa (một số không chạy được vì chưa cài thư viện); kiểm tra kiểu file mới bằng TypeScript 6.0.3 với khai báo thay thế; thử giao diện trên Chromium với micro giả (bộ chuyển trang, cơ sở dữ liệu giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
