@@ -149,13 +149,14 @@ const stepOn = (session: Session, spentMs: number) => ({
 });
 
 /**
- * Sang bước tiếp theo. Câu sai được đưa về cuối hàng để làm lại, tối đa MAX_RETRIES lần;
- * hết lượt mà vẫn sai thì bỏ khỏi hàng. Câu nói đi tiếp bằng assess.
+ * Sang bước tiếp theo. Câu sai được đưa về cuối hàng để làm lại, tối đa maxRetries lần
+ * (bài kiểm tra: 0); hết lượt mà vẫn sai thì bỏ khỏi hàng. Câu nói đi tiếp bằng assess.
  */
 export function advance(
   session: Session,
   exercises: readonly Exercise[],
   spentMs: number,
+  maxRetries: number = MAX_RETRIES,
 ): Session {
   const exercise = currentExercise(session, exercises);
   if (!exercise || isSpeaking(exercise)) return session;
@@ -163,7 +164,7 @@ export function advance(
   const rest = session.queue.slice(1);
   const wrong = session.result?.correct === false;
   const used = session.retries[exercise.id] ?? 0;
-  const retry = wrong && used < MAX_RETRIES;
+  const retry = wrong && used < maxRetries;
   return {
     ...session,
     ...stepOn(session, spentMs),

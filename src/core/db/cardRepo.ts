@@ -2,6 +2,7 @@
 // Lỗi sai ghi vào sổ trong cùng giao dịch đó.
 import type { Word } from '../content/types';
 import type { Mistake } from '../notebook/entry';
+import type { Outcome } from '../path/progress';
 import { cardId, newCard, startingKinds, type Attempt, type StudyCard } from '../srs/card';
 import { dayOf } from '../srs/day';
 import { isDue } from '../srs/queue';
@@ -9,6 +10,7 @@ import { SRS } from '../srs/rules';
 import { reviewCard } from '../srs/scheduler';
 import type { TrucHanDb } from './db';
 import { addMistakes } from './noteRepo';
+import { saveOutcome } from './progressRepo';
 
 export const loadCards = (db: TrucHanDb): Promise<StudyCard[]> => db.cards.toArray();
 
@@ -64,8 +66,8 @@ export type Reviewed = { wordId: string; correct: boolean };
 
 /**
  * Ghi lại một bài vừa học xong: tạo thẻ cho từ mới (thẻ đã có thì giữ nguyên lịch),
- * chấm thẻ đọc của từ cũ đã ôn đầu bài nếu đang đến hạn, ghi lỗi vào sổ.
- * Trả số thẻ mới tạo.
+ * chấm thẻ đọc của từ cũ đã ôn đầu bài nếu đang đến hạn, ghi lỗi vào sổ,
+ * đánh dấu bài đã xong trên lộ trình (outcome). Trả số thẻ mới tạo.
  */
 export function recordLesson(
   db: TrucHanDb,
@@ -73,9 +75,11 @@ export function recordLesson(
   reviewed: readonly Reviewed[],
   now: Date,
   mistakes: readonly Mistake[] = [],
+  outcome?: Outcome,
 ): Promise<number> {
   const today = dayOf(now);
-  return db.transaction('rw', db.cards, db.attempts, db.notebook, async () => {
+  const tables = [db.cards, db.attempts, db.notebook, db.lessonProgress];
+  return db.transaction('rw', tables, async () => {
     const wanted = words.flatMap((word) =>
       startingKinds(word).map((kind) => newCard(word.id, kind, today)),
     );
@@ -86,6 +90,7 @@ export function recordLesson(
       await gradeCard(db, cardId(item.wordId, 'read'), item.correct, now, 'lesson');
     }
     await addMistakes(db, mistakes, today);
+    if (outcome) await saveOutcome(db, outcome, today);
     return missing.length;
   });
 }

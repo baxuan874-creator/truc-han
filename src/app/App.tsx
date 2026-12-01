@@ -10,6 +10,8 @@ import { TonePage } from '../features/practice/TonePage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { ReviewPage } from '../features/review/ReviewPage';
 import { ReviewTab } from '../features/review/ReviewTab';
+import { TestPage } from '../features/unit/TestPage';
+import { WeakPage } from '../features/unit/WeakPage';
 import { Layout } from './Layout';
 import { TabPage } from './TabPage';
 import { TABS, type Tab } from './tabs';
@@ -27,6 +29,8 @@ export function App() {
     <HashRouter>
       <Routes>
         <Route path="/bai/:lessonId" element={<LessonPage />} />
+        <Route path="/kiem-tra/:unitId" element={<TestPage />} />
+        <Route path="/on-unit/:unitId" element={<WeakPage />} />
         <Route path="/luyen/nghe/:drillId" element={<DrillPage />} />
         <Route path="/luyen/doc" element={<SpeakPage key="doc" />} />
         <Route path="/luyen/may-nghe" element={<SpeakPage key="may-nghe" machine />} />

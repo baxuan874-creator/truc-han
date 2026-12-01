@@ -52,6 +52,11 @@ export function BackupSection({ onRestored }: { onRestored: () => Promise<void> 
               ? `File có ${backup.pending.tables.notebook.length} mục trong sổ lỗi sai.`
               : 'File cũ không có sổ lỗi sai: sổ đang có trên máy được giữ nguyên.'}
           </p>
+          <p>
+            {backup.pending.tables.lessonProgress
+              ? 'File có kết quả bài học và kiểm tra trên lộ trình.'
+              : 'File cũ không có kết quả kiểm tra: kết quả đang có trên máy được giữ nguyên.'}
+          </p>
           <button type="button" className={styles.button} onClick={backup.cancelRestore}>
             Hủy
           </button>

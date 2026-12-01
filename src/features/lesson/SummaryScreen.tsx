@@ -9,18 +9,22 @@ type Props = {
   summary: Summary;
   words: Word[];
   addedCards: number; // thẻ ôn vừa tạo
-  noted: number; // mục ghi vào sổ lỗi sai
+  mistakes: readonly unknown[]; // mục ghi vào sổ lỗi sai
+  title?: string;
+  next?: { label: string; onClick: () => void }; // nút chính thay cho "Về trang Học"
   onRestart: () => void;
   onLeave: () => void;
 };
 
 /** Màn kết thúc. XP thêm ở T19, linh vật ở T20. */
-export function SummaryScreen({ summary, words, addedCards, noted, onRestart, onLeave }: Props) {
+export function SummaryScreen(props: Props) {
+  const { summary, words, addedCards, title, next, onRestart, onLeave } = props;
+  const noted = props.mistakes.length;
   const review = words.filter((word) => summary.reviewWordIds.includes(word.id));
   return (
     <>
       <div className={shared.body}>
-        <h1 className={styles.done}>🎉 Hoàn thành bài!</h1>
+        <h1 className={styles.done}>{title ?? '🎉 Hoàn thành bài!'}</h1>
         <ScoreStats
           graded={summary.graded}
           firstTry={summary.firstTry}
@@ -63,10 +67,19 @@ export function SummaryScreen({ summary, words, addedCards, noted, onRestart, on
       </div>
       <div className={shared.footer}>
         <button type="button" className={buttons.button} onClick={onRestart}>
-          Học lại bài này
+          {next ? 'Ôn lại lần nữa' : 'Học lại bài này'}
         </button>
-        <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onLeave}>
-          Về trang Học
+        {next && (
+          <button type="button" className={buttons.button} onClick={onLeave}>
+            Về trang Học
+          </button>
+        )}
+        <button
+          type="button"
+          className={`${buttons.button} ${buttons.primary}`}
+          onClick={next?.onClick ?? onLeave}
+        >
+          {next?.label ?? 'Về trang Học'}
         </button>
       </div>
     </>

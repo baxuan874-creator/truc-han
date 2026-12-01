@@ -51,6 +51,31 @@ export function findLesson(lessonId: string): LessonData | null {
   return null;
 }
 
+/**
+ * Cả unit gộp thành một "bài" để sinh bài kiểm tra: mọi từ mới, mọi câu của các bài.
+ * Unit không còn trong nội dung hoặc chưa có bài thì trả null.
+ */
+export function findUnit(unitId: string): LessonData | null {
+  const unit = UNITS.find((u) => u.id === unitId);
+  const last = unit?.lessons[unit.lessons.length - 1];
+  const end = last && findLesson(last.id);
+  if (!unit || !end) return null;
+  const lessons = unit.lessons.flatMap((l) => findLesson(l.id) ?? []);
+  const unique = <T extends { id: string }>(items: T[]): T[] => [
+    ...new Map(items.map((item) => [item.id, item])).values(),
+  ];
+  const words = unique(lessons.flatMap((l) => l.words));
+  const sentences = unique(lessons.flatMap((l) => l.sentences));
+  const lesson = {
+    id: unit.id,
+    title: 'Kiểm tra',
+    newWords: words.map((w) => w.id),
+    grammar: [],
+    sentences: sentences.map((s) => s.id),
+  };
+  return { unit, lesson, words, sentences, known: end.known };
+}
+
 /** Bài đầu tiên dạy từ này hoặc có câu này; nội dung không còn thì trả null. */
 export function findHome(id: string): LessonData | null {
   const lesson = UNITS.flatMap((u) => u.lessons).find(

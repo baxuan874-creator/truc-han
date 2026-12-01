@@ -32,6 +32,12 @@ export async function loadReview(db: TrucHanDb, lessonId: string): Promise<strin
   return session ? parseIds(review?.value) : null;
 }
 
+/** Trong các mã đưa vào, mã nào đang có bản lưu. */
+export async function startedIds(db: TrucHanDb, ids: readonly string[]): Promise<Set<string>> {
+  const rows = await db.meta.bulkGet(ids.map(keyOf));
+  return new Set(ids.filter((_, i) => rows[i]));
+}
+
 export async function saveSession(
   db: TrucHanDb,
   session: Session,

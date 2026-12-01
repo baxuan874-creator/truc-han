@@ -2,7 +2,8 @@
 import { createContext } from 'react';
 import { MAX_RETRIES } from '../../core/lesson/retry';
 
-export const RetriesLeft = createContext<number>(MAX_RETRIES);
+/** null: câu sai không quay lại (bài kiểm tra) nên không nhắc gì. */
+export const RetriesLeft = createContext<number | null>(MAX_RETRIES);
 /** Câu sai quay lại ở cuối bài học hay cuối lượt ôn. */
 export const RetryPlace = createContext<'bài' | 'lượt'>('bài');
 

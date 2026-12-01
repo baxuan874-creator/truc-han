@@ -49,7 +49,7 @@ export function FeedbackBar(props: Props) {
           ))}
         </div>
       )}
-      {!correct && <p className={styles.again}>{retryText(left, place)}</p>}
+      {!correct && left !== null && <p className={styles.again}>{retryText(left, place)}</p>}
       <button type="button" className={`${buttons.button} ${buttons.primary}`} onClick={onNext}>
         Tiếp tục
       </button>

@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type { NoteEntry } from '../notebook/entry';
+import type { Progress } from '../path/progress';
 import type { Settings } from '../settings/settings';
 import type { Attempt, StudyCard } from '../srs/card';
 
@@ -13,6 +14,7 @@ export type TrucHanDb = Dexie & {
   cards: Table<StudyCard, string>;
   attempts: Table<Attempt, number>;
   notebook: Table<NoteEntry, string>;
+  lessonProgress: Table<Progress, string>;
 };
 
 export function createDb(name: string): TrucHanDb {
@@ -31,6 +33,11 @@ export function createDb(name: string): TrucHanDb {
   // 3 (T17): sổ lỗi sai. Chỉ thêm bảng.
   database.version(3).stores({
     notebook: 'id',
+  });
+  // 4 (T18): bài đã học xong và kết quả kiểm tra unit. Chỉ thêm bảng. Bài xong
+  // trước bản này được nhận ra qua thẻ ôn (core/path/path.ts) nên không cần chuyển.
+  database.version(4).stores({
+    lessonProgress: 'id',
   });
   return database;
 }

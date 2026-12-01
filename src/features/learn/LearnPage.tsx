@@ -1,62 +1,55 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
-import buttons from '../../app/button.module.css';
+import { useEffect } from 'react';
 import pageStyles from '../../app/TabPage.module.css';
 import type { Tab } from '../../app/tabs';
-import { UNITS } from '../../core/content/repo';
-import { loadUnfinished } from './unfinished';
 import styles from './learn.module.css';
+import { UnitPath } from './UnitPath';
+import { useLearn } from './useLearn';
 
-const COMING_SOON = ['Bản đồ lộ trình', 'Thẻ ngữ pháp trong bài'];
+const CURRENT_ID = 'chang-hien-tai';
 
-/** Trang Học tạm: danh sách bài. Bản đồ lộ trình làm ở T18. */
+/** Trang Học: đường lộ trình theo từng unit. */
 export function LearnPage({ tab }: { tab: Tab }) {
-  const [unfinished, setUnfinished] = useState<ReadonlySet<string>>(new Set());
+  const learn = useLearn();
 
   useEffect(() => {
     document.title = `${tab.title} · Trúc Hán`;
     window.scrollTo(0, 0);
-    // Không đọc được thì cứ hiện "Học", trang bài học sẽ báo lỗi lưu.
-    loadUnfinished()
-      .then(setUnfinished)
-      .catch(() => undefined);
   }, [tab]);
+
+  // Chặng đang học nằm ngoài màn hình thì cuộn tới.
+  useEffect(() => {
+    const node = document.getElementById(CURRENT_ID);
+    if (node && node.getBoundingClientRect().bottom > window.innerHeight * 0.8) {
+      node.scrollIntoView({ block: 'center' });
+    }
+  }, [learn]);
+
+  const finished = learn?.path.every((u) => u.nodes.every((node) => node.status === 'done'));
 
   return (
     <>
       <h1 className={pageStyles.title}>{tab.title}</h1>
       <p className={pageStyles.intro}>{tab.intro}</p>
-      {UNITS.map((unit) => (
-        <section key={unit.id} className={styles.unit}>
-          <h2 className={styles.heading}>
-            HSK{unit.level} · {unit.title}
-          </h2>
-          <p className={styles.mission}>{unit.mission}</p>
-          <p className={styles.mission}>Bài thử, nội dung chưa soát.</p>
-          {unit.lessons.map((lesson, index) => (
-            <Link
-              key={lesson.id}
-              to={`/bai/${lesson.id}`}
-              className={`${buttons.button} ${styles.lesson}`}
-            >
-              <span>
-                Bài {index + 1}: {lesson.title}
-              </span>
-              <span className={styles.action}>
-                {unfinished.has(lesson.id) ? 'Học tiếp ▶' : 'Học ▶'}
-              </span>
-            </Link>
-          ))}
-        </section>
+      {!learn && <p role="status">Đang mở lộ trình…</p>}
+      {learn?.failed && (
+        <p className={styles.warning} role="alert">
+          ⚠️ Chưa đọc được tiến độ trên máy này nên tạm mở mọi bài.
+        </p>
+      )}
+      {learn?.path.map((item, index) => (
+        <UnitPath
+          key={item.unit.id}
+          item={item}
+          number={index + 1}
+          unfinished={learn.unfinished}
+          currentId={CURRENT_ID}
+        />
       ))}
-      <ul className={pageStyles.list}>
-        {COMING_SOON.map((feature) => (
-          <li key={feature} className={pageStyles.card}>
-            <span>{feature}</span>
-            <span className={pageStyles.badge}>Sắp có</span>
-          </li>
-        ))}
-      </ul>
+      {finished && (
+        <p className={styles.end}>
+          🎋 Bạn đã đi hết nội dung hiện có. Unit mới sẽ được thêm dần.
+        </p>
+      )}
     </>
   );
 }

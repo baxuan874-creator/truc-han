@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T17** (Actions xanh; làm sai vài câu trong một bài → tab Ôn có sổ lỗi → bấm "Ôn từ lỗi" làm được), đạt thì đánh [x] và làm **T18**
+- Việc tiếp theo: **xác nhận T18** (Actions xanh; tab Học hiện đường lộ trình; học xong 2 bài → làm kiểm tra unit, trượt → có "Ôn phần yếu", đạt từ 80% → chặng kiểm tra có 🏆), đạt thì đánh [x] và làm **T19**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -61,6 +61,10 @@
 - Mục ra khỏi sổ khi ôn đúng ngay lần đầu ở **2 ngày khác nhau** (trong sổ lỗi), sai lại thì đếm lại. "Sai N ngày": nhiều lần sai trong một ngày đếm một. Từ sai từ 3 ngày là "hay quên": xem lại thẻ từ (Hán Việt, câu ví dụ) trước khi hỏi.
 - Lượt ôn từ lỗi (`#/on/loi`) tối đa 12 câu, mục sai nhiều được chọn trước; câu hỏi về từ đổi dạng E02, E07, E03, E08 theo số lần. Không đổi lịch FSRS, chưa tính XP, không lưu giữa chừng (kết quả lần đầu lưu ngay).
 - Dữ liệu lên `version(3)`: thêm bảng `notebook`. File sao lưu lên loại 4; khôi phục file cũ hơn thì giữ sổ đang có trên máy.
+- Lộ trình và mở khóa (T18, `core/path/`): đi tuần tự bài 1 → bài 2 → … → kiểm tra unit → unit sau. Bài học chỉ cần học xong là qua; kiểm tra phải đúng ngay **từ 80%** (không làm tròn lên). Đã đạt hoặc đã học thì luôn mở lại được; lần sau làm kém không khóa lại. Bài học xong trước T18 được nhận ra khi mọi từ mới của bài đã có thẻ.
+- Kiểm tra unit (`#/kiem-tra/<mã unit>`, con số ở `generator/testRules.ts`): 20 câu trộn E02–E09 (1 ghép cặp, 4 nghe từ, 3 câu mỗi dạng E05, E06, E07, E09, còn lại E02, E03); không có câu nói. Mỗi câu làm một lần, vẫn hiện đúng/sai ngay. Mỗi lần làm lại ra đề khác; thoát giữa chừng thì làm tiếp đề đó. Câu nghe bỏ qua không tính điểm. Câu sai vào sổ lỗi; không đổi lịch FSRS, chưa tính XP. Truyện ngắn thêm ở T23.
+- Ôn phần yếu (`#/on-unit/<mã unit>`): hiện khi chưa đạt; tối đa 8 từ (xem thẻ, hỏi nghĩa, hỏi chữ) cộng câu sai làm lại đúng dạng, tổng tối đa 16 câu chấm. Không bắt buộc ôn trước khi kiểm tra lại.
+- Dữ liệu lên `version(4)`: thêm bảng `lessonProgress`. File sao lưu lên loại 5; khôi phục file cũ hơn thì giữ kết quả đang có trên máy.
 - XP ở T19, linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
@@ -68,7 +72,7 @@
 - [x] T01  [x] T02  [x] T03
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
-- [x] T16  [~] T17  [ ] T18  [ ] T19  [ ] T20
+- [x] T16  [x] T17  [~] T18  [ ] T19  [ ] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
@@ -135,8 +139,12 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/audio/voiceSource.ts` – lựa chọn người đọc hay máy đọc đang dùng
 - `src/core/phonics/` – `syllables` (bảng âm, đặt dấu thanh, tên bản ghi), `pairs` (cặp âm dễ nhầm), `drills` (sinh E10, E11), `run` (lượt luyện) (+ `phonics.test.ts`)
 - `src/features/practice/` – tab Luyện: `PracticePage`; bảng pinyin (`#/luyen/bang-pinyin`): `PinyinTablePage`, `TonePanel`, `ToneGuide`, `useSyllable`; luyện âm (`#/luyen/nghe/<mã>`): `DrillPage`, `DrillPlayer`, `DrillQuestion`, `DrillSummary`
-- `src/features/learn/` – trang Học tạm: `LearnPage`, `unfinished`
-- `src/features/lesson/` – trình làm bài (đường dẫn `#/bai/<mã bài>`): `LessonPage`, `LessonPlayer`, `useLesson`, `TopBar`, `WordCard` (E01), `ChoiceCheck` (E02, E03, E08), `MatchPairs` (E04), `TileOrder` (E05, E06, E09; `tiles.module.css`), `SkipListening`, `ClozeCheck` (E07), `FeedbackBar`, `ExitDialog`, `SummaryScreen`, `HanziText` (mỗi phần có file `.module.css`)
+- `src/features/learn/` – tab Học: `LearnPage`, `UnitPath`, `PathStep`, `useLearn`, `unfinished`
+- `src/core/path/` – `progress` (kết quả, điểm đạt), `path` (mở khóa) (+ `path.test.ts`); `core/db/progressRepo.ts` (+ test)
+- `src/core/db/plans.ts` – ba loại lượt làm bài (bài học, kiểm tra, ôn phần yếu)
+- `src/core/generator/testBuilder.ts`, `weakBuilder.ts`, `testRules.ts` (+ `testBuilder.test.ts`) – sinh đề kiểm tra và bài ôn phần yếu
+- `src/features/unit/` – `TestPage`, `TestSummary`, `WeakPage`
+- `src/features/lesson/` – trình làm bài (đường dẫn `#/bai/<mã bài>`): `LessonPage`, `LessonPlayer`, `useLesson`, `useOpenPlan`, `useGate`, `useLeave`, `NoticeScreen`, `TopBar`, `WordCard` (E01), `ChoiceCheck` (E02, E03, E08), `MatchPairs` (E04), `TileOrder` (E05, E06, E09; `tiles.module.css`), `SkipListening`, `ClozeCheck` (E07), `FeedbackBar`, `ExitDialog`, `SummaryScreen`, `HanziText` (mỗi phần có file `.module.css`)
 - `src/core/srs/` – ôn tập: `day` (ngày), `rules` (con số), `card`, `scheduler` (FSRS), `queue` (chọn thẻ, lịch), `session` (lượt ôn), `exercise`, `parse` (+ `srs.test.ts`, `session.test.ts`)
 - `src/core/db/cardRepo.ts` (+ test) – ghi thẻ, chấm thẻ, ghi bài đã học; `lessonOpen.ts` – mở bài với từ đến hạn; `src/core/lesson/reviewed.ts` (+ test)
 - `src/features/review/` – tab Ôn: `ReviewTab`, `CardSchedule`, `useOverview`; lượt ôn: `ReviewPage`, `ReviewPlayer`, `useReview`, `RecallCard`, `ReviewSummary`
@@ -152,7 +160,7 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Bài học xong trước T16 chưa có thẻ: làm lại bài một lần để thêm.
 - Thẻ tồn nhiều chưa làm giảm bài mới (làm cùng mục tiêu ngày, T19). Từ hay quên đã được xem lại bằng Hán Việt, câu khác trong sổ lỗi, nhưng chưa có mẹo nhớ (cần thêm vào nội dung).
 - Đổi mã từ trong nội dung thì thẻ cũ của từ đó bị ẩn.
-- `useLesson.ts` gần 200 dòng, tách tiếp khi sửa lần tới.
+- `LessonPlayer.tsx` gần 200 dòng, tách phần chọn màn câu hỏi khi sửa lần tới.
 - Lỗi của bài học trước T17 không có trong sổ; bài bỏ dở chỉ ghi lỗi khi học xong.
 - Lượt ôn quên ở tab Ôn rồi làm đúng trong sổ lỗi không đổi lịch thẻ.
 - Trong bài chưa có thẻ ngữ pháp, hội thoại (file 03).
@@ -163,7 +171,7 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Chưa có nút xóa bản ghi đã lưu; bản ghi người thật đã lưu không tự tải lại nếu kho đổi file cùng tên. File câu cũ vẫn nằm trên máy sau khi đổi giọng.
 - Thư viện phụ của Kokoro (numpy, spacy…) chưa cố định phiên bản.
 - Câu rất ngắn Kokoro có thể đọc kém; hai câu chỉ khác dấu câu cuối dùng chung một file.
-- `session.ts` (214 dòng) và `lesson.module.css` hơi dài, tách tiếp khi sửa lần tới.
+- `session.ts` (hơn 200 dòng) và `lesson.module.css` hơi dài, tách tiếp khi sửa lần tới.
 - Câu dài đọc bằng giọng máy nên "Mẫu rồi mình" phụ thuộc máy có báo đọc xong.
 - E13 không chấm thanh điệu. Câu rất ngắn máy dễ nghe sai.
 - T14 mới thử bằng tiếng giả, chưa thử với giọng người thật; các ngưỡng ở `pitch/tones.ts` có thể phải chỉnh theo máy thật.
@@ -173,6 +181,9 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - "Nguồn dữ liệu" mới là một mục nhỏ ở tab Tôi; bổ sung khi thêm nguồn.
 - Unit mẫu chưa được soát (draft), mới có 2 bài, chưa đủ 5 bài; T27 soạn đủ.
 - Bản dịch unit 1 vừa sửa theo kiểu bám sát, chưa được người bản ngữ soát. 老师好 và 老师，您好 hiện cùng dịch là "Chào thầy/cô!".
+
+- Unit chưa đủ 20 câu hỏi khác nhau thì đề kiểm tra ngắn hơn. Bỏ qua câu nghe làm đề ít câu tính điểm hơn.
+- Chưa có cách nhảy unit (kiểm tra xếp lớp, T35). Thanh đầu trang chuỗi ngày, XP, mục tiêu để T19.
 
 ## Nhật ký (ngày – việc – ghi chú ngắn)
 - 29/11/2026 – T01 – đạt trên điện thoại.
@@ -209,3 +220,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 01/12/2026 – T16 – giao ôn tập FSRS; chạy 515 kiểm thử bằng bun với ts-fsrs, Dexie giả: 511 đạt, 2 trượt do môi trường (chưa cài pinyin-pro; cơ sở dữ liệu giả không xếp hàng giao dịch), 2 file kiểm tra nội dung không nạp được vì cần Vite; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); thử luồng học → ôn trên Chromium (bộ chuyển trang, cơ sở dữ liệu, FSRS giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 01/12/2026 – T16 – người dùng báo đạt.
 - 01/12/2026 – T17 – giao sổ lỗi sai; chạy 527 kiểm thử bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 526 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); thử luồng học → sổ lỗi → ôn trên Chromium (bộ chuyển trang, cơ sở dữ liệu giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 01/12/2026 – T17 – người dùng báo đạt.
+- 01/12/2026 – T18 – giao bản đồ lộ trình, mở khóa, kiểm tra unit, ôn phần yếu; chạy 562 kiểm thử bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 561 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); thử luồng khóa → học → kiểm tra trượt → ôn → đạt trên Chromium (bộ chuyển trang, cơ sở dữ liệu, FSRS giả, trả lời tự động); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.

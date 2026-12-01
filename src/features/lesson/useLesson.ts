@@ -1,15 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { isPaused, PAUSE_MS } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
-import { voiceChoice } from '../../core/audio/voiceSource';
-import type { LessonData } from '../../core/content/repo';
-import { recordLesson } from '../../core/db/cardRepo';
 import { db } from '../../core/db/db';
-import { openLesson } from '../../core/db/lessonOpen';
-import { loadPause, savePause, type PauseKind } from '../../core/db/listenRepo';
+import { savePause, type PauseKind } from '../../core/db/listenRepo';
+import type { Plan } from '../../core/db/plans';
 import { clearSession, saveSession } from '../../core/db/sessionRepo';
-import { loadSettings } from '../../core/db/settingsRepo';
-import { buildLesson } from '../../core/generator/lessonBuilder';
 import {
   advance,
   answer,
@@ -22,99 +17,47 @@ import {
   type Triple,
 } from '../../core/lesson/session';
 import { isListening, isSpeaking, type Exercise } from '../../core/lesson/exercise';
-import { mistakesOf } from '../../core/lesson/mistakes';
-import { reviewedWords } from '../../core/lesson/reviewed';
-import { DEFAULT_SETTINGS, type Settings } from '../../core/settings/settings';
-
-/** Lúc hết tạm tắt của từng loại câu. */
-type Pauses = Record<PauseKind, number>;
-type State = {
-  session: Session;
-  exercises: Exercise[];
-  review: string[]; // từ đến hạn lúc mở bài
-  settings: Settings;
-  pauses: Pauses;
-};
-
-const NO_PAUSE: Pauses = { listen: 0, speak: 0 };
+import { useOpenPlan, type Pauses, type State } from './useOpenPlan';
 
 const buzz = (correct: boolean) => {
   if ('vibrate' in navigator) navigator.vibrate(correct ? 30 : [60, 60, 60]);
 };
 
-export function useLesson(data: LessonData) {
-  const { lesson } = data;
-  const [state, setState] = useState<State | null>(null);
+/** Loại câu đang tạm tắt thì bỏ khỏi lượt làm bài. */
+const settle = (session: Session, exercises: Exercise[], pauses: Pauses) => {
+  const now = Date.now();
+  const listen = isPaused(pauses.listen, now);
+  const speak = isPaused(pauses.speak, now);
+  return skipExercises(
+    session,
+    exercises,
+    (e) => (listen && isListening(e)) || (speak && isSpeaking(e)),
+  );
+};
+
+export function useLesson(plan: Plan) {
   const [saved, setSaved] = useState(true);
   const [addedCards, setAddedCards] = useState(0);
   const stepStarted = useRef(Date.now());
+  const [state, setState] = useOpenPlan(
+    plan,
+    (opened: State) => {
+      stepStarted.current = Date.now();
+      return { ...opened, session: settle(opened.session, opened.exercises, opened.pauses) };
+    },
+    () => setSaved(false),
+  );
 
-  /** Loại câu đang tạm tắt thì bỏ khỏi lượt làm bài. */
-  const settle = (session: Session, exercises: Exercise[], pauses: Pauses) => {
-    const now = Date.now();
-    const listen = isPaused(pauses.listen, now);
-    const speak = isPaused(pauses.speak, now);
-    return skipExercises(
-      session,
-      exercises,
-      (e) => (listen && isListening(e)) || (speak && isSpeaking(e)),
-    );
-  };
-
-  // data giữ nguyên suốt bài (LessonPage nhớ theo mã bài).
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      loadSettings(db),
-      openLesson(db, data, new Date()),
-      loadPause(db, 'listen'),
-      loadPause(db, 'speak'),
-    ])
-      .then(([settings, { review, exercises, session }, listen, speak]) => {
-        if (!active) return;
-        stepStarted.current = Date.now();
-        // Đặt trước khi hiện câu đầu để câu tự đọc đúng giọng đã chọn.
-        voiceChoice.set(settings.voiceSource);
-        const pauses = { listen, speak };
-        const start = session ?? startSession(lesson.id, exercises);
-        setState({
-          settings,
-          pauses,
-          review,
-          exercises,
-          session: settle(start, exercises, pauses),
-        });
-      })
-      .catch(() => {
-        // Không mở được dữ liệu vẫn cho học, chỉ báo là không lưu được.
-        if (!active) return;
-        setSaved(false);
-        const exercises = buildLesson(data);
-        const session = startSession(lesson.id, exercises);
-        setState({
-          settings: DEFAULT_SETTINGS,
-          pauses: NO_PAUSE,
-          review: [],
-          exercises,
-          session,
-        });
-      });
-    return () => {
-      active = false;
-    };
-  }, [data]);
-
-  // Học xong: tạo thẻ ôn, ghi sổ lỗi rồi mới xóa bản lưu, để ghi lỗi thì mở lại bài vẫn ghi được.
+  // Làm xong: ghi kết quả rồi mới xóa bản lưu, để ghi lỗi thì mở lại vẫn ghi được.
   const done = state && state.session.queue.length === 0 ? state : null;
   const finished = done?.session;
   useEffect(() => {
     if (!done) return;
-    const reviewed = reviewedWords(data, done.exercises, done.session);
-    const mistakes = mistakesOf(done.exercises, done.session);
-    recordLesson(db, data.words, reviewed, new Date(), mistakes)
+    plan
+      .finish(db, done.exercises, done.session, new Date())
       .then(async (added) => {
         setAddedCards(added);
-        await clearSession(db, lesson.id);
+        await clearSession(db, plan.id);
         setSaved(true);
       })
       .catch(() => setSaved(false));
@@ -163,7 +106,7 @@ export function useLesson(data: LessonData) {
   const spent = () => Date.now() - stepStarted.current;
 
   const goNext = () => {
-    if (state) move(advance(state.session, state.exercises, spent()));
+    if (state) move(advance(state.session, state.exercises, spent(), plan.maxRetries));
   };
 
   const rate = (good: boolean) => {
@@ -174,7 +117,7 @@ export function useLesson(data: LessonData) {
     if (!state) return;
     stepStarted.current = Date.now();
     setAddedCards(0);
-    const session = startSession(lesson.id, state.exercises);
+    const session = startSession(plan.id, state.exercises);
     apply(settle(session, state.exercises, state.pauses));
   };
 

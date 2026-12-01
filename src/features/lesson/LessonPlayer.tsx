@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { isPaused } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
-import type { LessonData } from '../../core/content/repo';
+import type { Plan } from '../../core/db/plans';
 import { isSpeaking } from '../../core/lesson/exercise';
 import { mistakesOf } from '../../core/lesson/mistakes';
+import type { Mistake } from '../../core/notebook/entry';
 import { retriesLeft } from '../../core/lesson/retry';
 import { currentExercise } from '../../core/lesson/session';
-import { progressOf, summarize } from '../../core/lesson/summary';
+import { progressOf, summarize, type Summary } from '../../core/lesson/summary';
 import { SpeakStep } from '../speak/SpeakStep';
 import { ChoiceCheck } from './ChoiceCheck';
 import { ClozeCheck } from './ClozeCheck';
@@ -20,8 +21,23 @@ import { TopBar } from './TopBar';
 import { useLesson } from './useLesson';
 import { WordCard } from './WordCard';
 
-export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () => void }) {
-  const lesson = useLesson(data);
+/** Số liệu cho màn kết thúc. */
+export type End = {
+  summary: Summary;
+  mistakes: Mistake[];
+  addedCards: number;
+  onRestart: () => void; // làm lại đúng các câu vừa làm
+};
+
+type Props = {
+  plan: Plan;
+  onLeave: () => void;
+  renderEnd?: (end: End) => ReactNode; // bỏ qua thì dùng màn tổng kết bài học
+};
+
+export function LessonPlayer({ plan, onLeave, renderEnd }: Props) {
+  const { data } = plan;
+  const lesson = useLesson(plan);
   const { state, saved, addedCards, check, order, match, goNext, rate, restart, pause } = lesson;
   const [leaving, setLeaving] = useState(false);
 
@@ -38,15 +54,16 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
 
   const renderStep = () => {
     if (!exercise) {
-      return (
-        <SummaryScreen
-          summary={summarize(session, exercises)}
-          words={data.known}
-          addedCards={addedCards}
-          noted={mistakesOf(exercises, session).length}
-          onRestart={restart}
-          onLeave={onLeave}
-        />
+      const end: End = {
+        summary: summarize(session, exercises),
+        mistakes: mistakesOf(exercises, session),
+        addedCards,
+        onRestart: restart,
+      };
+      return renderEnd ? (
+        renderEnd(end)
+      ) : (
+        <SummaryScreen {...end} words={data.known} onLeave={onLeave} />
       );
     }
     if (isSpeaking(exercise)) {
@@ -166,7 +183,11 @@ export function LessonPlayer({ data, onLeave }: { data: LessonData; onLeave: () 
           🤐 Câu nói đang tắt trong 15 phút.
         </p>
       )}
-      <RetriesLeft value={retriesLeft(session.retries[exercise?.id ?? ''] ?? 0)}>
+      <RetriesLeft
+        value={
+          plan.maxRetries === 0 ? null : retriesLeft(session.retries[exercise?.id ?? ''] ?? 0)
+        }
+      >
         {renderStep()}
       </RetriesLeft>
       {leaving && <ExitDialog saved={saved} onStay={() => setLeaving(false)} onLeave={onLeave} />}
