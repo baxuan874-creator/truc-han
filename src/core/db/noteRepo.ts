@@ -1,6 +1,7 @@
 // Đọc ghi sổ lỗi sai (bảng notebook).
 import { addClear, addMiss, type Mistake, type NoteEntry } from '../notebook/entry';
 import { dayOf, type Day } from '../srs/day';
+import { countCard } from './dailyRepo';
 import type { TrucHanDb } from './db';
 
 export const loadNotes = (db: TrucHanDb): Promise<NoteEntry[]> => db.notebook.toArray();
@@ -25,9 +26,10 @@ export function gradeNote(
   now: Date,
 ): Promise<NoteEntry | null> {
   const today = dayOf(now);
-  return db.transaction('rw', db.notebook, async () => {
+  return db.transaction('rw', db.notebook, db.daily, db.cards, async () => {
     const entry = await db.notebook.get(id);
     if (!entry) return null;
+    await countCard(db, today);
     const next = correct ? addClear(entry, today) : addMiss(entry, entry, today);
     await db.notebook.put(next);
     return next;

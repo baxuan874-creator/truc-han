@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import pageStyles from '../../app/TabPage.module.css';
 import type { Tab } from '../../app/tabs';
+import { BacklogHint } from './BacklogHint';
 import styles from './learn.module.css';
 import { UnitPath } from './UnitPath';
 import { useLearn } from './useLearn';
@@ -36,6 +37,7 @@ export function LearnPage({ tab }: { tab: Tab }) {
           ⚠️ Chưa đọc được tiến độ trên máy này nên tạm mở mọi bài.
         </p>
       )}
+      <BacklogHint />
       {learn?.path.map((item, index) => (
         <UnitPath
           key={item.unit.id}

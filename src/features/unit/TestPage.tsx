@@ -72,11 +72,12 @@ export function TestPage() {
       key={`${unitId}/${run}`}
       plan={plan}
       onLeave={leave}
-      renderEnd={({ summary, mistakes }) => (
+      renderEnd={({ summary, mistakes, reward }) => (
         <TestSummary
           data={plan.data}
           summary={summary}
           mistakes={mistakes}
+          reward={reward}
           onReview={() => void navigate(`/on-unit/${unitId}`, { replace: true })}
           onRetake={() => setRun((n) => n + 1)}
           onLeave={leave}

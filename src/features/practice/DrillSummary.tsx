@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import buttons from '../../app/button.module.css';
 import type { Question } from '../../core/phonics/drills';
 import type { Run } from '../../core/phonics/run';
@@ -7,9 +8,15 @@ import { ScoreStats } from '../lesson/ScoreStats';
 import summary from '../lesson/summary.module.css';
 import styles from './practice.module.css';
 
-type Props = { run: Run; questions: Question[]; onAgain: () => void; onLeave: () => void };
+type Props = {
+  run: Run;
+  questions: Question[];
+  reward: ReactNode; // XP, chuỗi, nhiệm vụ
+  onAgain: () => void;
+  onLeave: () => void;
+};
 
-export function DrillSummary({ run, questions, onAgain, onLeave }: Props) {
+export function DrillSummary({ run, questions, reward, onAgain, onLeave }: Props) {
   const review = run.missed.flatMap((index) => questions[index] ?? []);
   return (
     <>
@@ -21,6 +28,7 @@ export function DrillSummary({ run, questions, onAgain, onLeave }: Props) {
           fixed={run.missed.length - run.gaveUp.length}
           stillWrong={run.gaveUp.length}
         />
+        {reward}
         {review.length === 0 ? (
           <p className={summary.praise}>Bạn không sai câu nào. Tai thính lắm!</p>
         ) : (

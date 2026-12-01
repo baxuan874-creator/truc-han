@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T18** (Actions xanh; tab Học hiện đường lộ trình; học xong 2 bài → làm kiểm tra unit, trượt → có "Ôn phần yếu", đạt từ 80% → chặng kiểm tra có 🏆), đạt thì đánh [x] và làm **T19**
+- Việc tiếp theo: **xác nhận T19** (Actions xanh; đầu trang hiện 🔥 ⭐ 🎯; học xong một lượt thì cộng XP; qua ngày mới mục tiêu về 0, chuỗi tăng), đạt thì đánh [x] và làm **T20**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -65,14 +65,21 @@
 - Kiểm tra unit (`#/kiem-tra/<mã unit>`, con số ở `generator/testRules.ts`): 20 câu trộn E02–E09 (1 ghép cặp, 4 nghe từ, 3 câu mỗi dạng E05, E06, E07, E09, còn lại E02, E03); không có câu nói. Mỗi câu làm một lần, vẫn hiện đúng/sai ngay. Mỗi lần làm lại ra đề khác; thoát giữa chừng thì làm tiếp đề đó. Câu nghe bỏ qua không tính điểm. Câu sai vào sổ lỗi; không đổi lịch FSRS, chưa tính XP. Truyện ngắn thêm ở T23.
 - Ôn phần yếu (`#/on-unit/<mã unit>`): hiện khi chưa đạt; tối đa 8 từ (xem thẻ, hỏi nghĩa, hỏi chữ) cộng câu sai làm lại đúng dạng, tổng tối đa 16 câu chấm. Không bắt buộc ôn trước khi kiểm tra lại.
 - Dữ liệu lên `version(4)`: thêm bảng `lessonProgress`. File sao lưu lên loại 5; khôi phục file cũ hơn thì giữ kết quả đang có trên máy.
-- XP ở T19, linh vật ở T20.
+- XP (T19, `core/daily/`, con số ở `daily/rules.ts`): bài mới 10, học lại 5; qua kiểm tra unit lần đầu 10, qua lại 5, trượt 0; bài học hoặc kiểm tra đúng hết ngay lần đầu +5; ôn phần yếu 5; một lượt ở tab Luyện 5; cứ 10 thẻ trả lời lần đầu trong ngày (tab Ôn và sổ lỗi gộp chung) +5. Tài liệu chỉ quy định bài mới, đúng hết, ôn 10 thẻ; các mức còn lại Claude đặt thêm, người dùng muốn đổi thì sửa ở `rules.ts`. Bài xong trước T19 không được tính bù XP.
+- Chuỗi ngày: ngày có ít nhất một lượt làm xong hoặc có XP thì được tính, không cần đạt mục tiêu. Cứ 7 ngày trong chuỗi được 1 lá chắn, giữ tối đa 2, tự dùng cho ngày nghỉ (ngày được giữ không cộng vào số ngày); nghỉ quá số lá chắn thì làm lại từ đầu. Chuỗi không lưu sẵn, tính lại từ bảng `daily`. Ngày theo giờ máy; lượt kéo qua nửa đêm tính cho ngày lúc làm xong.
+- Nhiệm vụ ngày: 3 việc khác nhóm, chọn cố định theo ngày từ 9 việc (`daily/quests.ts`), lưu trong dòng của ngày; việc "Ôn 10 thẻ" chỉ giao khi đầu ngày có từ 10 thẻ đến hạn. Làm xong không cộng thêm XP. Nhiệm vụ viết chữ, đọc truyện thêm ở T22, T23.
+- Lượt ôn, ôn từ lỗi, luyện tập chỉ tính khi làm đến màn kết thúc (riêng XP và chuỗi từ mỗi 10 thẻ tính ngay). Lượt luyện nói bỏ qua quá nửa không tính. Trang "Đọc thanh điệu" không tính.
+- Thanh 🔥 ⭐ 🎯 ở đầu mọi trang có tab, chạm mở `#/hom-nay`. Mục "HSK1 ▾" ở phác thảo chưa làm. Chế độ "Thử thách" 3 tim chưa làm.
+- Thẻ đến hạn trên 60: tab Học khuyên ôn trước, không khóa bài.
+- Dữ liệu lên `version(5)`: thêm bảng `daily`. File sao lưu lên loại 6; khôi phục file cũ hơn thì giữ XP và chuỗi đang có trên máy.
+- Linh vật ở T20.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
-- [x] T16  [x] T17  [~] T18  [ ] T19  [ ] T20
+- [x] T16  [x] T17  [x] T18  [~] T19  [ ] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
@@ -141,6 +148,8 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/features/practice/` – tab Luyện: `PracticePage`; bảng pinyin (`#/luyen/bang-pinyin`): `PinyinTablePage`, `TonePanel`, `ToneGuide`, `useSyllable`; luyện âm (`#/luyen/nghe/<mã>`): `DrillPage`, `DrillPlayer`, `DrillQuestion`, `DrillSummary`
 - `src/features/learn/` – tab Học: `LearnPage`, `UnitPath`, `PathStep`, `useLearn`, `unfinished`
 - `src/core/path/` – `progress` (kết quả, điểm đạt), `path` (mở khóa) (+ `path.test.ts`); `core/db/progressRepo.ts` (+ test)
+- `src/core/daily/` – XP, chuỗi, nhiệm vụ: `rules` (con số), `log` (sổ ngày, cộng XP), `streak` (chuỗi, lá chắn), `quests`, `snapshot` (tình hình, phần thưởng), `rounds` (đổi lượt làm bài thành kết quả) (+ `daily.test.ts`); `core/db/dailyRepo.ts` (+ test)
+- `src/features/daily/` – `StatusBar` (đầu trang), trang `#/hom-nay` (`TodayPage`, `QuestList`, `WeekStrip`), thưởng cuối lượt (`RewardPanel`, `RoundReward`, `GoalBar`), `useDaily`; `features/learn/BacklogHint.tsx`
 - `src/core/db/plans.ts` – ba loại lượt làm bài (bài học, kiểm tra, ôn phần yếu)
 - `src/core/generator/testBuilder.ts`, `weakBuilder.ts`, `testRules.ts` (+ `testBuilder.test.ts`) – sinh đề kiểm tra và bài ôn phần yếu
 - `src/features/unit/` – `TestPage`, `TestSummary`, `WeakPage`
@@ -158,7 +167,7 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 
 ## Lỗi còn tồn
 - Bài học xong trước T16 chưa có thẻ: làm lại bài một lần để thêm.
-- Thẻ tồn nhiều chưa làm giảm bài mới (làm cùng mục tiêu ngày, T19). Từ hay quên đã được xem lại bằng Hán Việt, câu khác trong sổ lỗi, nhưng chưa có mẹo nhớ (cần thêm vào nội dung).
+- Thẻ tồn nhiều mới chỉ khuyên ôn trước, chưa tự giảm bài mới. Từ hay quên đã được xem lại bằng Hán Việt, câu khác trong sổ lỗi, nhưng chưa có mẹo nhớ (cần thêm vào nội dung).
 - Đổi mã từ trong nội dung thì thẻ cũ của từ đó bị ẩn.
 - `LessonPlayer.tsx` gần 200 dòng, tách phần chọn màn câu hỏi khi sửa lần tới.
 - Lỗi của bài học trước T17 không có trong sổ; bài bỏ dở chỉ ghi lỗi khi học xong.
@@ -183,7 +192,9 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Bản dịch unit 1 vừa sửa theo kiểu bám sát, chưa được người bản ngữ soát. 老师好 và 老师，您好 hiện cùng dịch là "Chào thầy/cô!".
 
 - Unit chưa đủ 20 câu hỏi khác nhau thì đề kiểm tra ngắn hơn. Bỏ qua câu nghe làm đề ít câu tính điểm hơn.
-- Chưa có cách nhảy unit (kiểm tra xếp lớp, T35). Thanh đầu trang chuỗi ngày, XP, mục tiêu để T19.
+- Chưa có cách nhảy unit (kiểm tra xếp lớp, T35).
+- Chỉnh đồng hồ máy tới hoặc lùi làm XP rơi vào ngày khác; app không chống gian lận.
+- Thời gian lượt luyện ở tab Luyện tính cả lúc ngồi chờ (chưa hiển thị ở đâu).
 
 ## Nhật ký (ngày – việc – ghi chú ngắn)
 - 29/11/2026 – T01 – đạt trên điện thoại.
@@ -222,3 +233,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 01/12/2026 – T17 – giao sổ lỗi sai; chạy 527 kiểm thử bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 526 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); thử luồng học → sổ lỗi → ôn trên Chromium (bộ chuyển trang, cơ sở dữ liệu giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 01/12/2026 – T17 – người dùng báo đạt.
 - 01/12/2026 – T18 – giao bản đồ lộ trình, mở khóa, kiểm tra unit, ôn phần yếu; chạy 562 kiểm thử bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 561 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); thử luồng khóa → học → kiểm tra trượt → ôn → đạt trên Chromium (bộ chuyển trang, cơ sở dữ liệu, FSRS giả, trả lời tự động); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 01/12/2026 – T18 – người dùng báo đạt.
+- 01/12/2026 – T19 – giao XP, chuỗi ngày, lá chắn, nhiệm vụ, mục tiêu ngày; chạy 590 kiểm thử (gồm 28 kiểm thử mới) bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 589 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); thử luồng học → luyện → qua nửa đêm → ôn → lá chắn trên Chromium (bộ chuyển trang, cơ sở dữ liệu, FSRS giả, trả lời tự động); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.

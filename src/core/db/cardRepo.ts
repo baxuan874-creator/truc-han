@@ -1,6 +1,8 @@
 // Đọc ghi thẻ ôn. Mỗi thay đổi lịch đi cùng một dòng attempts trong một giao dịch.
-// Lỗi sai ghi vào sổ trong cùng giao dịch đó.
+// Lỗi sai, XP ôn thẻ và kết quả bài học ghi trong cùng giao dịch đó.
 import type { Word } from '../content/types';
+import type { Round } from '../daily/log';
+import type { Reward } from '../daily/snapshot';
 import type { Mistake } from '../notebook/entry';
 import type { Outcome } from '../path/progress';
 import { cardId, newCard, startingKinds, type Attempt, type StudyCard } from '../srs/card';
@@ -8,6 +10,7 @@ import { dayOf } from '../srs/day';
 import { isDue } from '../srs/queue';
 import { SRS } from '../srs/rules';
 import { reviewCard } from '../srs/scheduler';
+import { countCard, ensureDay, recordRound } from './dailyRepo';
 import type { TrucHanDb } from './db';
 import { addMistakes } from './noteRepo';
 import { saveOutcome } from './progressRepo';
@@ -34,9 +37,11 @@ export function gradeCard(
   source: Attempt['source'],
 ): Promise<StudyCard | null> {
   const today = dayOf(now);
-  return db.transaction('rw', db.cards, db.attempts, db.notebook, async () => {
+  return db.transaction('rw', db.cards, db.attempts, db.notebook, db.daily, async () => {
     const card = await db.cards.get(id);
     if (!card || !isDue(card, today)) return null;
+    // Chỉ thẻ ôn ở tab Ôn mới tính vào XP; câu ôn đầu bài đã nằm trong XP của bài.
+    if (source === 'review') await countCard(db, today);
     const next = reviewCard(card, correct, today);
     await db.cards.put(next);
     await db.attempts.add({
@@ -64,10 +69,15 @@ export function gradeCard(
 
 export type Reviewed = { wordId: string; correct: boolean };
 
+export type LessonRecord = {
+  added: number; // số thẻ mới tạo
+  reward: Reward | null; // null khi không đưa round vào
+};
+
 /**
  * Ghi lại một bài vừa học xong: tạo thẻ cho từ mới (thẻ đã có thì giữ nguyên lịch),
  * chấm thẻ đọc của từ cũ đã ôn đầu bài nếu đang đến hạn, ghi lỗi vào sổ,
- * đánh dấu bài đã xong trên lộ trình (outcome). Trả số thẻ mới tạo.
+ * đánh dấu bài đã xong trên lộ trình (outcome) và cộng XP (round).
  */
 export function recordLesson(
   db: TrucHanDb,
@@ -76,10 +86,14 @@ export function recordLesson(
   now: Date,
   mistakes: readonly Mistake[] = [],
   outcome?: Outcome,
-): Promise<number> {
+  round?: Round,
+): Promise<LessonRecord> {
   const today = dayOf(now);
-  const tables = [db.cards, db.attempts, db.notebook, db.lessonProgress];
+  const tables = [db.cards, db.attempts, db.notebook, db.lessonProgress, db.daily, db.settings];
   return db.transaction('rw', tables, async () => {
+    // Giao nhiệm vụ trước khi lịch thẻ đổi.
+    await ensureDay(db, today);
+    const old = outcome && (await db.lessonProgress.get(outcome.id));
     const wanted = words.flatMap((word) =>
       startingKinds(word).map((kind) => newCard(word.id, kind, today)),
     );
@@ -91,6 +105,11 @@ export function recordLesson(
     }
     await addMistakes(db, mistakes, today);
     if (outcome) await saveOutcome(db, outcome, today);
-    return missing.length;
+    // Bài xong trước T18 không có dòng kết quả, nhận ra qua việc từ đã có đủ thẻ.
+    const learned = wanted.length > 0 && missing.length === 0;
+    const reward = round
+      ? await recordRound(db, { ...round, first: !old && !learned }, now)
+      : null;
+    return { added: missing.length, reward };
   });
 }

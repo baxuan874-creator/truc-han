@@ -4,6 +4,7 @@ import { db } from '../../core/db/db';
 import { loadSettings, saveSettings } from '../../core/db/settingsRepo';
 import type { Settings } from '../../core/settings/settings';
 import { applyTheme } from '../../core/settings/theme';
+import { announceDaily } from '../daily/useDaily';
 
 export function useSettings() {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -20,6 +21,8 @@ export function useSettings() {
     () =>
       loadSettings(db)
         .then(show)
+        // Khôi phục sao lưu xong thì thanh đầu trang đọc lại XP và chuỗi.
+        .then(announceDaily)
         .catch(() => setError('Không mở được dữ liệu. Tab ẩn danh có thể chặn việc lưu.')),
     [show],
   );
@@ -31,6 +34,7 @@ export function useSettings() {
   const update = (patch: Partial<Settings>) => {
     saveSettings(db, patch)
       .then(show)
+      .then(announceDaily)
       .catch(() => setError('Chưa lưu được. Hãy kiểm tra bộ nhớ máy rồi thử lại.'));
   };
 

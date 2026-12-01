@@ -1,8 +1,10 @@
 import buttons from '../../app/button.module.css';
 import { ALL_WORDS } from '../../core/content/repo';
+import { reviewRound } from '../../core/daily/rounds';
 import { retriesLeft } from '../../core/lesson/retry';
 import { dayLabel } from '../../core/srs/day';
 import { reviewProgress } from '../../core/srs/session';
+import { RoundReward } from '../daily/RoundReward';
 import { ChoiceCheck } from '../lesson/ChoiceCheck';
 import lessonStyles from '../lesson/lesson.module.css';
 import { RetriesLeft, RetryPlace } from '../lesson/retryNote';
@@ -26,7 +28,7 @@ export function ReviewPlayer({ onLeave }: { onLeave: () => void }) {
   );
   if (failed) return message('⚠️ Không đọc được thẻ ôn trên máy này.');
   if (!state) return <p className={lessonStyles.loading}>Đang mở lượt ôn…</p>;
-  const { session, items, settings, today, nextDue } = state;
+  const { session, items, settings, today, nextDue, start } = state;
   if (items.size === 0) {
     return message('Không có thẻ nào cần ôn lúc này.');
   }
@@ -35,7 +37,16 @@ export function ReviewPlayer({ onLeave }: { onLeave: () => void }) {
 
   const renderStep = () => {
     if (!item) {
-      return <ReviewSummary session={session} nextDue={nextDue} today={today} onLeave={onLeave} />;
+      const listening = new Set([...items.values()].flatMap((i) => (i.listening ? i.id : [])));
+      return (
+        <ReviewSummary
+          session={session}
+          nextDue={nextDue}
+          today={today}
+          reward={<RoundReward round={reviewRound('review', session, listening)} since={start} />}
+          onLeave={onLeave}
+        />
+      );
     }
     if (!item.exercise) {
       return (

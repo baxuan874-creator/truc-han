@@ -27,8 +27,8 @@ afterEach(async () => {
 
 describe('thẻ ôn', () => {
   it('học xong bài: tạo thẻ một lần, đến hạn đúng ngày hôm sau', async () => {
-    expect(await recordLesson(db, words, [], monday)).toBe(3);
-    expect(await recordLesson(db, words, [], monday)).toBe(0);
+    expect(await recordLesson(db, words, [], monday)).toMatchObject({ added: 3 });
+    expect(await recordLesson(db, words, [], monday)).toMatchObject({ added: 0 });
     const cards = await loadCards(db);
     expect(planReview(cards, '2026-11-30', 0, false).queue).toHaveLength(0);
     expect(planReview(cards, '2026-12-01', 0, false).queue).toHaveLength(3);

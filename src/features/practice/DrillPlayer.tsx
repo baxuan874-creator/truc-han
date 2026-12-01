@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { player } from '../../core/audio/player';
+import { drillRound } from '../../core/daily/rounds';
 import { retriesLeft } from '../../core/lesson/retry';
 import type { Drill } from '../../core/phonics/drills';
 import { choose, currentQuestion, nextQuestion, startRun } from '../../core/phonics/run';
+import { RoundReward } from '../daily/RoundReward';
 import { ExitDialog } from '../lesson/ExitDialog';
 import lesson from '../lesson/lesson.module.css';
 import { TopBar } from '../lesson/TopBar';
@@ -16,6 +18,7 @@ export function DrillPlayer({ drill, onAgain, onLeave }: Props) {
   const [run, setRun] = useState(() => startRun(questions.length));
   const [leaving, setLeaving] = useState(false);
   const question = currentQuestion(run, questions);
+  const started = useRef(Date.now());
 
   // Rời bài thì ngừng đọc.
   useEffect(() => () => player.stop(), []);
@@ -46,7 +49,17 @@ export function DrillPlayer({ drill, onAgain, onLeave }: Props) {
           onNext={() => setRun(nextQuestion(run, questions))}
         />
       ) : (
-        <DrillSummary run={run} questions={questions} onAgain={onAgain} onLeave={onLeave} />
+        <DrillSummary
+          run={run}
+          questions={questions}
+          reward={
+            <RoundReward
+              round={drillRound(run, questions.length, Date.now() - started.current)}
+            />
+          }
+          onAgain={onAgain}
+          onLeave={onLeave}
+        />
       )}
       {leaving && (
         <ExitDialog

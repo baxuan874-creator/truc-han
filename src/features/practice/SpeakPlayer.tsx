@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import buttons from '../../app/button.module.css';
 import type { Sentence, Word } from '../../core/content/types';
+import { speakRoundResult } from '../../core/daily/rounds';
 import { machineRound, speakRound } from '../../core/phonics/speakRound';
 import { DEFAULT_SETTINGS, type Settings } from '../../core/settings/settings';
 import { SoundButtons } from '../audio/SoundButtons';
+import { RoundReward } from '../daily/RoundReward';
 import { ExitDialog } from '../lesson/ExitDialog';
 import lesson from '../lesson/lesson.module.css';
 import summary from '../lesson/summary.module.css';
@@ -32,6 +34,7 @@ export function SpeakPlayer(props: Props) {
   const [ratings, setRatings] = useState<(boolean | null)[]>([]);
   const [leaving, setLeaving] = useState(false);
   const item = items[ratings.length];
+  const started = useRef(Date.now());
 
   const rated = ratings.filter((r) => r !== null).length;
   const good = ratings.filter((r) => r === true).length;
@@ -73,6 +76,7 @@ export function SpeakPlayer(props: Props) {
                 </div>
               </dl>
             )}
+            <RoundReward round={speakRoundResult(ratings, Date.now() - started.current)} />
             {review.length > 0 && (
               <div className={lesson.card}>
                 <h2 className={lesson.label}>Câu nên đọc lại</h2>

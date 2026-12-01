@@ -1,7 +1,10 @@
 import buttons from '../../app/button.module.css';
 import { ALL_WORDS } from '../../core/content/repo';
+import { reviewRound } from '../../core/daily/rounds';
+import { listeningIds } from '../../core/notebook/round';
 import { retriesLeft } from '../../core/lesson/retry';
 import { reviewProgress } from '../../core/srs/session';
+import { RoundReward } from '../daily/RoundReward';
 import { ChoiceCheck } from '../lesson/ChoiceCheck';
 import { ClozeCheck } from '../lesson/ClozeCheck';
 import lessonStyles from '../lesson/lesson.module.css';
@@ -28,14 +31,21 @@ export function NotebookPlayer({ onLeave }: { onLeave: () => void }) {
   );
   if (failed) return message('⚠️ Không đọc được sổ lỗi trên máy này.');
   if (!state) return <p className={lessonStyles.loading}>Đang mở sổ lỗi…</p>;
-  const { session, items, settings, graded, taught, quiet } = state;
+  const { session, items, settings, graded, taught, quiet, start } = state;
   if (items.size === 0) return message('Không có lỗi nào cần ôn lúc này.');
   const item = items.get(session.queue[0] ?? '');
 
   const renderStep = () => {
     if (!item) {
+      const made = reviewRound('notebook', session, listeningIds(items.values()));
       return (
-        <NotebookSummary session={session} items={items} graded={graded} onLeave={onLeave} />
+        <NotebookSummary
+          session={session}
+          items={items}
+          graded={graded}
+          reward={<RoundReward round={made} since={start} />}
+          onLeave={onLeave}
+        />
       );
     }
     const { entry, exercise, word, sentence, known, relearn } = item;

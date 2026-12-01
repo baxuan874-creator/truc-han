@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import buttons from '../../app/button.module.css';
 import { formatDuration } from '../../core/lesson/summary';
 import { dayLabel, type Day } from '../../core/srs/day';
@@ -11,11 +12,12 @@ type Props = {
   session: ReviewSession;
   nextDue: Record<string, Day>;
   today: Day;
+  reward: ReactNode; // XP, chuỗi, nhiệm vụ
   onLeave: () => void;
 };
 
-/** Kết thúc lượt ôn: điểm và ngày gặp lại các thẻ vừa ôn. XP thêm ở T19. */
-export function ReviewSummary({ session, nextDue, today, onLeave }: Props) {
+/** Kết thúc lượt ôn: điểm, XP và ngày gặp lại các thẻ vừa ôn. */
+export function ReviewSummary({ session, nextDue, today, reward, onLeave }: Props) {
   const counts = new Map<Day, number>();
   for (const day of Object.values(nextDue)) counts.set(day, (counts.get(day) ?? 0) + 1);
   const days = [...counts].sort(([a], [b]) => a.localeCompare(b));
@@ -26,6 +28,7 @@ export function ReviewSummary({ session, nextDue, today, onLeave }: Props) {
         {session.cards.length > 0 && (
           <ScoreStats {...reviewSummary(session)} time={formatDuration(session.elapsedMs)} />
         )}
+        {reward}
         {days.length > 0 && (
           <>
             <h2 className={lessonStyles.label}>Lịch gặp lại</h2>

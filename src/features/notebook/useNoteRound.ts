@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { PAUSE_MS } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
 import { voiceChoice } from '../../core/audio/voiceSource';
+import type { Snapshot } from '../../core/daily/snapshot';
+import { loadSnapshot } from '../../core/db/dailyRepo';
 import { db } from '../../core/db/db';
 import { savePause } from '../../core/db/listenRepo';
 import { gradeNote } from '../../core/db/noteRepo';
@@ -26,6 +28,7 @@ type State = {
   graded: Record<string, NoteEntry>; // mục sau lần trả lời đầu tiên
   taught: string[]; // từ hay quên đã xem lại trong lượt này
   quiet: boolean; // không tự đọc
+  start: Snapshot; // XP, chuỗi lúc mở lượt
 };
 
 const buzz = (correct: boolean) => {
@@ -33,11 +36,14 @@ const buzz = (correct: boolean) => {
 };
 
 async function openRound(): Promise<State> {
-  const { round, settings, quiet } = await loadNotebook(new Date());
+  const [{ round, settings, quiet }, start] = await Promise.all([
+    loadNotebook(new Date()),
+    loadSnapshot(db, new Date()),
+  ]);
   const items = new Map(round.map((i) => [i.entry.id, i]));
   voiceChoice.set(settings.voiceSource);
   const session = startReview([...items.keys()]);
-  return { settings, quiet, items, session, graded: {}, taught: [] };
+  return { settings, quiet, items, session, graded: {}, taught: [], start };
 }
 
 /** Một lượt ôn từ lỗi. Kết quả lần trả lời đầu tiên được lưu ngay. */

@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import type { DayLog } from '../daily/log';
 import type { NoteEntry } from '../notebook/entry';
 import type { Progress } from '../path/progress';
 import type { Settings } from '../settings/settings';
@@ -15,6 +16,7 @@ export type TrucHanDb = Dexie & {
   attempts: Table<Attempt, number>;
   notebook: Table<NoteEntry, string>;
   lessonProgress: Table<Progress, string>;
+  daily: Table<DayLog, string>;
 };
 
 export function createDb(name: string): TrucHanDb {
@@ -38,6 +40,10 @@ export function createDb(name: string): TrucHanDb {
   // trước bản này được nhận ra qua thẻ ôn (core/path/path.ts) nên không cần chuyển.
   database.version(4).stores({
     lessonProgress: 'id',
+  });
+  // 5 (T19): XP, thời gian, nhiệm vụ từng ngày. Chỉ thêm bảng.
+  database.version(5).stores({
+    daily: 'day',
   });
   return database;
 }

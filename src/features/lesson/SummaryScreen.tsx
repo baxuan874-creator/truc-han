@@ -1,6 +1,8 @@
 import buttons from '../../app/button.module.css';
 import type { Word } from '../../core/content/types';
+import type { Reward } from '../../core/daily/snapshot';
 import { formatDuration, type Summary } from '../../core/lesson/summary';
+import { RewardPanel } from '../daily/RewardPanel';
 import shared from './lesson.module.css';
 import { ScoreStats } from './ScoreStats';
 import styles from './summary.module.css';
@@ -9,6 +11,7 @@ type Props = {
   summary: Summary;
   words: Word[];
   addedCards: number; // thẻ ôn vừa tạo
+  reward: Reward | null;
   mistakes: readonly unknown[]; // mục ghi vào sổ lỗi sai
   title?: string;
   next?: { label: string; onClick: () => void }; // nút chính thay cho "Về trang Học"
@@ -16,9 +19,9 @@ type Props = {
   onLeave: () => void;
 };
 
-/** Màn kết thúc. XP thêm ở T19, linh vật ở T20. */
+/** Màn kết thúc. Linh vật thêm ở T20. */
 export function SummaryScreen(props: Props) {
-  const { summary, words, addedCards, title, next, onRestart, onLeave } = props;
+  const { summary, words, addedCards, reward, title, next, onRestart, onLeave } = props;
   const noted = props.mistakes.length;
   const review = words.filter((word) => summary.reviewWordIds.includes(word.id));
   return (
@@ -32,6 +35,7 @@ export function SummaryScreen(props: Props) {
           stillWrong={summary.stillWrong}
           time={formatDuration(summary.elapsedMs)}
         />
+        {reward && <RewardPanel reward={reward} />}
         {summary.spoken.total > 0 && (
           <p className={styles.praise}>
             🎙 Phần nói: đạt {summary.spoken.good}/{summary.spoken.total} câu.

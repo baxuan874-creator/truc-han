@@ -33,7 +33,6 @@ export function SettingsSection({ settings, onChange }: Props) {
           : 'Từ và câu do giọng của điện thoại đọc. Thử giọng ở mục Giọng đọc bên dưới.'}{' '}
         Âm tiết lẻ (bảng pinyin, luyện âm) luôn là người đọc vì máy chỉ đọc được chữ Hán.
       </p>
-      <p className={styles.note}>Mục tiêu mỗi ngày được lưu sẵn, dùng khi app có điểm XP.</p>
       <ChoiceGroup
         legend="Mục tiêu mỗi ngày"
         value={settings.dailyGoal}
@@ -44,6 +43,9 @@ export function SettingsSection({ settings, onChange }: Props) {
           { value: 50, label: '50 XP' },
         ]}
       />
+      <p className={styles.note}>
+        Xem XP, chuỗi ngày và nhiệm vụ bằng cách chạm 🔥 ⭐ 🎯 ở đầu trang.
+      </p>
       <ChoiceGroup
         legend="Pinyin"
         value={settings.pinyinMode}

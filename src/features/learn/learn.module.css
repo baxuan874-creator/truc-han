@@ -131,3 +131,16 @@
 .end {
   text-align: center;
 }
+
+.backlog {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.backlog a {
+  color: var(--primary);
+  font-weight: 700;
+}

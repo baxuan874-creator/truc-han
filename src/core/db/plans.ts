@@ -1,6 +1,8 @@
 // Ba loại lượt làm bài chạy trong cùng trình làm bài: bài học, kiểm tra unit, ôn phần yếu.
 // Mỗi loại khác nhau ở cách sinh câu, số lần làm lại và việc ghi khi làm xong.
 import type { LessonData } from '../content/repo';
+import { sessionRound } from '../daily/rounds';
+import type { Reward } from '../daily/snapshot';
 import { buildLesson } from '../generator/lessonBuilder';
 import { buildTest } from '../generator/testBuilder';
 import { buildWeakReview } from '../generator/weakBuilder';
@@ -11,18 +13,21 @@ import { reviewedWords } from '../lesson/reviewed';
 import type { Session } from '../lesson/session';
 import { summarize } from '../lesson/summary';
 import { isPass, testId, weakId } from '../path/progress';
-import { dayOf } from '../srs/day';
 import { recordLesson } from './cardRepo';
 import type { TrucHanDb } from './db';
 import { openLesson } from './lessonOpen';
-import { addMistakes } from './noteRepo';
-import { recordTest } from './progressRepo';
+import { recordTest, recordWeak } from './progressRepo';
 import { loadSession } from './sessionRepo';
 
 export type Opened = {
   review: string[]; // từ đến hạn lúc mở bài (chỉ bài học dùng)
   exercises: Exercise[];
   session: Session | null; // bản lưu giữa chừng
+};
+
+export type Finished = {
+  added: number; // thẻ ôn mới tạo
+  reward: Reward | null; // XP, chuỗi, nhiệm vụ vừa đạt
 };
 
 export type Plan = {
@@ -32,8 +37,8 @@ export type Plan = {
   open: (db: TrucHanDb, now: Date) => Promise<Opened>;
   /** Câu hỏi dùng khi không mở được dữ liệu trên máy. */
   fallback: () => Exercise[];
-  /** Ghi kết quả lượt vừa xong; trả số thẻ ôn mới tạo. */
-  finish: (db: TrucHanDb, exercises: Exercise[], session: Session, now: Date) => Promise<number>;
+  /** Ghi kết quả lượt vừa xong. */
+  finish: (db: TrucHanDb, exercises: Exercise[], session: Session, now: Date) => Promise<Finished>;
 };
 
 const scoreOf = (exercises: Exercise[], session: Session) => {
@@ -58,6 +63,7 @@ export function lessonPlan(data: LessonData): Plan {
         mistakesOf(exercises, session),
         // Bài học chỉ cần làm xong là qua, không đòi điểm.
         { id, ...scoreOf(exercises, session), passed: true, weak: [] },
+        sessionRound('lesson', exercises, session),
       ),
   };
 }
@@ -83,8 +89,9 @@ export function testPlan(data: LessonData): Plan {
       const score = scoreOf(exercises, session);
       const mistakes = mistakesOf(exercises, session);
       const passed = isPass(score.correct, score.total);
-      await recordTest(db, { id, ...score, passed, weak: mistakes }, mistakes, now);
-      return 0;
+      const outcome = { id, ...score, passed, weak: mistakes };
+      const round = sessionRound('test', exercises, session);
+      return { added: 0, reward: await recordTest(db, outcome, mistakes, round, now) };
     },
   };
 }
@@ -101,8 +108,9 @@ export function weakPlan(data: LessonData): Plan {
     },
     fallback: () => [],
     finish: async (db, exercises, session, now) => {
-      await addMistakes(db, mistakesOf(exercises, session), dayOf(now));
-      return 0;
+      const round = sessionRound('weak', exercises, session);
+      const mistakes = mistakesOf(exercises, session);
+      return { added: 0, reward: await recordWeak(db, mistakes, round, now) };
     },
   };
 }

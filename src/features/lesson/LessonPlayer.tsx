@@ -5,6 +5,7 @@ import type { Plan } from '../../core/db/plans';
 import { isSpeaking } from '../../core/lesson/exercise';
 import { mistakesOf } from '../../core/lesson/mistakes';
 import type { Mistake } from '../../core/notebook/entry';
+import type { Reward } from '../../core/daily/snapshot';
 import { retriesLeft } from '../../core/lesson/retry';
 import { currentExercise } from '../../core/lesson/session';
 import { progressOf, summarize, type Summary } from '../../core/lesson/summary';
@@ -26,6 +27,7 @@ export type End = {
   summary: Summary;
   mistakes: Mistake[];
   addedCards: number;
+  reward: Reward | null; // null khi chưa ghi xong
   onRestart: () => void; // làm lại đúng các câu vừa làm
 };
 
@@ -38,7 +40,7 @@ type Props = {
 export function LessonPlayer({ plan, onLeave, renderEnd }: Props) {
   const { data } = plan;
   const lesson = useLesson(plan);
-  const { state, saved, addedCards, check, order, match, goNext, rate, restart, pause } = lesson;
+  const { state, saved, record, check, order, match, goNext, rate, restart, pause } = lesson;
   const [leaving, setLeaving] = useState(false);
 
   // Rời bài thì ngừng đọc.
@@ -57,7 +59,8 @@ export function LessonPlayer({ plan, onLeave, renderEnd }: Props) {
       const end: End = {
         summary: summarize(session, exercises),
         mistakes: mistakesOf(exercises, session),
-        addedCards,
+        addedCards: record.added,
+        reward: record.reward,
         onRestart: restart,
       };
       return renderEnd ? (

@@ -1,3 +1,4 @@
+import { parseDayLog, type DayLog } from '../daily/log';
 import type { SettingsRow, TrucHanDb } from '../db/db';
 import { loadSettings } from '../db/settingsRepo';
 import type { NoteEntry } from '../notebook/entry';
@@ -13,8 +14,9 @@ import { parseAttempt, parseCard } from '../srs/parse';
  * 3: thêm cards và attempts; file cũ hơn không có thì khi khôi phục giữ thẻ đang có trên máy.
  * 4: thêm notebook (sổ lỗi sai); file cũ hơn không có thì giữ sổ đang có trên máy.
  * 5: thêm lessonProgress (bài đã xong, kiểm tra unit); file cũ hơn thì giữ kết quả trên máy.
+ * 6: thêm daily (XP, chuỗi ngày); file cũ hơn thì giữ XP và chuỗi đang có trên máy.
  */
-export const BACKUP_FORMAT = 5;
+export const BACKUP_FORMAT = 6;
 
 export type Backup = {
   app: 'truc-han';
@@ -26,14 +28,15 @@ export type Backup = {
     attempts?: Attempt[];
     notebook?: NoteEntry[];
     lessonProgress?: Progress[];
+    daily?: DayLog[];
   };
 };
 
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; error: string };
 
 export function createBackup(db: TrucHanDb, now: Date): Promise<Backup> {
-  // Đọc trong một giao dịch để thẻ, lịch sử, sổ lỗi và lộ trình khớp nhau.
-  const tables = [db.settings, db.cards, db.attempts, db.notebook, db.lessonProgress];
+  // Đọc trong một giao dịch để thẻ, lịch sử, sổ lỗi, lộ trình và XP khớp nhau.
+  const tables = [db.settings, db.cards, db.attempts, db.notebook, db.lessonProgress, db.daily];
   return db.transaction('r', tables, async () => {
     const settings = await loadSettings(db);
     return {
@@ -46,6 +49,7 @@ export function createBackup(db: TrucHanDb, now: Date): Promise<Backup> {
         attempts: await db.attempts.toArray(),
         notebook: await db.notebook.toArray(),
         lessonProgress: await db.lessonProgress.toArray(),
+        daily: await db.daily.toArray(),
       },
     };
   });
@@ -111,13 +115,18 @@ export function parseBackup(text: string): ParseResult {
     if (!progress) return fail(BROKEN);
     result.tables.lessonProgress = progress;
   }
+  if (format >= 6) {
+    const daily = parseRows(tables['daily'], parseDayLog);
+    if (!daily) return fail(BROKEN);
+    result.tables.daily = daily;
+  }
   return { ok: true, backup: result };
 }
 
 /** Thay dữ liệu đang có bằng dữ liệu trong file; lỗi giữa chừng thì giữ nguyên bản cũ. */
 export async function restoreBackup(db: TrucHanDb, backup: Backup): Promise<void> {
-  const { settings, cards, attempts, notebook, lessonProgress } = backup.tables;
-  const tables = [db.settings, db.cards, db.attempts, db.notebook, db.lessonProgress];
+  const { settings, cards, attempts, notebook, lessonProgress, daily } = backup.tables;
+  const tables = [db.settings, db.cards, db.attempts, db.notebook, db.lessonProgress, db.daily];
   await db.transaction('rw', tables, async () => {
     await db.settings.clear();
     await db.settings.bulkPut(settings);
@@ -134,6 +143,10 @@ export async function restoreBackup(db: TrucHanDb, backup: Backup): Promise<void
     if (lessonProgress) {
       await db.lessonProgress.clear();
       await db.lessonProgress.bulkPut(lessonProgress);
+    }
+    if (daily) {
+      await db.daily.clear();
+      await db.daily.bulkPut(daily);
     }
   });
 }

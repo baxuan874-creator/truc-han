@@ -1,8 +1,10 @@
 import buttons from '../../app/button.module.css';
 import type { LessonData } from '../../core/content/repo';
+import type { Reward } from '../../core/daily/snapshot';
 import { formatDuration, type Summary } from '../../core/lesson/summary';
 import type { Mistake } from '../../core/notebook/entry';
 import { isPass, needed, PASS } from '../../core/path/progress';
+import { RewardPanel } from '../daily/RewardPanel';
 import shared from '../lesson/lesson.module.css';
 import { ScoreStats } from '../lesson/ScoreStats';
 import styles from '../lesson/summary.module.css';
@@ -11,13 +13,15 @@ type Props = {
   data: LessonData; // cả unit
   summary: Summary;
   mistakes: Mistake[];
+  reward: Reward | null;
   onReview: () => void;
   onRetake: () => void;
   onLeave: () => void;
 };
 
 /** Kết quả bài kiểm tra: đạt hay chưa, phần cần ôn. */
-export function TestSummary({ data, summary, mistakes, onReview, onRetake, onLeave }: Props) {
+export function TestSummary(props: Props) {
+  const { data, summary, mistakes, reward, onReview, onRetake, onLeave } = props;
   const { graded, firstTry, elapsedMs } = summary;
   const passed = isPass(firstTry, graded);
   const weak = mistakes.flatMap((m) => {
@@ -49,6 +53,7 @@ export function TestSummary({ data, summary, mistakes, onReview, onRetake, onLea
           stillWrong={0}
           time={formatDuration(elapsedMs)}
         />
+        {reward && <RewardPanel reward={reward} />}
         {weak.length > 0 && (
           <div className={shared.card}>
             <h2 className={shared.label}>Phần cần ôn</h2>

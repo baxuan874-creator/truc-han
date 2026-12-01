@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import buttons from '../../app/button.module.css';
 import { formatDuration } from '../../core/lesson/summary';
 import { isOpen, NOTE, type NoteEntry } from '../../core/notebook/entry';
@@ -12,6 +13,7 @@ type Props = {
   session: ReviewSession;
   items: Map<string, NoteItem>;
   graded: Record<string, NoteEntry>;
+  reward: ReactNode; // XP, chuỗi, nhiệm vụ
   onLeave: () => void;
 };
 
@@ -22,7 +24,7 @@ const stateOf = (entry: NoteEntry) => {
 };
 
 /** Kết thúc lượt ôn từ lỗi: điểm và tình trạng từng mục. */
-export function NotebookSummary({ session, items, graded, onLeave }: Props) {
+export function NotebookSummary({ session, items, graded, reward, onLeave }: Props) {
   return (
     <>
       <div className={lessonStyles.body}>
@@ -30,6 +32,7 @@ export function NotebookSummary({ session, items, graded, onLeave }: Props) {
         {session.cards.length > 0 && (
           <ScoreStats {...reviewSummary(session)} time={formatDuration(session.elapsedMs)} />
         )}
+        {reward}
         <ul className={reviewStyles.days}>
           {Object.values(graded).map((entry) => {
             const item = items.get(entry.id);

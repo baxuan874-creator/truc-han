@@ -3,7 +3,7 @@ import { isPaused, PAUSE_MS } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
 import { db } from '../../core/db/db';
 import { savePause, type PauseKind } from '../../core/db/listenRepo';
-import type { Plan } from '../../core/db/plans';
+import type { Finished, Plan } from '../../core/db/plans';
 import { clearSession, saveSession } from '../../core/db/sessionRepo';
 import {
   advance,
@@ -35,9 +35,12 @@ const settle = (session: Session, exercises: Exercise[], pauses: Pauses) => {
   );
 };
 
+/** Chưa ghi xong kết quả lượt. */
+const NOT_YET: Finished = { added: 0, reward: null };
+
 export function useLesson(plan: Plan) {
   const [saved, setSaved] = useState(true);
-  const [addedCards, setAddedCards] = useState(0);
+  const [record, setRecord] = useState<Finished>(NOT_YET);
   const stepStarted = useRef(Date.now());
   const [state, setState] = useOpenPlan(
     plan,
@@ -55,8 +58,8 @@ export function useLesson(plan: Plan) {
     if (!done) return;
     plan
       .finish(db, done.exercises, done.session, new Date())
-      .then(async (added) => {
-        setAddedCards(added);
+      .then(async (result) => {
+        setRecord(result);
         await clearSession(db, plan.id);
         setSaved(true);
       })
@@ -116,7 +119,7 @@ export function useLesson(plan: Plan) {
   const restart = () => {
     if (!state) return;
     stepStarted.current = Date.now();
-    setAddedCards(0);
+    setRecord(NOT_YET);
     const session = startSession(plan.id, state.exercises);
     apply(settle(session, state.exercises, state.pauses));
   };
@@ -131,5 +134,5 @@ export function useLesson(plan: Plan) {
     savePause(db, kind, until).catch(() => setSaved(false));
   };
 
-  return { state, saved, addedCards, check, order, match, goNext, rate, restart, pause };
+  return { state, saved, record, check, order, match, goNext, rate, restart, pause };
 }

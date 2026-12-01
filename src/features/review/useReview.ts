@@ -5,6 +5,8 @@ import { voiceChoice } from '../../core/audio/voiceSource';
 import { ALL_WORDS } from '../../core/content/repo';
 import type { Word } from '../../core/content/types';
 import { gradeCard } from '../../core/db/cardRepo';
+import type { Snapshot } from '../../core/daily/snapshot';
+import { loadSnapshot } from '../../core/db/dailyRepo';
 import { db } from '../../core/db/db';
 import { savePause } from '../../core/db/listenRepo';
 import { loadSettings } from '../../core/db/settingsRepo';
@@ -34,6 +36,7 @@ type State = {
   settings: Settings;
   today: Day;
   nextDue: Record<string, Day>; // lịch mới của các thẻ đã chấm
+  start: Snapshot; // XP, chuỗi lúc mở lượt
 };
 
 const buzz = (correct: boolean) => {
@@ -41,9 +44,10 @@ const buzz = (correct: boolean) => {
 };
 
 async function openReview(): Promise<State> {
-  const [settings, { cards, today, plan }] = await Promise.all([
+  const [settings, { cards, today, plan }, start] = await Promise.all([
     loadSettings(db),
     loadOverview(new Date()),
+    loadSnapshot(db, new Date()),
   ]);
   const words = new Map(ALL_WORDS.map((w) => [w.id, w]));
   const learned = cards.flatMap((c) => words.get(c.wordId) ?? []);
@@ -55,7 +59,8 @@ async function openReview(): Promise<State> {
     items.set(card.id, { id: card.id, word, exercise, listening: card.kind === 'listen' });
   }
   voiceChoice.set(settings.voiceSource);
-  return { settings, today, items, session: startReview([...items.keys()]), nextDue: {} };
+  const session = startReview([...items.keys()]);
+  return { settings, today, items, session, nextDue: {}, start };
 }
 
 export function useReview() {
