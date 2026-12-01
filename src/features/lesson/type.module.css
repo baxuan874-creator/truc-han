@@ -1,0 +1,111 @@
+/* Câu gõ pinyin (E15) */
+.hanzi {
+  margin: 0;
+  font-family: 'PingFang SC', 'Noto Sans SC', sans-serif;
+  font-size: 3rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.meaning {
+  margin: -8px 0 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.answer {
+  display: block;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: 1.5rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.note {
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.footer {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.keys {
+  display: grid;
+  gap: 6px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.key {
+  flex: 1;
+  max-width: 44px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-bottom-width: 3px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.key:active {
+  border-bottom-width: 1px;
+  background: var(--primary-soft);
+}
+
+.erase {
+  max-width: 64px;
+  flex: 1.6;
+}
+
+.tone {
+  max-width: none;
+  min-height: 48px;
+  border-color: var(--primary);
+  font-weight: 700;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+}
+
+/* Màn thấp: thu phím lại để còn chỗ cho câu hỏi. */
+@media (max-height: 620px) {
+  .hanzi {
+    font-size: 2.25rem;
+  }
+
+  .key {
+    min-height: 38px;
+  }
+
+  .tone {
+    min-height: 40px;
+  }
+}

@@ -6,7 +6,15 @@ import { QUESTS } from './rules';
 
 type Metric = Extract<
   keyof DayLog,
-  'lessons' | 'correct' | 'bestRun' | 'perfect' | 'practice' | 'listened' | 'spoken' | 'cards'
+  | 'lessons'
+  | 'correct'
+  | 'bestRun'
+  | 'perfect'
+  | 'practice'
+  | 'listened'
+  | 'spoken'
+  | 'written'
+  | 'cards'
 >;
 
 export type Quest = {
@@ -33,6 +41,7 @@ export const QUEST_LIST: readonly Quest[] = [
   { id: 'practice1', title: 'Làm 1 lượt ở tab Luyện', metric: 'practice', target: 1, group: 'practice' },
   { id: 'listen5', title: 'Nghe đúng 5 câu', metric: 'listened', target: 5, group: 'listen' },
   { id: 'speak3', title: 'Đọc đạt 3 câu nói', metric: 'spoken', target: 3, group: 'speak' },
+  { id: 'write5', title: 'Viết đạt 5 chữ', metric: 'written', target: 5, group: 'write' },
   { id: 'cards10', title: 'Ôn 10 thẻ', metric: 'cards', target: 10, group: 'cards' },
 ];
 

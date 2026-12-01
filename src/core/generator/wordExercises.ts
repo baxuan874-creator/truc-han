@@ -8,7 +8,7 @@ import { RULES } from './rules';
 
 const meaningsOf = (word: Word) => word.vi.map((m) => shortMeaning(m).toLocaleLowerCase('vi'));
 
-const sharesMeaning = (a: Word, b: Word) => {
+export const sharesMeaning = (a: Word, b: Word) => {
   const mine = new Set(meaningsOf(a));
   return meaningsOf(b).some((m) => mine.has(m));
 };

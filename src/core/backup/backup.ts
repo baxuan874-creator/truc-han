@@ -15,8 +15,9 @@ import { parseAttempt, parseCard } from '../srs/parse';
  * 4: thêm notebook (sổ lỗi sai); file cũ hơn không có thì giữ sổ đang có trên máy.
  * 5: thêm lessonProgress (bài đã xong, kiểm tra unit); file cũ hơn thì giữ kết quả trên máy.
  * 6: thêm daily (XP, chuỗi ngày); file cũ hơn thì giữ XP và chuỗi đang có trên máy.
+ * 7: thêm thẻ viết trong cards và bộ đếm written trong daily (file cũ thiếu thì là 0).
  */
-export const BACKUP_FORMAT = 6;
+export const BACKUP_FORMAT = 7;
 
 export type Backup = {
   app: 'truc-han';

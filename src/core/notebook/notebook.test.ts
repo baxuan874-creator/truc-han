@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { testLesson } from '../generator/testData';
 import { mistakesOf } from '../lesson/mistakes';
-import { answer, arrange, matchTriple, startSession } from '../lesson/session';
+import { answer, arrange, matchTriple } from '../lesson/grade';
+import { startSession } from '../lesson/session';
 import type { Exercise } from '../lesson/exercise';
 import { addClear, addMiss, isOpen, isReady, NOTE, type NoteEntry } from './entry';
 import { parseNote } from './parse';

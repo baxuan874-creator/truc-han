@@ -62,6 +62,12 @@ export type SpeakExercise = {
   wordIds: string[]; // từ cần ôn nếu đọc chưa đạt
 };
 
+/** E14: tô theo một chữ của từ mới. Là câu luyện, không tính vào độ chính xác. */
+export type WriteExercise = { id: string; type: 'E14'; char: string; wordId: string };
+
+/** E15: nhìn chữ rồi gõ pinyin kèm số thanh. */
+export type TypeExercise = { id: string; type: 'E15'; wordId: string };
+
 export type Exercise =
   | CardExercise
   | ChoiceExercise
@@ -69,7 +75,9 @@ export type Exercise =
   | MatchExercise
   | TileExercise
   | ClozeExercise
-  | SpeakExercise;
+  | SpeakExercise
+  | WriteExercise
+  | TypeExercise;
 
 /** Câu phải nghe mới làm được. */
 export const isListening = (exercise: Exercise): boolean =>
@@ -79,6 +87,10 @@ export const isListening = (exercise: Exercise): boolean =>
 export const isSpeaking = (exercise: Exercise): exercise is SpeakExercise =>
   exercise.type === 'E12' || exercise.type === 'E13';
 
-/** Câu máy chấm đúng sai; thẻ từ mới và câu đọc theo thì không. */
+/** Câu luyện (đọc theo, tô chữ): chỉ ghi đạt hay chưa, không tính điểm, không làm lại. */
+export const isPractice = (exercise: Exercise): exercise is SpeakExercise | WriteExercise =>
+  isSpeaking(exercise) || exercise.type === 'E14';
+
+/** Câu máy chấm đúng sai và tính vào điểm; thẻ từ mới và câu luyện thì không. */
 export const isGraded = (exercise: Exercise): boolean =>
-  exercise.type !== 'E01' && !isSpeaking(exercise);
+  exercise.type !== 'E01' && !isPractice(exercise);

@@ -23,7 +23,15 @@ export type CharGroup = {
 
 const meaningOf = (word: Word) => shortMeaning(word.vi[0] ?? '');
 
-function describe(char: string, word: Word): CharInfo {
+/** Chữ cần viết của một từ, mỗi chữ một lần (谢谢 chỉ viết 谢). */
+export const charsOf = (word: Word): string[] => [...new Set(hanChars(word.hanzi))];
+
+/** Từ được đưa vào phần viết, trừ khi nội dung ghi rõ không cần viết tay. */
+export const canWrite = (word: Word): boolean =>
+  word.mustWrite !== false && charsOf(word).length > 0;
+
+/** Thông tin hiển thị của một chữ lấy theo một từ chứa nó. */
+export function describeChar(char: string, word: Word): CharInfo {
   if (word.hanzi === char) {
     return {
       char,
@@ -59,7 +67,7 @@ export function charGroups(units: readonly Unit[], words: readonly Word[]): Char
         hanChars(word.hanzi).flatMap((char) => {
           if (seen.has(char)) return [];
           seen.add(char);
-          return [describe(char, alone.get(char) ?? word)];
+          return [describeChar(char, alone.get(char) ?? word)];
         }),
       );
       if (chars.length === 0) return [];

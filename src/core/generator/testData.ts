@@ -4,10 +4,16 @@ import type { Sentence, Word } from '../content/types';
 
 const CHARS = [...'一二三四五六七八九十百千万天地人山水火木金土日月风雨云电花草'];
 
+/** Âm tiết hợp lệ, mỗi từ giả một âm khác nhau. */
+const SOUNDS = (
+  'bā pā mā fā dā tā nā lā gā kā hā zā cā sā zhā chā shā bō pō mō fō dē tē nē lē gē kē hē ' +
+  'bī pī mī'
+).split(' ');
+
 export const testWord = (index: number, pos = 'danh từ'): Word => ({
   id: `w:${CHARS[index]}`,
   hanzi: CHARS[index] ?? '',
-  pinyin: `p${index}`,
+  pinyin: SOUNDS[index] ?? '',
   pos: [pos],
   vi: [`nghĩa${index}`],
   level: 1,

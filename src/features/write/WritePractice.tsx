@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import buttons from '../../app/button.module.css';
+import { countWritten } from '../../core/db/dailyRepo';
+import { db } from '../../core/db/db';
 import {
   askHint,
   isFinished,
+  isGood,
   quizStatus,
   startQuiz,
   strokeRight,
@@ -11,6 +14,7 @@ import {
 } from '../../core/write/quiz';
 import type { StrokeData } from '../../core/write/strokeData';
 import { useWriter, type Mode } from './useWriter';
+import { WriteBoard } from './WriteBoard';
 import styles from './write.module.css';
 
 const MODES: readonly { mode: Mode; label: string }[] = [
@@ -51,6 +55,13 @@ export function WritePractice({ char, next, data }: Props) {
   };
 
   const finished = mode !== 'watch' && isFinished(quiz);
+  // Tự viết đạt được tính vào nhiệm vụ viết chữ trong ngày.
+  const passed = mode === 'recall' && isGood(quiz);
+  useEffect(() => {
+    // Không lưu được thì vẫn luyện tiếp, chỉ không tính nhiệm vụ.
+    if (passed) countWritten(db, 1, new Date()).catch(() => {});
+  }, [passed]);
+
   const status =
     mode !== 'watch'
       ? quizStatus(quiz)
@@ -75,17 +86,11 @@ export function WritePractice({ char, next, data }: Props) {
             </button>
           ))}
         </div>
-        <div className={styles.board}>
-          <svg className={styles.grid} viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M0 0L100 100M100 0L0 100M50 0V100M0 50H100" />
-          </svg>
-          <div
-            ref={writer.ref}
-            className={`${styles.canvas} ${mode === 'watch' ? '' : styles.drawing}`}
-            role="img"
-            aria-label={mode === 'recall' ? 'Ô viết chữ' : `Ô viết chữ ${char}`}
-          />
-        </div>
+        <WriteBoard
+          canvasRef={writer.ref}
+          drawing={mode !== 'watch'}
+          label={mode === 'recall' ? 'Ô viết chữ' : `Ô viết chữ ${char}`}
+        />
         <p className={`${styles.status} ${styles[status.tone]}`} role="status">
           {status.text}
         </p>

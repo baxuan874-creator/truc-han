@@ -3,15 +3,19 @@ import type { Word } from '../content/types';
 import { clearAlone } from '../generator/wordExercises';
 import { addDays, type Day } from './day';
 
-/** read: nhìn chữ → nghĩa; listen: nghe → nghĩa; recall: nghĩa → nói. Thẻ viết thêm ở T22. */
-export const CARD_KINDS = ['read', 'listen', 'recall'] as const;
+/** read: nhìn chữ → nghĩa; listen: nghe → nghĩa; recall: nghĩa → nói hoặc gõ; write: viết tay. */
+export const CARD_KINDS = ['read', 'listen', 'recall', 'write'] as const;
 export type CardKind = (typeof CARD_KINDS)[number];
 
 export const KIND_LABELS: Record<CardKind, string> = {
   read: 'Nhìn chữ',
   listen: 'Nghe',
-  recall: 'Nhớ và nói',
+  recall: 'Nhớ và nói, gõ',
+  write: 'Viết chữ',
 };
+
+/** Mở sau, khi nhận mặt chữ đã vững. */
+export const LATER_KINDS: readonly CardKind[] = ['recall', 'write'];
 
 /** Một dòng của bảng cards. Các số từ stability trở xuống là trạng thái FSRS. */
 export type StudyCard = {

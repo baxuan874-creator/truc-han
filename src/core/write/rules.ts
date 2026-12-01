@@ -2,6 +2,8 @@
 
 /** Sai cùng một nét tới mức này thì nét đó được tô gợi ý. */
 export const HINT_AFTER = 3;
+/** Một chữ được tính là đạt khi tổng số lần sai không quá chừng này (và không cần gợi ý). */
+export const PASS_MISTAKES = 3;
 /** Tốc độ vẽ nét mẫu (1 là mặc định của hanzi-writer). */
 export const STROKE_SPEED = 0.8;
 /** Nghỉ giữa hai nét khi xem mẫu (mili giây). */

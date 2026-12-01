@@ -16,6 +16,7 @@ const COUNTERS = [
   'practice', // lượt ở tab Luyện
   'listened', // câu nghe đúng
   'spoken', // câu nói đạt
+  'written', // lần viết đạt một chữ
 ] as const;
 
 type Counter = (typeof COUNTERS)[number];
@@ -43,6 +44,7 @@ export type Round = {
   ms: number;
   listened?: number;
   spoken?: number;
+  written?: number;
 };
 
 /** Chuỗi true dài nhất. */
@@ -91,6 +93,7 @@ export function addRound(log: DayLog, round: Round): DayLog {
     practice: log.practice + (practice ? 1 : 0),
     listened: log.listened + (round.listened ?? 0),
     spoken: log.spoken + (round.spoken ?? 0),
+    written: log.written + (round.written ?? 0),
   };
 }
 
@@ -101,6 +104,9 @@ export function addCard(log: DayLog): DayLog {
   return { ...log, cards, xp: log.xp + bonus };
 }
 
+/** Bộ đếm thêm sau; file sao lưu cũ không có thì tính là 0. */
+const ADDED_LATER: readonly Counter[] = ['written'];
+
 /** Đọc một dòng từ file sao lưu; sai cấu trúc thì trả null. */
 export function parseDayLog(raw: unknown): DayLog | null {
   if (!isRecord(raw) || !isDay(raw['day'])) return null;
@@ -108,7 +114,7 @@ export function parseDayLog(raw: unknown): DayLog | null {
   if (!Array.isArray(quests) || !quests.every((q) => typeof q === 'string')) return null;
   const log = emptyDay(raw['day'], quests);
   for (const key of COUNTERS) {
-    const value = raw[key];
+    const value = raw[key] ?? (ADDED_LATER.includes(key) ? 0 : undefined);
     if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) return null;
     log[key] = value;
   }

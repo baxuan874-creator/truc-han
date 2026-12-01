@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { soundOf } from '../audio/sound';
 import { findLesson, UNITS, type LessonData } from '../content/repo';
+import type { Word } from '../content/types';
 import { isGraded, isSpeaking, type Exercise } from '../lesson/exercise';
 import { buildLesson } from './lessonBuilder';
 import { RULES } from './rules';
@@ -158,9 +159,52 @@ describe('bài thiếu dữ liệu', () => {
     expect(types.some((t) => ['E05', 'E06', 'E07', 'E09'].includes(t))).toBe(false);
   });
 
-  it('một từ duy nhất thì chỉ có thẻ và đọc theo, không tạo câu hỏi hỏng', () => {
+  it('một từ duy nhất thì không tạo câu chọn đáp án hỏng', () => {
     const data = { ...testLesson(1, 0), sentences: [] };
-    expect(buildLesson(data).map((e) => e.type)).toEqual(['E01', 'E12']);
+    expect(buildLesson(data).map((e) => e.type)).toEqual(['E01', 'E14', 'E15', 'E12']);
+  });
+});
+
+describe('câu viết trong bài', () => {
+  const ofType = <T extends Exercise['type']>(list: Exercise[], type: T) =>
+    list.filter((e): e is Extract<Exercise, { type: T }> => e.type === type);
+
+  it('tô tối đa 2 chữ mới, sau thẻ giới thiệu của từ đó', () => {
+    const data = testLesson(6, 12);
+    const exercises = buildLesson(data);
+    const writing = ofType(exercises, 'E14');
+    expect(writing).toHaveLength(RULES.writeChars);
+    for (const e of writing) {
+      expect(data.words.map((w) => w.id)).toContain(e.wordId);
+      expect(exercises.indexOf(e)).toBeGreaterThan(
+        exercises.findIndex((x) => x.id === `E01:${e.wordId}`),
+      );
+    }
+  });
+
+  it('không tô lại chữ của bài trước hay từ ghi không cần viết', () => {
+    const base = testLesson(3, 1);
+    const [first, second, third] = base.words as [Word, Word, Word];
+    const old = base.known[0] as Word;
+    const words = [
+      { ...first, hanzi: `${old.hanzi}${old.hanzi}` },
+      { ...second, mustWrite: false },
+      third,
+    ];
+    const writing = ofType(buildLesson({ ...base, words, known: [old, ...words] }), 'E14');
+    expect(writing.map((e) => e.char)).toEqual([third.hanzi]);
+  });
+
+  it('bài còn chỗ thì có 1 câu gõ pinyin hỏi từ mới', () => {
+    const data = testLesson(6, 12);
+    const typing = ofType(buildLesson(data), 'E15');
+    expect(typing).toHaveLength(RULES.typeWords);
+    expect(data.words.map((w) => w.id)).toContain(typing[0]?.wordId);
+  });
+
+  it('bài kín chỗ thì không thêm câu gõ', () => {
+    const data = testLesson(10, 0);
+    expect(ofType(buildLesson(data), 'E15')).toHaveLength(0);
   });
 });
 

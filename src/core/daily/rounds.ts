@@ -12,7 +12,7 @@ export function sessionRound(
   exercises: readonly Exercise[],
   session: Session,
 ): Round {
-  const { graded, firstTry, spoken, elapsedMs } = summarize(session, exercises);
+  const { graded, firstTry, spoken, written, elapsedMs } = summarize(session, exercises);
   const answered = exercises.filter(
     (e) => isGraded(e) && (!session.skipped.includes(e.id) || session.missed.includes(e.id)),
   );
@@ -25,6 +25,7 @@ export function sessionRound(
     ms: elapsedMs,
     listened: answered.filter((e, i) => right[i] && isListening(e)).length,
     spoken: spoken.good,
+    written: written.good,
   };
 }
 

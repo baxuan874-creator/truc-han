@@ -45,6 +45,19 @@ export function createDb(name: string): TrucHanDb {
   database.version(5).stores({
     daily: 'day',
   });
+  // 6 (T22): đếm chữ viết đạt trong ngày; ngày đã có được điền 0. Không đổi bảng.
+  // Thẻ viết dùng chung bảng cards.
+  database
+    .version(6)
+    .stores({})
+    .upgrade((tx) =>
+      tx
+        .table<DayLog>('daily')
+        .toCollection()
+        .modify((row) => {
+          row.written ??= 0;
+        }),
+    );
   return database;
 }
 

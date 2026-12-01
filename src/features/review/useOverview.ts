@@ -7,15 +7,17 @@ import { loadPause } from '../../core/db/listenRepo';
 import type { StudyCard } from '../../core/srs/card';
 import { dayOf, type Day } from '../../core/srs/day';
 import { planReview, type Plan } from '../../core/srs/queue';
+import { canWrite } from '../../core/write/chars';
 
 export type Overview = {
-  cards: StudyCard[]; // chỉ thẻ của từ còn trong nội dung
+  cards: StudyCard[]; // chỉ thẻ làm được: từ còn trong nội dung
   today: Day;
   reviewed: number; // số thẻ đã ôn hôm nay
   plan: Plan;
 };
 
 const KNOWN = new Set(ALL_WORDS.map((w) => w.id));
+const WRITABLE = new Set(ALL_WORDS.filter(canWrite).map((w) => w.id));
 
 export async function loadOverview(now: Date): Promise<Overview> {
   const [all, reviewed, listen] = await Promise.all([
@@ -23,7 +25,7 @@ export async function loadOverview(now: Date): Promise<Overview> {
     countReviewed(db, now),
     loadPause(db, 'listen'),
   ]);
-  const cards = all.filter((c) => KNOWN.has(c.wordId));
+  const cards = all.filter((c) => (c.kind === 'write' ? WRITABLE : KNOWN).has(c.wordId));
   const today = dayOf(now);
   const plan = planReview(cards, today, reviewed, isPaused(listen, now.getTime()));
   return { cards, today, reviewed, plan };

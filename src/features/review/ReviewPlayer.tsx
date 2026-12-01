@@ -9,6 +9,8 @@ import { ChoiceCheck } from '../lesson/ChoiceCheck';
 import lessonStyles from '../lesson/lesson.module.css';
 import { RetriesLeft, RetryPlace } from '../lesson/retryNote';
 import { TopBar } from '../lesson/TopBar';
+import { TypePinyin } from '../lesson/TypePinyin';
+import { WriteStep } from '../write/WriteStep';
 import { RecallCard } from './RecallCard';
 import { ReviewSummary } from './ReviewSummary';
 import { useReview } from './useReview';
@@ -16,7 +18,8 @@ import { useReview } from './useReview';
 const WORDS = new Map(ALL_WORDS.map((w) => [w.id, w]));
 
 export function ReviewPlayer({ onLeave }: { onLeave: () => void }) {
-  const { state, failed, saved, check, goNext, rate, skipListening } = useReview();
+  const review = useReview();
+  const { state, failed, saved, check, goNext, rate, skipListening } = review;
 
   const message = (text: string) => (
     <div className={lessonStyles.missing}>
@@ -51,6 +54,31 @@ export function ReviewPlayer({ onLeave }: { onLeave: () => void }) {
     if (!item.exercise) {
       return (
         <RecallCard key={session.step} word={item.word} settings={settings} onRate={rate} />
+      );
+    }
+    if (item.exercise.type === 'E15') {
+      return (
+        <TypePinyin
+          key={session.step}
+          word={item.word}
+          ask="meaning"
+          result={session.result}
+          settings={settings}
+          onCheck={review.type}
+          onNext={goNext}
+        />
+      );
+    }
+    if (item.exercise.type === 'E14') {
+      return (
+        <WriteStep
+          key={session.step}
+          word={item.word}
+          mode="recall"
+          chars={item.exercise.chars}
+          onDone={review.written}
+          onSkip={review.skip}
+        />
       );
     }
     return (

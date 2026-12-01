@@ -1,5 +1,6 @@
 // Bộ sinh bài tập (docs/01, 02, 03). Cùng một nội dung luôn cho ra cùng một bài.
-// Thứ tự: ôn nhanh từ cũ → giới thiệu và nhận biết → ghép cặp, nghe từ → tạo câu → đọc theo.
+// Thứ tự: ôn nhanh từ cũ → giới thiệu và nhận biết → tô chữ → ghép cặp, nghe từ, gõ pinyin
+// → tạo câu → đọc theo.
 import type { LessonData } from '../content/repo';
 import type { Word } from '../content/types';
 import type { ChoiceExercise, Exercise, ListenExercise } from '../lesson/exercise';
@@ -10,6 +11,7 @@ import { RULES } from './rules';
 import { sentencePicker, type SentenceExercise, type SentenceType } from './sentencePicker';
 import { speakingFor } from './speakExercises';
 import { choiceFor, listenFor, matchFor } from './wordExercises';
+import { typingFor, writingFor } from './writeExercises';
 
 /** Thứ tự chọn câu: E05 (viết) trước để bài nào cũng có. */
 const PICK_ORDER: readonly SentenceType[] = ['E05', 'E07', 'E09', 'E06'];
@@ -99,10 +101,17 @@ export function buildLesson(data: LessonData, due: readonly string[] = []): Exer
   const sentences: SentenceExercise[] = compact(PICK_ORDER.map(pick));
   const firstMatch = match(1);
   listen();
-  // Còn chỗ thì thêm lần lượt: ôn từ cũ, nghe từ, câu, ghép cặp, hỏi lại từ mới.
+  // Còn chỗ thì thêm lần lượt: gõ pinyin, ôn từ cũ, nghe từ, câu, ghép cặp, hỏi lại từ mới.
   const asked = intro.filter((e) => e.type !== 'E01').length;
   const required = sentences.length + (firstMatch ? 1 : 0) + listening.length;
   let room = RULES.maxGraded - asked - required;
+
+  const typing = typingFor(
+    practice.leastFirst(words, `${lesson.id}/go`),
+    Math.min(RULES.typeWords, room),
+  );
+  for (const e of typing) practice.add([e.wordId]);
+  room -= typing.length;
 
   const reviewRoom = Math.max(0, Math.min(RULES.reviewWords, room));
   const review = reviewOf(lesson.id, old, due, reviewRoom);
@@ -135,8 +144,9 @@ export function buildLesson(data: LessonData, due: readonly string[] = []): Exer
   return [
     ...review,
     ...intro,
+    ...writingFor(data),
     ...compact([firstMatch]),
-    ...spreadTypes<Exercise>([...listening, ...again]),
+    ...spreadTypes<Exercise>([...listening, ...typing, ...again]),
     ...compact([secondMatch]),
     ...PLAY_ORDER.flatMap((type) => sentences.filter((e) => e.type === type)),
     ...speakingFor(data),

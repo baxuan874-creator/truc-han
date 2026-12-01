@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T21** (Actions xanh; tab Luyện → Viết chữ: xem nét, tô theo, tự viết được, vẽ ngón tay mượt, offline vẫn mở được), đạt thì đánh [x] và làm **T22**
+- Việc tiếp theo: **xác nhận T22** (Actions xanh; xem mục thử ở cuối T22), đạt thì đánh [x] và làm **T23**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -80,6 +80,12 @@
 - Đầu trang viết chữ ghi pinyin, Hán Việt, nghĩa, không ghi chữ Hán (để bước tự viết không thành chép lại). Chữ chỉ nằm trong từ ghép ghi "trong từ …" bằng pinyin và không có nút nghe (đọc riêng có thể khác âm).
 - Dữ liệu nét: lấy từ thư viện `hanzi-writer-data` lúc build (`scripts/strokes/plugin.ts`), chỉ chép chữ của từ mới trong các bài và chữ mẫu, thành `strokes/<mã Unicode>.json`, lưu offline cùng app; không lấy từ CDN. Thêm bài mới không phải làm gì; thiếu nét của chữ nào thì Actions đỏ.
 - Hướng dẫn 8 nét cơ bản và 7 quy tắc thứ tự nét (`core/write/guide.ts`) do Claude soạn, chưa được người bản ngữ soát. Bộ thủ chưa làm.
+- Viết trong bài và ôn (T22, con số ở `generator/rules.ts`, `write/rules.ts`): **E14** tô theo tối đa 2 chữ mới của bài (chữ chưa có trong từ các bài trước; từ `mustWrite: true` trước, từ `mustWrite: false` bỏ), xếp sau thẻ giới thiệu; **E15** gõ pinyin kèm số thanh, 1 câu mỗi bài, nằm trong 12–16 câu chấm điểm và chỉ thêm khi còn chỗ. E14 là câu luyện như câu nói: không tính %, không làm lại, chưa đạt thì từ vào danh sách cần ôn, không vào sổ lỗi; có nút "Bỏ qua câu viết". E15 tính điểm, sai thì quay lại cuối bài, ghi sổ lỗi theo từ.
+- Chữ viết **đạt**: xong mọi nét, không bấm gợi ý, không nét nào sai 3 lần, tổng sai không quá 3 (`PASS_MISTAKES`). Ở thẻ viết, xem chữ mẫu giữa chừng thì không đạt.
+- Chấm gõ pinyin (`pinyin/typed.ts`): chữ cái + số thanh ("lao3shi1"), không phân biệt hoa thường và khoảng trắng; v hoặc u: là ü; thanh nhẹ ghi 5, 0 hoặc bỏ trống; 不 và 一 ghi thanh gốc hay thanh đọc đều đúng; hai thanh 3 liền nhau vẫn ghi 3. Bàn phím gõ nằm trong app (chữ cái, ü, số 1–5) để không bị bộ gõ máy tự sửa.
+- Thẻ ôn thêm loại **viết** (`write`): mở cùng lúc với thẻ nhớ – nói khi thẻ đọc hẹn từ 7 ngày; chỉ cho từ không ghi `mustWrite: false`. Tự viết lần lượt từng chữ của từ trong ô trống (đầu trang chỉ ghi pinyin và nghĩa), có Gợi ý và Xem mẫu; đạt khi mọi chữ đạt. Quên thẻ viết không vào sổ lỗi. Thẻ nhớ – nói xen kẽ: lần lẻ gõ pinyin theo nghĩa (E15, bỏ nếu có từ khác cùng nghĩa trong các từ đã học), lần chẵn lật thẻ.
+- Nhiệm vụ ngày thêm "Viết đạt 5 chữ" (bộ đếm `written`): tính chữ đạt ở E14 trong bài, thẻ viết ở tab Ôn và tự viết ở trang Viết chữ. Không cộng XP riêng.
+- Dữ liệu lên `version(6)`: không thêm bảng, điền `written: 0` cho các ngày đã có. File sao lưu lên loại 7; file cũ thiếu `written` được hiểu là 0.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
@@ -87,7 +93,7 @@
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
 - [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
-- [~] T21  [ ] T22  [ ] T23  [ ] T24
+- [x] T21  [~] T22  [ ] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -162,7 +168,8 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/garden/garden.ts` (+ test), `core/db/gardenRepo.ts` – vườn trúc; `src/features/garden/` – `GardenPage`, `GardenScene`, `Bamboo`, `PlantCard`
 - `src/features/effects/Confetti.tsx` – mưa lá trúc
 - `src/core/write/` – viết chữ: `rules` (con số), `files` (chữ cần dữ liệu nét), `chars` (danh sách chữ), `guide` (nét cơ bản, quy tắc), `quiz` (đếm nét, lời báo), `strokeData` (tải nét) (+ `write.test.ts`)
-- `src/features/write/` – `WritePage`, `StrokeGuide`, `CharPage`, `WritePractice` (ba bước), `useWriter` (hanzi-writer), `useStrokeData`, `list.module.css`, `write.module.css`
+- `src/features/write/` – `WritePage`, `StrokeGuide`, `CharPage`, `WritePractice` (ba bước), `WriteBoard` (ô viết), `WriteStep`, `CharTask` (câu viết trong bài và ôn), `useWriter` (hanzi-writer), `useStrokeData`, `list.module.css`, `write.module.css`
+- `src/core/pinyin/typed.ts` (+ test) – chấm pinyin gõ số thanh; `src/core/lesson/grade.ts` – chấm câu chọn, xếp mảnh, ghép cặp, gõ (tách từ `session.ts`); `src/core/generator/writeExercises.ts` – sinh E14, E15; `src/features/lesson/` thêm `LessonStep` (chọn màn cho câu), `TypePinyin`, `PinyinKeys`, `type.module.css`
 - `scripts/strokes/plugin.ts` (+ test) – chép dữ liệu nét vào app lúc build; `public/strokes/ARPHICPL.TXT` – giấy phép dữ liệu nét
 - `src/core/db/plans.ts` – ba loại lượt làm bài (bài học, kiểm tra, ôn phần yếu)
 - `src/core/generator/testBuilder.ts`, `weakBuilder.ts`, `testRules.ts` (+ `testBuilder.test.ts`) – sinh đề kiểm tra và bài ôn phần yếu
@@ -183,7 +190,6 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Bài học xong trước T16 chưa có thẻ: làm lại bài một lần để thêm.
 - Thẻ tồn nhiều mới chỉ khuyên ôn trước, chưa tự giảm bài mới. Từ hay quên đã được xem lại bằng Hán Việt, câu khác trong sổ lỗi, nhưng chưa có mẹo nhớ (cần thêm vào nội dung).
 - Đổi mã từ trong nội dung thì thẻ cũ của từ đó bị ẩn.
-- `LessonPlayer.tsx` gần 200 dòng, tách phần chọn màn câu hỏi khi sửa lần tới.
 - Lỗi của bài học trước T17 không có trong sổ; bài bỏ dở chỉ ghi lỗi khi học xong.
 - Lượt ôn quên ở tab Ôn rồi làm đúng trong sổ lỗi không đổi lịch thẻ.
 - Trong bài chưa có thẻ ngữ pháp, hội thoại (file 03).
@@ -262,3 +268,4 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 01/12/2026 – T20 – giao linh vật, huy hiệu, vườn trúc, hiệu ứng; chạy 605 kiểm thử (gồm 15 kiểm thử mới) bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 604 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); xem giao diện trên Chromium màn 320–360px, sáng và tối, chế độ giảm chuyển động (bộ chuyển trang, cơ sở dữ liệu, FSRS giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 01/12/2026 – T20 – người dùng báo đạt.
 - 01/12/2026 – T21 – giao xem nét, tô theo, tự viết; chạy 16 kiểm thử mới bằng bun (đạt; không chạy lại kiểm thử cũ), với dữ liệu nét lấy từ kho GitHub của hanzi-writer-data; kiểm tra kiểu file mới bằng TypeScript 6.0.3 với khai báo thay thế; thử trên Chromium giả lập cảm ứng 320–360px, sáng và tối, giảm chuyển động, bằng mã nguồn hanzi-writer 3.7.3 (bộ chuyển trang, nội dung, nút nghe giả); chưa chạy `npm install`, `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 02/12/2026 – T22 – giao E14 (tô chữ trong bài), E15 (gõ pinyin), thẻ viết ở tab Ôn, nhiệm vụ "Viết đạt 5 chữ", nâng dữ liệu `version(6)` và sao lưu loại 7; chạy 587 kiểm thử bằng bun với nội dung nạp thay thế (gồm 12 kiểm thử mới): 575 đạt, 12 không chạy được hoặc trượt do thiếu thư viện trong môi trường (ts-fsrs, fake-indexeddb, pinyin-pro, dữ liệu nét), gồm toàn bộ kiểm thử cơ sở dữ liệu nên **phần ghi dữ liệu, nâng cấp `version(6)` và sao lưu chưa được chạy thử**; kiểm tra kiểu bằng TypeScript 7.0.2 với khai báo thay thế (không phát sinh lỗi mới ở file đã sửa, chưa có kiểu React nên chưa kiểm được JSX); chưa xem giao diện trên trình duyệt, chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.

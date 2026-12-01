@@ -31,8 +31,17 @@
   padding: 0 16px 8px;
 }
 
+/* Phần đầu của câu viết trong bài học và lượt ôn (lề do khung bài lo). */
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .reading {
   margin: 0;
+  font-weight: 700;
   font-size: 1.5rem;
 }
 

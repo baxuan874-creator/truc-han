@@ -147,3 +147,22 @@ describe('đọc thẻ từ file', () => {
     expect(parseAttempt({ id: 1 })).toBeNull();
   });
 });
+
+describe('thẻ nhớ và thẻ viết (T22)', () => {
+  const w = testWord(0);
+  const card = (kind: 'recall' | 'write', reps: number) => ({ ...newCard(w.id, kind, '2026-12-01'), reps });
+
+  it('thẻ nhớ xen kẽ lật thẻ và gõ pinyin; từ trùng nghĩa thì chỉ lật', () => {
+    expect(reviewExercise(card('recall', 0), w, [[w]], '2026-12-02')).toBeNull();
+    expect(reviewExercise(card('recall', 1), w, [[w]], '2026-12-02')?.type).toBe('E15');
+    const twin = { ...testWord(1), vi: w.vi };
+    expect(reviewExercise(card('recall', 1), w, [[w, twin]], '2026-12-02')).toBeNull();
+  });
+
+  it('thẻ viết hỏi từng chữ của từ', () => {
+    expect(reviewExercise(card('write', 0), w, [[w]], '2026-12-02')).toMatchObject({
+      type: 'E14',
+      chars: [w.hanzi],
+    });
+  });
+});

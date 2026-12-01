@@ -1,17 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isListening, isSpeaking, type Exercise } from './exercise';
 import { MAX_RETRIES } from './retry';
-import {
-  advance,
-  answer,
-  arrange,
-  assess,
-  matchTriple,
-  MAX_STEP_MS,
-  skipExercises,
-  startSession,
-  type Session,
-} from './session';
+import { answer, arrange, matchTriple } from './grade';
+import { advance, assess, MAX_STEP_MS, skipExercises, startSession, type Session } from './session';
 import { parseSession } from './sessionParse';
 import { formatDuration, progressOf, summarize } from './summary';
 
@@ -74,6 +65,7 @@ describe('lượt làm bài', () => {
       fixed: 1,
       stillWrong: 0,
       spoken: { good: 0, total: 0 },
+      written: { good: 0, total: 0 },
       reviewWordIds: ['w1'],
       elapsedMs: 4000,
     });

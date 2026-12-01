@@ -5,7 +5,14 @@ import type { Round } from '../daily/log';
 import type { Reward } from '../daily/snapshot';
 import type { Mistake } from '../notebook/entry';
 import type { Outcome } from '../path/progress';
-import { cardId, newCard, startingKinds, type Attempt, type StudyCard } from '../srs/card';
+import {
+  cardId,
+  LATER_KINDS,
+  newCard,
+  startingKinds,
+  type Attempt,
+  type StudyCard,
+} from '../srs/card';
 import { dayOf } from '../srs/day';
 import { isDue } from '../srs/queue';
 import { SRS } from '../srs/rules';
@@ -53,14 +60,16 @@ export function gradeCard(
       source,
     });
     // Lỗi trong bài học được ghi một lượt ở recordLesson.
-    if (!correct && source === 'review') {
+    // Quên cách viết không đưa vào sổ lỗi, vì sổ chỉ hỏi lại nghĩa và âm.
+    if (!correct && source === 'review' && card.kind !== 'write') {
       await addMistakes(db, [{ id: card.wordId, type: 'word' }], today);
     }
-    // Nhận mặt chữ đã vững thì mở thẻ nhớ – nói.
+    // Nhận mặt chữ đã vững thì mở thẻ nhớ – nói và thẻ viết.
     if (next.kind === 'read' && correct && next.scheduledDays >= SRS.recallAfterDays) {
-      const recall = cardId(card.wordId, 'recall');
-      if (!(await db.cards.get(recall))) {
-        await db.cards.add(newCard(card.wordId, 'recall', today));
+      for (const kind of LATER_KINDS) {
+        if (!(await db.cards.get(cardId(card.wordId, kind)))) {
+          await db.cards.add(newCard(card.wordId, kind, today));
+        }
       }
     }
     return next;

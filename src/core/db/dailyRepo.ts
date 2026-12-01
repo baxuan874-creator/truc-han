@@ -56,3 +56,12 @@ export function countCard(db: TrucHanDb, today: Day): Promise<void> {
     await db.daily.put(addCard(await ensureDay(db, today)));
   });
 }
+
+/** Cộng số chữ vừa viết đạt ngoài bài học (thẻ viết, trang Viết chữ); không có XP. */
+export function countWritten(db: TrucHanDb, count: number, now: Date): Promise<void> {
+  const today = dayOf(now);
+  return db.transaction('rw', db.daily, db.cards, async () => {
+    const log = await ensureDay(db, today);
+    await db.daily.put({ ...log, written: log.written + count });
+  });
+}

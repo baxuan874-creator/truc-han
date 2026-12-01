@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Unit, Word } from '../content/types';
-import { charGroups, lookupChar } from './chars';
+import { canWrite, charGroups, charsOf, lookupChar } from './chars';
 import { hanChars, strokeFile, writingChars } from './files';
 import { BASIC_STROKES, GUIDE_CHARS } from './guide';
-import { askHint, isFinished, quizStatus, startQuiz, strokeRight, strokeWrong } from './quiz';
+import { askHint, isFinished, isGood, quizStatus, startQuiz, strokeRight, strokeWrong } from './quiz';
 import { loadStrokeData, parseStrokeData, strokeUrl } from './strokeData';
 
 const word = (hanzi: string, pinyin: string, hanViet?: string): Word => ({
@@ -144,5 +144,35 @@ describe('dữ liệu nét', () => {
     await expect(loadStrokeData('a', reply(good))).resolves.toEqual(good);
     await expect(loadStrokeData('a', reply(good, 404))).rejects.toThrow('404');
     await expect(loadStrokeData('a', reply({}))).rejects.toThrow('sai dạng');
+  });
+});
+
+describe('chữ viết đạt', () => {
+  const run = (wrongs: number[], hints = 0) => {
+    let quiz = startQuiz(wrongs.length);
+    for (const [i, n] of wrongs.entries()) {
+      for (let k = 0; k < n; k++) quiz = strokeWrong(quiz);
+      quiz = strokeRight(quiz, wrongs.length - i - 1);
+    }
+    for (let k = 0; k < hints; k++) quiz = askHint({ ...quiz, done: 0 });
+    return quiz;
+  };
+
+  it('đạt khi ít sai, không gợi ý', () => {
+    expect(isGood(run([0, 1, 1]))).toBe(true);
+    expect(isGood(run([0, 0, 0]))).toBe(true);
+  });
+
+  it('không đạt khi quá nhiều lần sai, một nét sai 3 lần, hoặc có bấm gợi ý', () => {
+    expect(isGood(run([1, 1, 1, 1]))).toBe(false);
+    expect(isGood(run([3, 0]))).toBe(false);
+    expect(isGood(run([0, 0], 1))).toBe(false);
+    expect(isGood(startQuiz(2))).toBe(false);
+  });
+
+  it('từ ghi không cần viết thì bỏ; chữ lặp chỉ viết một lần', () => {
+    expect(canWrite({ ...word('好', 'hǎo'), mustWrite: false })).toBe(false);
+    expect(canWrite(word('好', 'hǎo'))).toBe(true);
+    expect(charsOf(word('谢谢', 'xièxie'))).toEqual(['谢']);
   });
 });

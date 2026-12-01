@@ -1,11 +1,12 @@
 // Tình hình một lượt tô hoặc tự viết một chữ. Thư viện chấm nét, đây chỉ đếm và đặt lời.
-import { HINT_AFTER } from './rules';
+import { HINT_AFTER, PASS_MISTAKES } from './rules';
 
 export type Quiz = {
   total: number; // số nét của chữ
   done: number; // số nét đã viết đúng
   misses: number; // số lần sai ở nét đang viết
   mistakes: number; // tổng số lần sai
+  worst: number; // số lần sai nhiều nhất ở một nét
   hints: number; // số lần bấm nút gợi ý
   last: 'start' | 'right' | 'wrong';
 };
@@ -15,6 +16,7 @@ export const startQuiz = (total: number): Quiz => ({
   done: 0,
   misses: 0,
   mistakes: 0,
+  worst: 0,
   hints: 0,
   last: 'start',
 });
@@ -33,11 +35,22 @@ export const strokeWrong = (quiz: Quiz): Quiz => ({
   ...quiz,
   misses: quiz.misses + 1,
   mistakes: quiz.mistakes + 1,
+  worst: Math.max(quiz.worst, quiz.misses + 1),
   last: 'wrong',
 });
 
 export const askHint = (quiz: Quiz): Quiz =>
   isFinished(quiz) ? quiz : { ...quiz, hints: quiz.hints + 1 };
+
+/**
+ * Chữ viết đạt: xong hết nét, không bấm gợi ý, không nét nào sai tới mức bị tô gợi ý
+ * và tổng số lần sai trong giới hạn.
+ */
+export const isGood = (quiz: Quiz): boolean =>
+  isFinished(quiz) &&
+  quiz.hints === 0 &&
+  quiz.worst < HINT_AFTER &&
+  quiz.mistakes <= PASS_MISTAKES;
 
 export type Status = { tone: 'plain' | 'right' | 'wrong'; text: string };
 

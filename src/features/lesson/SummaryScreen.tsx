@@ -44,6 +44,11 @@ export function SummaryScreen(props: Props) {
             🎙 Phần nói: đạt {summary.spoken.good}/{summary.spoken.total} câu.
           </p>
         )}
+        {summary.written.total > 0 && (
+          <p className={styles.praise}>
+            ✍️ Phần viết: đạt {summary.written.good}/{summary.written.total} chữ.
+          </p>
+        )}
         {addedCards > 0 && (
           <p className={styles.praise}>
             📚 Đã thêm {addedCards} thẻ vào tab Ôn, hẹn ôn từ ngày mai.

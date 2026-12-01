@@ -6,10 +6,11 @@ import { ALL_WORDS } from '../../core/content/repo';
 import type { Word } from '../../core/content/types';
 import { gradeCard } from '../../core/db/cardRepo';
 import type { Snapshot } from '../../core/daily/snapshot';
-import { loadSnapshot } from '../../core/db/dailyRepo';
+import { countWritten, loadSnapshot } from '../../core/db/dailyRepo';
 import { db } from '../../core/db/db';
 import { savePause } from '../../core/db/listenRepo';
 import { loadSettings } from '../../core/db/settingsRepo';
+import { checkPinyin } from '../../core/pinyin/typed';
 import type { Settings } from '../../core/settings/settings';
 import type { Day } from '../../core/srs/day';
 import { reviewExercise, type ReviewExercise } from '../../core/srs/exercise';
@@ -105,14 +106,26 @@ export function useReview() {
     return ms;
   };
 
-  /** Chấm câu chọn đáp án. */
-  const check = (choice: string) => {
-    const item = state?.items.get(state.session.queue[0] ?? '');
-    if (!item || state?.session.result) return;
-    const correct = choice === item.word.id;
+  const current = () => state?.items.get(state.session.queue[0] ?? '');
+
+  /** Ghi kết quả một câu vừa chấm và hiện phản hồi. */
+  const graded = (choice: string, correct: boolean) => {
+    if (state?.session.result) return;
     buzz(correct);
     record(correct);
     change((s) => gradeReview(s, { choice, correct }));
+  };
+
+  /** Chấm câu chọn đáp án. */
+  const check = (choice: string) => {
+    const item = current();
+    if (item) graded(choice, choice === item.word.id);
+  };
+
+  /** Chấm câu gõ pinyin. */
+  const type = (text: string) => {
+    const item = current();
+    if (item) graded(text, checkPinyin(item.word, text) === 'ok');
   };
 
   const goNext = () => {
@@ -127,6 +140,20 @@ export function useReview() {
     change((s) => nextCard(gradeReview(s, { choice: '', correct }), ms));
   };
 
+  /** Thẻ viết xong: tính số chữ đạt vào nhiệm vụ ngày rồi chấm thẻ. */
+  const written = (passed: boolean, good: number) => {
+    rate(passed);
+    if (good > 0) countWritten(db, good, new Date()).catch(() => setSaved(false));
+  };
+
+  /** Bỏ thẻ đang làm; chưa trả lời thì thẻ vẫn đến hạn. */
+  const skip = () => {
+    const id = state?.session.queue[0];
+    if (id === undefined) return;
+    stepStarted.current = Date.now();
+    change((s) => dropCards(s, new Set([id])));
+  };
+
   const skipListening = () => {
     if (!state) return;
     player.stop();
@@ -136,5 +163,5 @@ export function useReview() {
     savePause(db, 'listen', Date.now() + PAUSE_MS).catch(() => setSaved(false));
   };
 
-  return { state, failed, saved, check, goNext, rate, skipListening };
+  return { state, failed, saved, check, type, goNext, rate, written, skip, skipListening };
 }

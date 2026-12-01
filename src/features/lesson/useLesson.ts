@@ -2,21 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { isPaused, PAUSE_MS } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
 import { db } from '../../core/db/db';
+import type { Word } from '../../core/content/types';
 import { savePause, type PauseKind } from '../../core/db/listenRepo';
 import type { Finished, Plan } from '../../core/db/plans';
 import { clearSession, saveSession } from '../../core/db/sessionRepo';
+import { isListening, isSpeaking, type Exercise } from '../../core/lesson/exercise';
+import { answer, arrange, matchTriple, typeIn } from '../../core/lesson/grade';
 import {
   advance,
-  answer,
-  arrange,
   assess,
-  matchTriple,
   skipExercises,
   startSession,
   type Session,
   type Triple,
 } from '../../core/lesson/session';
-import { isListening, isSpeaking, type Exercise } from '../../core/lesson/exercise';
 import { useOpenPlan, type Pauses, type State } from './useOpenPlan';
 
 const buzz = (correct: boolean) => {
@@ -89,6 +88,10 @@ export function useLesson(plan: Plan) {
     if (state) graded(arrange(state.session, state.exercises, picks));
   };
 
+  const type = (word: Word, text: string) => {
+    if (state) graded(typeIn(state.session, state.exercises, word, text));
+  };
+
   const match = (triple: Triple) => {
     if (!state) return;
     const next = matchTriple(state.session, state.exercises, triple);
@@ -116,6 +119,13 @@ export function useLesson(plan: Plan) {
     if (state) move(assess(state.session, state.exercises, good, spent()));
   };
 
+  /** Bỏ riêng câu đang làm (câu tô chữ). */
+  const skip = () => {
+    if (!state) return;
+    const head = state.session.queue[0];
+    move(skipExercises(state.session, state.exercises, (e) => e.id === head));
+  };
+
   const restart = () => {
     if (!state) return;
     stepStarted.current = Date.now();
@@ -134,5 +144,5 @@ export function useLesson(plan: Plan) {
     savePause(db, kind, until).catch(() => setSaved(false));
   };
 
-  return { state, saved, record, check, order, match, goNext, rate, restart, pause };
+  return { state, saved, record, check, order, match, type, goNext, rate, skip, restart, pause };
 }

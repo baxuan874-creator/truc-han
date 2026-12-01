@@ -1,6 +1,6 @@
 // Trạng thái một lượt làm bài. Hàm thuần: nhận trạng thái cũ, trả trạng thái mới.
-// Tổng kết ở summary.ts, đọc bản lưu ở sessionParse.ts.
-import { isSpeaking, type Exercise } from './exercise';
+// Chấm câu ở grade.ts, tổng kết ở summary.ts, đọc bản lưu ở sessionParse.ts.
+import { isPractice, type Exercise } from './exercise';
 import { MAX_RETRIES } from './retry';
 import { signatureOf } from './signature';
 
@@ -26,7 +26,7 @@ export type Session = {
   missedWords: string[]; // mã từ cần ôn
   retries: Record<string, number>; // mã câu → số lần đã quay lại cuối bài
   gaveUp: string[]; // mã câu vẫn sai sau khi hết lượt làm lại
-  rated: Record<string, boolean>; // câu nói (E12, E13): đã đọc đạt chưa
+  rated: Record<string, boolean>; // câu luyện (E12–E14): đã đạt chưa
   pairSlips: string[]; // mã từ đã ghép nhầm ở E04, để ghi sổ lỗi
   skipped: string[]; // mã câu nghe, câu nói đã bỏ vì chưa làm được
   match: Match;
@@ -35,7 +35,7 @@ export type Session = {
   elapsedMs: number;
 };
 
-const withItem = (list: string[], item: string) =>
+export const withItem = (list: string[], item: string) =>
   list.includes(item) ? list : [...list, item];
 
 export function startSession(lessonId: string, exercises: readonly Exercise[]): Session {
@@ -64,83 +64,6 @@ export function currentExercise(
   return exercises.find((e) => e.id === session.queue[0]) ?? null;
 }
 
-/** Chấm câu chọn đáp án (E02, E03, E07, E08). Đã chấm rồi hoặc câu dạng khác thì giữ nguyên. */
-export function answer(
-  session: Session,
-  exercises: readonly Exercise[],
-  choice: string,
-): Session {
-  const exercise = currentExercise(session, exercises);
-  if (!exercise || !('options' in exercise)) return session;
-  if (session.result || !exercise.options.includes(choice)) return session;
-  const correct = choice === exercise.wordId;
-  return {
-    ...session,
-    result: { choice, correct },
-    missed: correct ? session.missed : withItem(session.missed, exercise.id),
-    missedWords: correct ? session.missedWords : withItem(session.missedWords, exercise.wordId),
-  };
-}
-
-/**
- * Chấm câu xếp mảnh (E05, E06, E09). picks là vị trí các mảnh theo thứ tự đã xếp.
- * So theo chữ trên mảnh, nên hai mảnh giống nhau đổi chỗ vẫn đúng.
- */
-export function arrange(
-  session: Session,
-  exercises: readonly Exercise[],
-  picks: readonly number[],
-): Session {
-  const exercise = currentExercise(session, exercises);
-  if (!exercise || !('tiles' in exercise)) return session;
-  if (session.result || picks.length === 0 || new Set(picks).size !== picks.length) return session;
-  if (!picks.every((i) => exercise.tiles[i] !== undefined)) return session;
-  const correct =
-    picks.length === exercise.answer.length &&
-    picks.every((i, position) => exercise.tiles[i] === exercise.answer[position]);
-  return {
-    ...session,
-    result: { choice: picks.join(','), correct },
-    missed: correct ? session.missed : withItem(session.missed, exercise.id),
-    missedWords: correct
-      ? session.missedWords
-      : exercise.wordIds.reduce(withItem, session.missedWords),
-  };
-}
-
-/**
- * Chấm một bộ ba của E04. Ghép nhầm thì ghi từ của ô chữ vào danh sách cần ôn.
- * Ghép xong hết thì có kết quả: đúng nếu không nhầm lần nào.
- */
-export function matchTriple(
-  session: Session,
-  exercises: readonly Exercise[],
-  triple: Triple,
-): Session {
-  const exercise = currentExercise(session, exercises);
-  if (!exercise || exercise.type !== 'E04' || session.result) return session;
-  const { hanzi, pinyin, meaning } = triple;
-  const open = (id: string) => exercise.wordIds.includes(id) && !session.match.done.includes(id);
-  if (!open(hanzi) || !open(pinyin) || !open(meaning)) return session;
-
-  if (hanzi !== pinyin || hanzi !== meaning) {
-    return {
-      ...session,
-      match: { ...session.match, wrong: withItem(session.match.wrong, hanzi) },
-      missed: withItem(session.missed, exercise.id),
-      missedWords: withItem(session.missedWords, hanzi),
-      pairSlips: withItem(session.pairSlips, hanzi),
-    };
-  }
-  const match = { ...session.match, done: [...session.match.done, hanzi] };
-  const finished = match.done.length === exercise.wordIds.length;
-  return {
-    ...session,
-    match,
-    result: finished ? { choice: '', correct: match.wrong.length === 0 } : null,
-  };
-}
-
 const stepOn = (session: Session, spentMs: number) => ({
   match: emptyMatch(),
   result: null,
@@ -150,7 +73,7 @@ const stepOn = (session: Session, spentMs: number) => ({
 
 /**
  * Sang bước tiếp theo. Câu sai được đưa về cuối hàng để làm lại, tối đa maxRetries lần
- * (bài kiểm tra: 0); hết lượt mà vẫn sai thì bỏ khỏi hàng. Câu nói đi tiếp bằng assess.
+ * (bài kiểm tra: 0); hết lượt mà vẫn sai thì bỏ khỏi hàng. Câu luyện đi tiếp bằng assess.
  */
 export function advance(
   session: Session,
@@ -159,7 +82,7 @@ export function advance(
   maxRetries: number = MAX_RETRIES,
 ): Session {
   const exercise = currentExercise(session, exercises);
-  if (!exercise || isSpeaking(exercise)) return session;
+  if (!exercise || isPractice(exercise)) return session;
   if (exercise.type !== 'E01' && !session.result) return session;
   const rest = session.queue.slice(1);
   const wrong = session.result?.correct === false;
@@ -174,7 +97,7 @@ export function advance(
   };
 }
 
-/** Câu nói: ghi lại kết quả rồi sang câu sau. Chưa đạt thì đưa từ vào danh sách cần ôn. */
+/** Câu luyện: ghi lại kết quả rồi sang câu sau. Chưa đạt thì đưa từ vào danh sách cần ôn. */
 export function assess(
   session: Session,
   exercises: readonly Exercise[],
@@ -182,7 +105,7 @@ export function assess(
   spentMs: number,
 ): Session {
   const exercise = currentExercise(session, exercises);
-  if (!exercise || !isSpeaking(exercise)) return session;
+  if (!exercise || !isPractice(exercise)) return session;
   return {
     ...session,
     ...stepOn(session, spentMs),
@@ -190,7 +113,10 @@ export function assess(
     rated: { ...session.rated, [exercise.id]: good },
     missedWords: good
       ? session.missedWords
-      : exercise.wordIds.reduce(withItem, session.missedWords),
+      : ('wordIds' in exercise ? exercise.wordIds : [exercise.wordId]).reduce(
+          withItem,
+          session.missedWords,
+        ),
   };
 }
 

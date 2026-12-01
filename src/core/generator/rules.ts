@@ -13,6 +13,10 @@ export const RULES = {
   listenWords: 2,
   /** Số câu nói (E12, E13) cuối bài, không tính vào số câu chấm điểm. */
   speakItems: 2,
+  /** Số chữ mới được tô (E14) sau phần giới thiệu, không tính vào số câu chấm điểm. */
+  writeChars: 2,
+  /** Số câu gõ pinyin (E15) mỗi bài, nằm trong số câu chấm điểm; hết chỗ thì bỏ. */
+  typeWords: 1,
   /** Số cặp trong một câu E04. */
   pairs: 4,
   /** Không quá chừng này câu cùng dạng liên tiếp. */
