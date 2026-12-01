@@ -6,6 +6,7 @@ import { needsReview, type PathUnit } from '../../core/path/path';
 import { weakId } from '../../core/path/progress';
 import styles from './learn.module.css';
 import { PathStep } from './PathStep';
+import { Mascot } from '../mascot/Mascot';
 
 type Props = {
   item: PathUnit;
@@ -23,6 +24,8 @@ export function UnitPath({ item, number, unfinished, currentId }: Props) {
   const [hint, setHint] = useState<string | null>(null);
   const done = nodes.filter((node) => node.status === 'done').length;
   const draft = (unit as UnitFile).sentences?.some((s) => s.status === 'draft');
+  // Chỉ chặng đang học đầu tiên có Trúc (khi không đọc được dữ liệu thì mọi chặng đều mở).
+  const guide = nodes.find((node) => node.status === 'current')?.id;
 
   return (
     <section className={styles.unit}>
@@ -42,6 +45,14 @@ export function UnitPath({ item, number, unfinished, currentId }: Props) {
             className={styles.step}
             style={{ transform: `translateX(${SHIFTS[index % SHIFTS.length]}px)` }}
           >
+            {node.id === guide && (
+              // Trúc đứng phía còn rộng chỗ, cạnh nút tròn.
+              <Mascot
+                mood="chao"
+                size={64}
+                className={(SHIFTS[index % SHIFTS.length] ?? 0) > 0 ? styles.left : styles.right}
+              />
+            )}
             <PathStep
               node={node}
               unitId={unit.id}

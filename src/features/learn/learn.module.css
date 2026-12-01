@@ -38,6 +38,7 @@
 }
 
 .step {
+  position: relative;
   display: grid;
   justify-items: center;
   width: 200px;
@@ -125,6 +126,43 @@
 
 .review {
   border-color: var(--accent);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.garden {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.left,
+.right {
+  position: absolute;
+  top: 4px;
+  pointer-events: none;
+}
+
+.left {
+  right: calc(50% + 46px);
+}
+
+.right {
+  left: calc(50% + 46px);
 }
 
 .warning,

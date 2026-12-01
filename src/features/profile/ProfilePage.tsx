@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import buttons from '../../app/button.module.css';
 import pageStyles from '../../app/TabPage.module.css';
 import type { Tab } from '../../app/tabs';
 import { requestPersistentStorage } from '../../core/db/persist';
@@ -11,7 +13,7 @@ import { SettingsSection } from './SettingsSection';
 import { useSettings } from './useSettings';
 import { VoiceSection } from './VoiceSection';
 
-const COMING_SOON = ['Thống kê', 'Huy hiệu'];
+const COMING_SOON = ['Thống kê'];
 
 export function ProfilePage({ tab }: { tab: Tab }) {
   const { settings, error, update, reload } = useSettings();
@@ -32,6 +34,14 @@ export function ProfilePage({ tab }: { tab: Tab }) {
           ⚠️ {error}
         </p>
       )}
+      <nav className={styles.shortcuts} aria-label="Phần thưởng">
+        <Link to="/huy-hieu" className={buttons.button}>
+          🏅 Huy hiệu
+        </Link>
+        <Link to="/vuon" className={buttons.button}>
+          🎋 Vườn trúc
+        </Link>
+      </nav>
       {settings && (
         <>
           <SettingsSection settings={settings} onChange={update} />

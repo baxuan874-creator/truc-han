@@ -1,0 +1,70 @@
+.mascot {
+  flex: none;
+  overflow: visible;
+}
+
+.says {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.bubble {
+  position: relative;
+  max-width: 220px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Đuôi bong bóng chỉ về phía Trúc. */
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 7px);
+  left: -8px;
+  width: 12px;
+  height: 12px;
+  border-bottom: 2px solid var(--border);
+  border-left: 2px solid var(--border);
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+.vui {
+  animation: hop 0.6s ease-in-out 3;
+}
+
+.co-vu {
+  animation: hop 0.9s ease-in-out 3;
+}
+
+.chao .wave {
+  transform-origin: 77px 76px;
+  animation: wave 0.7s ease-in-out 4;
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes wave {
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vui,
+  .co-vu,
+  .chao .wave {
+    animation: none;
+  }
+}

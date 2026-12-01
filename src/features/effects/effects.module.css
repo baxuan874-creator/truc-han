@@ -1,0 +1,32 @@
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Mảnh hình lá trúc. */
+.confetti span {
+  position: absolute;
+  top: -24px;
+  width: 8px;
+  height: 18px;
+  border-radius: 100% 0;
+  animation-name: fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: both;
+}
+
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}

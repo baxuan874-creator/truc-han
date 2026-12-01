@@ -36,6 +36,28 @@
   font-weight: 600;
 }
 
+/* Hai ô điểm lần lượt nảy lên. */
+.stats div {
+  animation: appear 0.35s ease-out both;
+}
+
+.stats div + div {
+  animation-delay: 0.12s;
+}
+
+@keyframes appear {
+  from {
+    transform: translateY(12px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats div {
+    animation: none;
+  }
+}
+
 .detail {
   margin: 0;
   padding: 0;

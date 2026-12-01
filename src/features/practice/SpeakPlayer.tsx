@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import buttons from '../../app/button.module.css';
 import type { Sentence, Word } from '../../core/content/types';
 import { speakRoundResult } from '../../core/daily/rounds';
+import { resultLine } from '../../core/mascot/mood';
 import { machineRound, speakRound } from '../../core/phonics/speakRound';
 import { DEFAULT_SETTINGS, type Settings } from '../../core/settings/settings';
 import { SoundButtons } from '../audio/SoundButtons';
@@ -10,6 +11,7 @@ import { ExitDialog } from '../lesson/ExitDialog';
 import lesson from '../lesson/lesson.module.css';
 import summary from '../lesson/summary.module.css';
 import { TopBar } from '../lesson/TopBar';
+import { Cheer } from '../mascot/Cheer';
 import { SpeakStep } from '../speak/SpeakStep';
 import styles from './practice.module.css';
 
@@ -63,6 +65,7 @@ export function SpeakPlayer(props: Props) {
         <>
           <div className={lesson.body}>
             <h1 className={summary.done}>🎉 Xong lượt đọc!</h1>
+            <Cheer line={resultLine(good, rated)} />
             {rated === 0 ? (
               <p className={summary.praise}>Bạn đã bỏ qua cả lượt.</p>
             ) : (

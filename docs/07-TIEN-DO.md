@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T19** (Actions xanh; đầu trang hiện 🔥 ⭐ 🎯; học xong một lượt thì cộng XP; qua ngày mới mục tiêu về 0, chuỗi tăng), đạt thì đánh [x] và làm **T20**
+- Việc tiếp theo: **xác nhận T20** (Actions xanh; có Trúc ở tab Học và màn kết thúc; mở được Vườn trúc và Huy hiệu), đạt thì đánh [x] và làm **T21**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -72,14 +72,17 @@
 - Thanh 🔥 ⭐ 🎯 ở đầu mọi trang có tab, chạm mở `#/hom-nay`. Mục "HSK1 ▾" ở phác thảo chưa làm. Chế độ "Thử thách" 3 tim chưa làm.
 - Thẻ đến hạn trên 60: tab Học khuyên ôn trước, không khóa bài.
 - Dữ liệu lên `version(5)`: thêm bảng `daily`. File sao lưu lên loại 6; khôi phục file cũ hơn thì giữ XP và chuỗi đang có trên máy.
-- Linh vật ở T20.
+- Linh vật (T20, `features/mascot/`): Trúc vẽ SVG riêng, 4 vẻ chào, vui, buồn, cổ vũ. Cuối lượt đúng ngay lần đầu từ 80% thì vui, từ 50% thì cổ vũ, thấp hơn thì buồn (con số ở `core/mascot/mood.ts`). Ở tab Học đứng cạnh chặng đang học; trang Hôm nay có lời chào.
+- Huy hiệu (T20, `core/badges/`): 19 huy hiệu, tính lại từ `daily`, `lessonProgress`, `cards` nên không thêm bảng. Huy hiệu chuỗi tính theo chuỗi dài nhất; XP và các bộ đếm chỉ có từ T19. Huy hiệu đã báo lưu ở bảng `meta` (khóa `badgesSeen`), riêng máy này, không vào sao lưu (khôi phục sang máy khác thì được báo lại). Mã huy hiệu đã phát hành thì không đổi. Trang `#/huy-hieu`, vào từ tab Tôi và trang Hôm nay.
+- Vườn trúc (T20, `core/garden/`, con số ở `garden.ts`): mỗi unit một cây; lớn theo số bài đã học (đất trống → mầm → non → lớn), đạt kiểm tra thì nở hoa. Màu theo tỉ lệ thẻ quá hạn của unit (hẹn trước hôm nay): tới 20% xanh tốt, tới 50% hơi khát, hơn nữa lá úa; cây không chết. Cảnh vật mở theo tổng XP: 50 đá, 150 đèn lồng, 300 ao sen, 600 cầu gỗ, 1000 đình, 2000 trăng. Các mốc này và danh sách huy hiệu do Claude đặt, người dùng muốn đổi thì sửa. Trang `#/vuon`.
+- Hiệu ứng (T20): mưa lá trúc khi lượt đạt từ 80% hoặc đạt kiểm tra, điểm và XP nảy lên, huy hiệu mới đóng dấu, chữ "đúng" nảy nhẹ. Máy bật giảm chuyển động thì tắt hết. Không thêm âm thanh.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
-- [x] T16  [x] T17  [x] T18  [~] T19  [ ] T20
+- [x] T16  [x] T17  [x] T18  [x] T19  [~] T20
 - [ ] T21  [ ] T22  [ ] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
@@ -150,6 +153,10 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/path/` – `progress` (kết quả, điểm đạt), `path` (mở khóa) (+ `path.test.ts`); `core/db/progressRepo.ts` (+ test)
 - `src/core/daily/` – XP, chuỗi, nhiệm vụ: `rules` (con số), `log` (sổ ngày, cộng XP), `streak` (chuỗi, lá chắn), `quests`, `snapshot` (tình hình, phần thưởng), `rounds` (đổi lượt làm bài thành kết quả) (+ `daily.test.ts`); `core/db/dailyRepo.ts` (+ test)
 - `src/features/daily/` – `StatusBar` (đầu trang), trang `#/hom-nay` (`TodayPage`, `QuestList`, `WeekStrip`), thưởng cuối lượt (`RewardPanel`, `RoundReward`, `GoalBar`), `useDaily`; `features/learn/BacklogHint.tsx`
+- `src/core/mascot/mood.ts` (+ test) – vẻ mặt và lời của Trúc; `src/features/mascot/` – `Mascot` (SVG), `MascotSays`, `Cheer`
+- `src/core/badges/badges.ts` (+ test), `core/db/badgeRepo.ts` (+ test) – huy hiệu; `src/features/badges/` – `BadgesPage`, `BadgeCard`, `NewBadges`, `useBadges`
+- `src/core/garden/garden.ts` (+ test), `core/db/gardenRepo.ts` – vườn trúc; `src/features/garden/` – `GardenPage`, `GardenScene`, `Bamboo`, `PlantCard`
+- `src/features/effects/Confetti.tsx` – mưa lá trúc
 - `src/core/db/plans.ts` – ba loại lượt làm bài (bài học, kiểm tra, ôn phần yếu)
 - `src/core/generator/testBuilder.ts`, `weakBuilder.ts`, `testRules.ts` (+ `testBuilder.test.ts`) – sinh đề kiểm tra và bài ôn phần yếu
 - `src/features/unit/` – `TestPage`, `TestSummary`, `WeakPage`
@@ -196,6 +203,10 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Chỉnh đồng hồ máy tới hoặc lùi làm XP rơi vào ngày khác; app không chống gian lận.
 - Thời gian lượt luyện ở tab Luyện tính cả lúc ngồi chờ (chưa hiển thị ở đâu).
 
+- Vườn trúc: cảnh chỉ vẽ 4 cây mới nhất, đủ mọi cây ở danh sách bên dưới. Chưa có sổ tay chữ Hán, câu chuyện xuyên suốt, thẻ văn hóa (docs/01).
+- Biểu tượng huy hiệu là emoji nên hình khác nhau giữa các máy.
+- `daily.module.css` gần 200 dòng, tách phần thưởng ra khi sửa lần tới.
+
 ## Nhật ký (ngày – việc – ghi chú ngắn)
 - 29/11/2026 – T01 – đạt trên điện thoại.
 - 29/11/2026 – T02 – giao PWA: biểu tượng, lưu offline, thông báo cập nhật; chưa chạy build, chờ Actions xanh và thử trên điện thoại.
@@ -235,3 +246,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 01/12/2026 – T18 – giao bản đồ lộ trình, mở khóa, kiểm tra unit, ôn phần yếu; chạy 562 kiểm thử bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 561 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); thử luồng khóa → học → kiểm tra trượt → ôn → đạt trên Chromium (bộ chuyển trang, cơ sở dữ liệu, FSRS giả, trả lời tự động); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 01/12/2026 – T18 – người dùng báo đạt.
 - 01/12/2026 – T19 – giao XP, chuỗi ngày, lá chắn, nhiệm vụ, mục tiêu ngày; chạy 590 kiểm thử (gồm 28 kiểm thử mới) bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 589 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); thử luồng học → luyện → qua nửa đêm → ôn → lá chắn trên Chromium (bộ chuyển trang, cơ sở dữ liệu, FSRS giả, trả lời tự động); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 01/12/2026 – T19 – người dùng báo đạt.
+- 01/12/2026 – T20 – giao linh vật, huy hiệu, vườn trúc, hiệu ứng; chạy 605 kiểm thử (gồm 15 kiểm thử mới) bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 604 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); xem giao diện trên Chromium màn 320–360px, sáng và tối, chế độ giảm chuyển động (bộ chuyển trang, cơ sở dữ liệu, FSRS giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.

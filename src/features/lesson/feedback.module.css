@@ -56,8 +56,19 @@
   }
 }
 
+.correct .verdict {
+  animation: bounce 0.4s ease-out;
+}
+
+@keyframes bounce {
+  40% {
+    transform: translateY(-6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bar {
+  .bar,
+  .correct .verdict {
     animation: none;
   }
 }

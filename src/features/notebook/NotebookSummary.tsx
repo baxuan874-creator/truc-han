@@ -3,7 +3,9 @@ import buttons from '../../app/button.module.css';
 import { formatDuration } from '../../core/lesson/summary';
 import { isOpen, NOTE, type NoteEntry } from '../../core/notebook/entry';
 import type { NoteItem } from '../../core/notebook/round';
+import { resultLine } from '../../core/mascot/mood';
 import { reviewSummary, type ReviewSession } from '../../core/srs/session';
+import { Cheer } from '../mascot/Cheer';
 import lessonStyles from '../lesson/lesson.module.css';
 import { ScoreStats } from '../lesson/ScoreStats';
 import summaryStyles from '../lesson/summary.module.css';
@@ -25,12 +27,14 @@ const stateOf = (entry: NoteEntry) => {
 
 /** Kết thúc lượt ôn từ lỗi: điểm và tình trạng từng mục. */
 export function NotebookSummary({ session, items, graded, reward, onLeave }: Props) {
+  const score = reviewSummary(session);
   return (
     <>
       <div className={lessonStyles.body}>
         <h1 className={summaryStyles.done}>🎉 Ôn xong!</h1>
+        <Cheer line={resultLine(score.firstTry, score.graded)} />
         {session.cards.length > 0 && (
-          <ScoreStats {...reviewSummary(session)} time={formatDuration(session.elapsedMs)} />
+          <ScoreStats {...score} time={formatDuration(session.elapsedMs)} />
         )}
         {reward}
         <ul className={reviewStyles.days}>

@@ -1,8 +1,11 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
+import buttons from '../../app/button.module.css';
 import pageStyles from '../../app/TabPage.module.css';
 import { questsOf } from '../../core/daily/quests';
 import { STREAK, XP } from '../../core/daily/rules';
+import { todayLine } from '../../core/mascot/mood';
+import { MascotSays } from '../mascot/MascotSays';
 import { GoalBar } from './GoalBar';
 import { QuestList } from './QuestList';
 import styles from './daily.module.css';
@@ -26,6 +29,18 @@ export function TodayPage() {
     <>
       <h1 className={pageStyles.title}>Hôm nay</h1>
       <p className={pageStyles.intro}>Tổng cộng ⭐ {totalXp} XP.</p>
+
+      <div className={styles.greeting}>
+        <MascotSays line={todayLine(snapshot)} />
+      </div>
+      <nav className={styles.shortcuts} aria-label="Phần thưởng">
+        <Link to="/vuon" className={buttons.button}>
+          🎋 Vườn trúc
+        </Link>
+        <Link to="/huy-hieu" className={buttons.button}>
+          🏅 Huy hiệu
+        </Link>
+      </nav>
 
       <section className={styles.panel}>
         <GoalBar xp={log.xp} goal={goal} />

@@ -9,6 +9,7 @@ export type Streak = {
   shields: number;
   frozen: Day[]; // ngày nghỉ được lá chắn giữ hộ (mọi chuỗi)
   today: boolean; // hôm nay đã học
+  best: number; // chuỗi dài nhất từng đạt
 };
 
 /** Học xong một lượt hoặc kiếm được XP thì tính là ngày có học. */
@@ -21,6 +22,7 @@ export function streakOf(logs: readonly DayLog[], today: Day): Streak {
     .map((log) => log.day)
     .sort();
   let days = 0;
+  let best = 0;
   let shields = 0;
   let last: Day | null = null;
   const frozen: Day[] = [];
@@ -40,13 +42,14 @@ export function streakOf(logs: readonly DayLog[], today: Day): Streak {
   for (const day of studied) {
     if (last) rest(last, daysBetween(last, day) - 1);
     days += 1;
+    best = Math.max(best, days);
     if (days % STREAK.daysPerShield === 0) shields = Math.min(STREAK.maxShields, shields + 1);
     last = day;
   }
   // Hôm nay chưa hết nên chưa tính là ngày nghỉ.
   if (last && last < today) rest(last, daysBetween(last, today) - 1);
 
-  return { days, shields, frozen, today: last === today };
+  return { days, shields, frozen, today: last === today, best };
 }
 
 export type WeekDay = { day: Day; state: 'studied' | 'frozen' | 'missed' | 'open' };

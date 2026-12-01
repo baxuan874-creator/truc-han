@@ -2,10 +2,12 @@ import type { ReactNode } from 'react';
 import buttons from '../../app/button.module.css';
 import type { Question } from '../../core/phonics/drills';
 import type { Run } from '../../core/phonics/run';
+import { resultLine } from '../../core/mascot/mood';
 import { SoundButtons } from '../audio/SoundButtons';
 import lesson from '../lesson/lesson.module.css';
 import { ScoreStats } from '../lesson/ScoreStats';
 import summary from '../lesson/summary.module.css';
+import { Cheer } from '../mascot/Cheer';
 import styles from './practice.module.css';
 
 type Props = {
@@ -22,6 +24,7 @@ export function DrillSummary({ run, questions, reward, onAgain, onLeave }: Props
     <>
       <div className={lesson.body}>
         <h1 className={summary.done}>🎉 Xong lượt luyện!</h1>
+        <Cheer line={resultLine(questions.length - run.missed.length, questions.length)} />
         <ScoreStats
           graded={questions.length}
           firstTry={questions.length - run.missed.length}

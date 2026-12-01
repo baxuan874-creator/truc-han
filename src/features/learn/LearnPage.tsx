@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router';
 import pageStyles from '../../app/TabPage.module.css';
 import type { Tab } from '../../app/tabs';
 import { BacklogHint } from './BacklogHint';
@@ -29,7 +30,12 @@ export function LearnPage({ tab }: { tab: Tab }) {
 
   return (
     <>
-      <h1 className={pageStyles.title}>{tab.title}</h1>
+      <div className={styles.titleRow}>
+        <h1 className={pageStyles.title}>{tab.title}</h1>
+        <Link to="/vuon" className={styles.garden}>
+          🎋 Vườn trúc
+        </Link>
+      </div>
       <p className={pageStyles.intro}>{tab.intro}</p>
       {!learn && <p role="status">Đang mở lộ trình…</p>}
       {learn?.failed && (

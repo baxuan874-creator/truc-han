@@ -2,7 +2,9 @@ import buttons from '../../app/button.module.css';
 import type { Word } from '../../core/content/types';
 import type { Reward } from '../../core/daily/snapshot';
 import { formatDuration, type Summary } from '../../core/lesson/summary';
+import { resultLine } from '../../core/mascot/mood';
 import { RewardPanel } from '../daily/RewardPanel';
+import { Cheer } from '../mascot/Cheer';
 import shared from './lesson.module.css';
 import { ScoreStats } from './ScoreStats';
 import styles from './summary.module.css';
@@ -19,7 +21,7 @@ type Props = {
   onLeave: () => void;
 };
 
-/** Màn kết thúc. Linh vật thêm ở T20. */
+/** Màn kết thúc: Trúc, điểm, phần thưởng, từ cần ôn. */
 export function SummaryScreen(props: Props) {
   const { summary, words, addedCards, reward, title, next, onRestart, onLeave } = props;
   const noted = props.mistakes.length;
@@ -28,6 +30,7 @@ export function SummaryScreen(props: Props) {
     <>
       <div className={shared.body}>
         <h1 className={styles.done}>{title ?? '🎉 Hoàn thành bài!'}</h1>
+        <Cheer line={resultLine(summary.firstTry, summary.graded)} />
         <ScoreStats
           graded={summary.graded}
           firstTry={summary.firstTry}

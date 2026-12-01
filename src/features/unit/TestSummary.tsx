@@ -1,10 +1,12 @@
 import buttons from '../../app/button.module.css';
 import type { LessonData } from '../../core/content/repo';
 import type { Reward } from '../../core/daily/snapshot';
+import { testLine } from '../../core/mascot/mood';
 import { formatDuration, type Summary } from '../../core/lesson/summary';
 import type { Mistake } from '../../core/notebook/entry';
 import { isPass, needed, PASS } from '../../core/path/progress';
 import { RewardPanel } from '../daily/RewardPanel';
+import { Cheer } from '../mascot/Cheer';
 import shared from '../lesson/lesson.module.css';
 import { ScoreStats } from '../lesson/ScoreStats';
 import styles from '../lesson/summary.module.css';
@@ -39,6 +41,7 @@ export function TestSummary(props: Props) {
     <>
       <div className={shared.body}>
         <h1 className={styles.done}>{passed ? '🏆 Đạt!' : '✗ Chưa đạt'}</h1>
+        <Cheer line={testLine(passed, firstTry, graded)} />
         <p className={styles.praise} role="status">
           {passed
             ? 'Bạn đã qua unit này.'

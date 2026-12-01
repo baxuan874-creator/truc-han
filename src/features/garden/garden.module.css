@@ -1,0 +1,84 @@
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.sky {
+  fill: var(--primary-soft);
+}
+
+.message {
+  margin: 8px 0 20px;
+  text-align: center;
+}
+
+.heading {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.plant {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.tree {
+  width: 72px;
+  height: 120px;
+}
+
+.name {
+  color: var(--muted);
+}
+
+.water {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.scenery {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.scenery li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.scenery .open {
+  border-color: var(--correct);
+}

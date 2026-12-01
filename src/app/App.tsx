@@ -1,5 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
+import { BadgesPage } from '../features/badges/BadgesPage';
 import { TodayPage } from '../features/daily/TodayPage';
+import { GardenPage } from '../features/garden/GardenPage';
 import { LearnPage } from '../features/learn/LearnPage';
 import { LessonPage } from '../features/lesson/LessonPage';
 import { NotebookPage } from '../features/notebook/NotebookPage';
@@ -44,6 +46,8 @@ export function App() {
           <Route path="/luyen/bang-pinyin" element={<PinyinTablePage />} />
           <Route path="/luyen/thanh" element={<TonePage />} />
           <Route path="/hom-nay" element={<TodayPage />} />
+          <Route path="/vuon" element={<GardenPage />} />
+          <Route path="/huy-hieu" element={<BadgesPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

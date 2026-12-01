@@ -156,3 +156,9 @@ label.button:has(:focus-visible) {
 .section a {
   color: var(--primary);
 }
+
+.shortcuts {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}

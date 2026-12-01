@@ -1,8 +1,9 @@
 import type { Reward } from '../../core/daily/snapshot';
+import { NewBadges } from '../badges/NewBadges';
 import styles from './daily.module.css';
 import { GoalBar } from './GoalBar';
 
-/** Phần thưởng cuối lượt: XP, mục tiêu, chuỗi ngày, lá chắn, nhiệm vụ vừa xong. */
+/** Phần thưởng cuối lượt: XP, mục tiêu, chuỗi ngày, lá chắn, nhiệm vụ, huy hiệu mới. */
 export function RewardPanel({ reward }: { reward: Reward }) {
   const { gained, after, goalReached, streakUp, newShield, quests } = reward;
   return (
@@ -17,6 +18,7 @@ export function RewardPanel({ reward }: { reward: Reward }) {
           <li key={title}>✓ Xong nhiệm vụ: {title}</li>
         ))}
       </ul>
+      <NewBadges />
     </section>
   );
 }
