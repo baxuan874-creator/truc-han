@@ -9,9 +9,9 @@ import { SPEAK_ROUND } from '../../core/phonics/speakRound';
 import { useAsr } from '../speak/useAsr';
 import styles from './practice.module.css';
 
-const COMING_SOON = ['Viết chữ', 'Trò chơi'];
+const COMING_SOON = ['Trò chơi'];
 
-/** Tab Luyện: bảng pinyin, các lượt luyện nghe âm và luyện nói. */
+/** Tab Luyện: bảng pinyin, các lượt luyện nghe âm, luyện nói và viết chữ. */
 export function PracticePage({ tab }: { tab: Tab }) {
   const { mode } = useAsr();
   // Trình duyệt không chấm bằng máy được thì ẩn lượt này.
@@ -46,6 +46,10 @@ export function PracticePage({ tab }: { tab: Tab }) {
         <h2 className={styles.heading}>Nói</h2>
         {item('/luyen/doc', `Đọc theo, ghi âm (${SPEAK_ROUND} câu)`, 'Luyện ▶')}
         {machine && item('/luyen/may-nghe', `Đọc cho máy nghe (${SPEAK_ROUND} câu)`, 'Luyện ▶')}
+      </section>
+      <section className={styles.section}>
+        <h2 className={styles.heading}>Viết</h2>
+        {item('/luyen/viet', 'Viết chữ: xem nét, tô theo', 'Mở ▶')}
       </section>
       <ul className={pageStyles.list}>
         {COMING_SOON.map((feature) => (

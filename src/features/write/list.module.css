@@ -1,0 +1,87 @@
+/* Danh sách chữ */
+.guides {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.guide {
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.guide summary {
+  min-height: 48px;
+  align-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guide ul {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+
+.guide li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.sample {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+  color: var(--text);
+  font-size: 1.75rem;
+  text-decoration: none;
+}
+
+.group {
+  margin-bottom: 20px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.unit {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.chars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.char {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.hanzi {
+  color: var(--text);
+  font-size: 2rem;
+  line-height: 1.4;
+}

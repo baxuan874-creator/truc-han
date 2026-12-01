@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T20** (Actions xanh; có Trúc ở tab Học và màn kết thúc; mở được Vườn trúc và Huy hiệu), đạt thì đánh [x] và làm **T21**
+- Việc tiếp theo: **xác nhận T21** (Actions xanh; tab Luyện → Viết chữ: xem nét, tô theo, tự viết được, vẽ ngón tay mượt, offline vẫn mở được), đạt thì đánh [x] và làm **T22**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -76,14 +76,18 @@
 - Huy hiệu (T20, `core/badges/`): 19 huy hiệu, tính lại từ `daily`, `lessonProgress`, `cards` nên không thêm bảng. Huy hiệu chuỗi tính theo chuỗi dài nhất; XP và các bộ đếm chỉ có từ T19. Huy hiệu đã báo lưu ở bảng `meta` (khóa `badgesSeen`), riêng máy này, không vào sao lưu (khôi phục sang máy khác thì được báo lại). Mã huy hiệu đã phát hành thì không đổi. Trang `#/huy-hieu`, vào từ tab Tôi và trang Hôm nay.
 - Vườn trúc (T20, `core/garden/`, con số ở `garden.ts`): mỗi unit một cây; lớn theo số bài đã học (đất trống → mầm → non → lớn), đạt kiểm tra thì nở hoa. Màu theo tỉ lệ thẻ quá hạn của unit (hẹn trước hôm nay): tới 20% xanh tốt, tới 50% hơi khát, hơn nữa lá úa; cây không chết. Cảnh vật mở theo tổng XP: 50 đá, 150 đèn lồng, 300 ao sen, 600 cầu gỗ, 1000 đình, 2000 trăng. Các mốc này và danh sách huy hiệu do Claude đặt, người dùng muốn đổi thì sửa. Trang `#/vuon`.
 - Hiệu ứng (T20): mưa lá trúc khi lượt đạt từ 80% hoặc đạt kiểm tra, điểm và XP nảy lên, huy hiệu mới đóng dấu, chữ "đúng" nảy nhẹ. Máy bật giảm chuyển động thì tắt hết. Không thêm âm thanh.
+- Viết chữ (T21, `core/write/`, con số ở `rules.ts`): trang `#/luyen/viet` (danh sách chữ theo bài, mỗi chữ hiện ở bài đầu tiên dạy nó) và `#/luyen/viet/<chữ>` toàn màn hình. Mở hết mọi chữ có trong nội dung, không khóa theo tiến độ. Ba bước: Xem nét (cả chữ hoặc từng nét), Tô theo (có nét mờ), Tự viết (ô trống, có nút Gợi ý). Sai cùng một nét 3 lần thì nét đó được tô gợi ý. Chưa tính XP, chưa lưu kết quả, chưa đổi cấu trúc dữ liệu.
+- Đầu trang viết chữ ghi pinyin, Hán Việt, nghĩa, không ghi chữ Hán (để bước tự viết không thành chép lại). Chữ chỉ nằm trong từ ghép ghi "trong từ …" bằng pinyin và không có nút nghe (đọc riêng có thể khác âm).
+- Dữ liệu nét: lấy từ thư viện `hanzi-writer-data` lúc build (`scripts/strokes/plugin.ts`), chỉ chép chữ của từ mới trong các bài và chữ mẫu, thành `strokes/<mã Unicode>.json`, lưu offline cùng app; không lấy từ CDN. Thêm bài mới không phải làm gì; thiếu nét của chữ nào thì Actions đỏ.
+- Hướng dẫn 8 nét cơ bản và 7 quy tắc thứ tự nét (`core/write/guide.ts`) do Claude soạn, chưa được người bản ngữ soát. Bộ thủ chưa làm.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
-- [x] T16  [x] T17  [x] T18  [x] T19  [~] T20
-- [ ] T21  [ ] T22  [ ] T23  [ ] T24
+- [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
+- [~] T21  [ ] T22  [ ] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -157,6 +161,9 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/badges/badges.ts` (+ test), `core/db/badgeRepo.ts` (+ test) – huy hiệu; `src/features/badges/` – `BadgesPage`, `BadgeCard`, `NewBadges`, `useBadges`
 - `src/core/garden/garden.ts` (+ test), `core/db/gardenRepo.ts` – vườn trúc; `src/features/garden/` – `GardenPage`, `GardenScene`, `Bamboo`, `PlantCard`
 - `src/features/effects/Confetti.tsx` – mưa lá trúc
+- `src/core/write/` – viết chữ: `rules` (con số), `files` (chữ cần dữ liệu nét), `chars` (danh sách chữ), `guide` (nét cơ bản, quy tắc), `quiz` (đếm nét, lời báo), `strokeData` (tải nét) (+ `write.test.ts`)
+- `src/features/write/` – `WritePage`, `StrokeGuide`, `CharPage`, `WritePractice` (ba bước), `useWriter` (hanzi-writer), `useStrokeData`, `list.module.css`, `write.module.css`
+- `scripts/strokes/plugin.ts` (+ test) – chép dữ liệu nét vào app lúc build; `public/strokes/ARPHICPL.TXT` – giấy phép dữ liệu nét
 - `src/core/db/plans.ts` – ba loại lượt làm bài (bài học, kiểm tra, ôn phần yếu)
 - `src/core/generator/testBuilder.ts`, `weakBuilder.ts`, `testRules.ts` (+ `testBuilder.test.ts`) – sinh đề kiểm tra và bài ôn phần yếu
 - `src/features/unit/` – `TestPage`, `TestSummary`, `WeakPage`
@@ -168,7 +175,7 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/features/notebook/` – `NotebookPanel`, `NoteRow` (ở tab Ôn), `useNotes`; lượt ôn từ lỗi: `NotebookPage`, `NotebookPlayer`, `useNoteRound`, `NotebookSummary`
 
 ## Phiên bản thư viện
-react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vite 8.3.8 · vite-plugin-pwa 2.0.0 (MIT) · vitest 5.1.2 · dexie 4.4.7 (Apache-2.0) · ts-fsrs 5.4.2 (MIT) · pinyin-pro 3.29.4 (MIT) · fake-indexeddb 6.2.8 (chỉ để kiểm thử) · @types/react 19.2.17 · @types/react-dom 19.2.3 · @types/node 26.6.3
+react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vite 8.3.8 · vite-plugin-pwa 2.0.0 (MIT) · vitest 5.1.2 · dexie 4.4.7 (Apache-2.0) · ts-fsrs 5.4.2 (MIT) · hanzi-writer 3.7.3 (MIT) · hanzi-writer-data 2.0.1 (Arphic Public License, chỉ dùng lúc build) · pinyin-pro 3.29.4 (MIT) · fake-indexeddb 6.2.8 (chỉ để kiểm thử) · @types/react 19.2.17 · @types/react-dom 19.2.3 · @types/node 26.6.3
 (Actions dùng Node 24.)
 Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) · misaki[zh] 0.9.4 · transformers 4.57.1 · huggingface_hub 0.36.2
 
@@ -206,6 +213,11 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Vườn trúc: cảnh chỉ vẽ 4 cây mới nhất, đủ mọi cây ở danh sách bên dưới. Chưa có sổ tay chữ Hán, câu chuyện xuyên suốt, thẻ văn hóa (docs/01).
 - Biểu tượng huy hiệu là emoji nên hình khác nhau giữa các máy.
 - `daily.module.css` gần 200 dòng, tách phần thưởng ra khi sửa lần tới.
+- Viết chữ: mới thử bằng cảm ứng giả lập, độ khó chấm nét (mặc định của hanzi-writer) có thể phải chỉnh theo máy thật.
+- Thứ tự nét theo dữ liệu Make Me a Hanzi, có thể có chữ khác chuẩn của Trung Quốc đại lục; soát khi thêm unit.
+- Mọi file nét được lưu offline ngay khi cài. Tới khoảng vài nghìn chữ (T25, T36) nên đổi sang tải theo cấp.
+- `npm run dev` không có dữ liệu nét (chỉ bản build có).
+- Đổi giao diện sáng/tối của máy khi đang ở trang viết thì màu nét đổi sau khi bấm "Viết lại" hoặc đổi bước.
 
 ## Nhật ký (ngày – việc – ghi chú ngắn)
 - 29/11/2026 – T01 – đạt trên điện thoại.
@@ -248,3 +260,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 01/12/2026 – T19 – giao XP, chuỗi ngày, lá chắn, nhiệm vụ, mục tiêu ngày; chạy 590 kiểm thử (gồm 28 kiểm thử mới) bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 589 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); thử luồng học → luyện → qua nửa đêm → ôn → lá chắn trên Chromium (bộ chuyển trang, cơ sở dữ liệu, FSRS giả, trả lời tự động); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 01/12/2026 – T19 – người dùng báo đạt.
 - 01/12/2026 – T20 – giao linh vật, huy hiệu, vườn trúc, hiệu ứng; chạy 605 kiểm thử (gồm 15 kiểm thử mới) bằng bun với Dexie, ts-fsrs giả và cách nạp nội dung thay thế: 604 đạt, 1 trượt do chưa cài pinyin-pro; kiểm tra kiểu bằng TypeScript 6.0.3 với khai báo thay thế (không phát sinh lỗi mới so với bản trước); xem giao diện trên Chromium màn 320–360px, sáng và tối, chế độ giảm chuyển động (bộ chuyển trang, cơ sở dữ liệu, FSRS giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 01/12/2026 – T20 – người dùng báo đạt.
+- 01/12/2026 – T21 – giao xem nét, tô theo, tự viết; chạy 16 kiểm thử mới bằng bun (đạt; không chạy lại kiểm thử cũ), với dữ liệu nét lấy từ kho GitHub của hanzi-writer-data; kiểm tra kiểu file mới bằng TypeScript 6.0.3 với khai báo thay thế; thử trên Chromium giả lập cảm ứng 320–360px, sáng và tối, giảm chuyển động, bằng mã nguồn hanzi-writer 3.7.3 (bộ chuyển trang, nội dung, nút nghe giả); chưa chạy `npm install`, `npm run check`, build; chờ Actions xanh và thử trên điện thoại.

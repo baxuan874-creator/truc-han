@@ -49,6 +49,24 @@ export function CreditsSection() {
         </a>{' '}
         (giấy phép MIT).
       </p>
+      <p className={styles.note}>
+        Vẽ và chấm nét chữ:{' '}
+        <a href="https://github.com/chanind/hanzi-writer" target="_blank" rel="noreferrer">
+          chanind/hanzi-writer
+        </a>{' '}
+        (giấy phép MIT, © David Chanin).
+      </p>
+      <p className={styles.note}>
+        Dữ liệu nét chữ:{' '}
+        <a href="https://github.com/chanind/hanzi-writer-data" target="_blank" rel="noreferrer">
+          hanzi-writer-data
+        </a>
+        , lấy từ dự án Make Me a Hanzi và phông chữ của Arphic Technology (© 1999), theo{' '}
+        <a href="./strokes/ARPHICPL.TXT" target="_blank" rel="noreferrer">
+          Arphic Public License
+        </a>
+        .
+      </p>
       <p className={styles.note}>Câu ví dụ và nghĩa tiếng Việt: bản nháp do Claude soạn.</p>
     </section>
   );

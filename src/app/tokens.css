@@ -13,6 +13,7 @@
   --primary-soft: #DCF2EE;
   --on-primary: #FFFFFF;
   --border: #E7E2D8;
+  --stroke-outline: #D6D0C2;
   --tone-1: #D32F2F;
   --tone-2: #C75B00;
   --tone-3: #23854B;
@@ -35,6 +36,7 @@
     --primary-soft: #173F3B;
     --on-primary: #0B1D1A;
     --border: #2D3B3F;
+    --stroke-outline: #46575C;
     --tone-1: #FF7B7F;
     --tone-2: #FFA94D;
     --tone-3: #4CD07D;
@@ -57,6 +59,7 @@
   --primary-soft: #173F3B;
   --on-primary: #0B1D1A;
   --border: #2D3B3F;
+  --stroke-outline: #46575C;
   --tone-1: #FF7B7F;
   --tone-2: #FFA94D;
   --tone-3: #4CD07D;

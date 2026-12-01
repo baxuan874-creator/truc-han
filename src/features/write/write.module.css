@@ -1,0 +1,175 @@
+/* Trang viết một chữ */
+.screen {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+}
+
+.top {
+  flex: none;
+  padding: calc(env(safe-area-inset-top) + 4px) 16px 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.info {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px 8px;
+}
+
+.reading {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.meaning {
+  margin: 0;
+  color: var(--muted);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 0 16px 8px;
+}
+
+.modes {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mode {
+  min-height: 48px;
+  padding: 4px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode.on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Ô vuông kiểu ô tập viết; thu nhỏ trên màn thấp để nút không bị khuất. */
+.board {
+  flex: none;
+  position: relative;
+  align-self: center;
+  width: min(100%, 400px, max(180px, 100vh - 400px));
+  width: min(100%, 400px, max(180px, 100dvh - 400px));
+  aspect-ratio: 1;
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 2;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.canvas svg {
+  display: block;
+}
+
+/* Đang viết: vuốt trong ô là vẽ, không cuộn trang. */
+.drawing {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.status {
+  flex: none;
+  min-height: 3em;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.plain {
+  color: var(--muted);
+}
+
+.right {
+  color: var(--correct);
+}
+
+.wrong {
+  color: var(--wrong);
+}
+
+.footer {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 8px 16px calc(env(safe-area-inset-bottom) + 12px);
+}
+
+.pair {
+  display: flex;
+  gap: 8px;
+}
+
+.notice {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+}
+
+/* Xoay ngang: màn quá thấp để giữ nút ở đáy, cho cả trang cuộn. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen {
+    height: auto;
+  }
+
+  .body {
+    flex: none;
+    overflow: visible;
+  }
+
+  .board {
+    width: min(100%, max(180px, 100vh - 80px));
+    width: min(100%, max(180px, 100dvh - 80px));
+  }
+}

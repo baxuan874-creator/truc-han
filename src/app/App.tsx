@@ -15,6 +15,8 @@ import { ReviewPage } from '../features/review/ReviewPage';
 import { ReviewTab } from '../features/review/ReviewTab';
 import { TestPage } from '../features/unit/TestPage';
 import { WeakPage } from '../features/unit/WeakPage';
+import { CharPage } from '../features/write/CharPage';
+import { WritePage } from '../features/write/WritePage';
 import { Layout } from './Layout';
 import { TabPage } from './TabPage';
 import { TABS, type Tab } from './tabs';
@@ -37,6 +39,7 @@ export function App() {
         <Route path="/luyen/nghe/:drillId" element={<DrillPage />} />
         <Route path="/luyen/doc" element={<SpeakPage key="doc" />} />
         <Route path="/luyen/may-nghe" element={<SpeakPage key="may-nghe" machine />} />
+        <Route path="/luyen/viet/:char" element={<CharPage />} />
         <Route path="/on/lam" element={<ReviewPage />} />
         <Route path="/on/loi" element={<NotebookPage />} />
         <Route element={<Layout />}>
@@ -45,6 +48,7 @@ export function App() {
           ))}
           <Route path="/luyen/bang-pinyin" element={<PinyinTablePage />} />
           <Route path="/luyen/thanh" element={<TonePage />} />
+          <Route path="/luyen/viet" element={<WritePage />} />
           <Route path="/hom-nay" element={<TodayPage />} />
           <Route path="/vuon" element={<GardenPage />} />
           <Route path="/huy-hieu" element={<BadgesPage />} />

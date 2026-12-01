@@ -1,17 +1,20 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { strokeData } from './scripts/strokes/plugin';
 
 // base './' để app chạy được ở đường dẫn con của GitHub Pages.
 export default defineConfig({
   base: './',
   plugins: [
+    // Dữ liệu nét chữ (strokes/) được chép vào app trước khi PWA lập danh sách lưu offline.
+    strokeData(),
     VitePWA({
       // 'prompt': có bản mới thì hỏi người học, không tự tải lại giữa bài.
       registerType: 'prompt',
       // Biểu tượng đã nằm trong globPatterns nên không thêm lần nữa.
       includeManifestIcons: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,TXT}'],
       },
       manifest: {
         name: 'Trúc Hán',
