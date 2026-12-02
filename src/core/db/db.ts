@@ -58,6 +58,19 @@ export function createDb(name: string): TrucHanDb {
           row.written ??= 0;
         }),
     );
+  // 7 (T23): đếm truyện đã đọc trong ngày; ngày đã có được điền 0. Không đổi bảng.
+  // Truyện đã đọc không lưu riêng, chỉ có bộ đếm này.
+  database
+    .version(7)
+    .stores({})
+    .upgrade((tx) =>
+      tx
+        .table<DayLog>('daily')
+        .toCollection()
+        .modify((row) => {
+          row.stories ??= 0;
+        }),
+    );
   return database;
 }
 

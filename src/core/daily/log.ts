@@ -17,6 +17,7 @@ const COUNTERS = [
   'listened', // câu nghe đúng
   'spoken', // câu nói đạt
   'written', // lần viết đạt một chữ
+  'stories', // truyện đã đọc xong và làm câu hỏi
 ] as const;
 
 type Counter = (typeof COUNTERS)[number];
@@ -105,7 +106,7 @@ export function addCard(log: DayLog): DayLog {
 }
 
 /** Bộ đếm thêm sau; file sao lưu cũ không có thì tính là 0. */
-const ADDED_LATER: readonly Counter[] = ['written'];
+const ADDED_LATER: readonly Counter[] = ['written', 'stories'];
 
 /** Đọc một dòng từ file sao lưu; sai cấu trúc thì trả null. */
 export function parseDayLog(raw: unknown): DayLog | null {

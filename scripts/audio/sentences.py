@@ -35,10 +35,13 @@ def clip_key(text: str) -> str:
 
 
 def read_sentences(content: Path) -> list[dict]:
-    """Mọi câu trong content/units, theo thứ tự unit, bỏ câu trùng chữ."""
+    """Mọi câu trong content/units và content/stories, bỏ câu trùng chữ."""
     found: dict[str, dict] = {}
     for path in sorted((content / "units").glob("*.json")):
         for sentence in json.loads(path.read_text("utf-8"))["sentences"]:
+            found.setdefault(sentence["zh"], sentence)
+    for path in sorted((content / "stories").glob("*.json")):
+        for sentence in json.loads(path.read_text("utf-8"))["lines"]:
             found.setdefault(sentence["zh"], sentence)
     return list(found.values())
 

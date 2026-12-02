@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T22** (Actions xanh; xem mục thử ở cuối T22), đạt thì đánh [x] và làm **T23**
+- Việc tiếp theo: **xác nhận T23** (Actions xanh; xem mục thử ở cuối T23), đạt thì đánh [x] và làm **T24**
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -67,7 +67,7 @@
 - Dữ liệu lên `version(4)`: thêm bảng `lessonProgress`. File sao lưu lên loại 5; khôi phục file cũ hơn thì giữ kết quả đang có trên máy.
 - XP (T19, `core/daily/`, con số ở `daily/rules.ts`): bài mới 10, học lại 5; qua kiểm tra unit lần đầu 10, qua lại 5, trượt 0; bài học hoặc kiểm tra đúng hết ngay lần đầu +5; ôn phần yếu 5; một lượt ở tab Luyện 5; cứ 10 thẻ trả lời lần đầu trong ngày (tab Ôn và sổ lỗi gộp chung) +5. Tài liệu chỉ quy định bài mới, đúng hết, ôn 10 thẻ; các mức còn lại Claude đặt thêm, người dùng muốn đổi thì sửa ở `rules.ts`. Bài xong trước T19 không được tính bù XP.
 - Chuỗi ngày: ngày có ít nhất một lượt làm xong hoặc có XP thì được tính, không cần đạt mục tiêu. Cứ 7 ngày trong chuỗi được 1 lá chắn, giữ tối đa 2, tự dùng cho ngày nghỉ (ngày được giữ không cộng vào số ngày); nghỉ quá số lá chắn thì làm lại từ đầu. Chuỗi không lưu sẵn, tính lại từ bảng `daily`. Ngày theo giờ máy; lượt kéo qua nửa đêm tính cho ngày lúc làm xong.
-- Nhiệm vụ ngày: 3 việc khác nhóm, chọn cố định theo ngày từ 9 việc (`daily/quests.ts`), lưu trong dòng của ngày; việc "Ôn 10 thẻ" chỉ giao khi đầu ngày có từ 10 thẻ đến hạn. Làm xong không cộng thêm XP. Nhiệm vụ viết chữ, đọc truyện thêm ở T22, T23.
+- Nhiệm vụ ngày: 3 việc khác nhóm, chọn cố định theo ngày từ 9 việc (`daily/quests.ts`), lưu trong dòng của ngày; việc "Ôn 10 thẻ" chỉ giao khi đầu ngày có từ 10 thẻ đến hạn. Làm xong không cộng thêm XP. Nhiệm vụ viết chữ, đọc truyện thêm ở T22, T23 (nay có 11 việc).
 - Lượt ôn, ôn từ lỗi, luyện tập chỉ tính khi làm đến màn kết thúc (riêng XP và chuỗi từ mỗi 10 thẻ tính ngay). Lượt luyện nói bỏ qua quá nửa không tính. Trang "Đọc thanh điệu" không tính.
 - Thanh 🔥 ⭐ 🎯 ở đầu mọi trang có tab, chạm mở `#/hom-nay`. Mục "HSK1 ▾" ở phác thảo chưa làm. Chế độ "Thử thách" 3 tim chưa làm.
 - Thẻ đến hạn trên 60: tab Học khuyên ôn trước, không khóa bài.
@@ -86,6 +86,12 @@
 - Thẻ ôn thêm loại **viết** (`write`): mở cùng lúc với thẻ nhớ – nói khi thẻ đọc hẹn từ 7 ngày; chỉ cho từ không ghi `mustWrite: false`. Tự viết lần lượt từng chữ của từ trong ô trống (đầu trang chỉ ghi pinyin và nghĩa), có Gợi ý và Xem mẫu; đạt khi mọi chữ đạt. Quên thẻ viết không vào sổ lỗi. Thẻ nhớ – nói xen kẽ: lần lẻ gõ pinyin theo nghĩa (E15, bỏ nếu có từ khác cùng nghĩa trong các từ đã học), lần chẵn lật thẻ.
 - Nhiệm vụ ngày thêm "Viết đạt 5 chữ" (bộ đếm `written`): tính chữ đạt ở E14 trong bài, thẻ viết ở tab Ôn và tự viết ở trang Viết chữ. Không cộng XP riêng.
 - Dữ liệu lên `version(6)`: không thêm bảng, điền `written: 0` cho các ngày đã có. File sao lưu lên loại 7; file cũ thiếu `written` được hiểu là 0.
+- Truyện đọc (T23, `core/story/`, `content/stories/<mã>.json`, `features/story/`): mỗi unit tối đa 1 truyện, nối bằng `storyId` trong file unit; mã `hsk1-u01-t1`, mã câu `s:hsk1-u01-t1-01`. Truyện chỉ dùng từ đã học tới **hết unit đó** (cộng tên riêng khai trong `names`), tối thiểu 4 câu, 2–4 câu hỏi, mỗi câu hỏi 2–4 đáp án; `scripts/validate/storyRules.ts` kiểm tra như câu trong bài (từ, pinyin, bản dịch bám sát chữ Hán) và mã, `answer`, liên kết unit–truyện. Mỗi từ của truyện tra được: không bắt từ mới lặp 3 lần như unit.
+- Mở truyện: học xong **mọi bài** của unit (không cần đạt kiểm tra). Trang `#/doc/<mã truyện>`, danh sách ở tab **Kho** (và lối vào ở tab Luyện). Chạm một từ → bảng dưới màn hình có chữ, pinyin, Hán Việt, nghĩa, nút nghe; nút nghe cả câu; nút hiện/ẩn nghĩa tiếng Việt. Pinyin trên từ theo cài đặt (luôn hiện / chạm / ẩn).
+- **E17** (câu hỏi hiểu bài) làm ngay trong trang truyện, không đi qua trình làm bài: tiếng Việt, đáp án xáo cố định theo truyện, mỗi câu hiện đúng/sai và giải thích ngay, không tính %, không XP, không vào sổ lỗi, không đổi lịch thẻ.
+- Kết quả lần gần nhất (ngày, đúng/tổng) lưu ở bảng `meta` (khóa `story:<mã truyện>`), riêng máy này, không vào sao lưu. Việc đọc truyện trong ngày đếm ở bộ đếm `stories` trong `daily` (vào sao lưu); nhiệm vụ "Đọc xong 1 truyện" chỉ giao khi đã mở ít nhất một truyện (mọi từ mới của unit có thẻ đọc), tính khi làm xong câu hỏi.
+- Dữ liệu lên `version(7)`: không thêm bảng, điền `stories: 0` cho các ngày đã có. File sao lưu lên loại 8; file cũ thiếu `stories` được hiểu là 0.
+- Tiếng truyện: `scripts/audio/sentences.py` đọc thêm `content/stories/`; thêm truyện xong phải chạy lại "Tao kho am thanh" ở kho âm thanh (chưa chạy thì dùng giọng máy).
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
@@ -93,7 +99,7 @@
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
 - [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
-- [x] T21  [~] T22  [ ] T23  [ ] T24
+- [x] T21  [x] T22  [~] T23  [ ] T24
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -120,7 +126,7 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/db/db.ts`, `settingsRepo.ts`, `persist.ts` – IndexedDB (`truc-han`), đọc ghi, giữ dữ liệu
 - `src/core/settings/settings.ts`, `theme.ts` – kiểu cài đặt, đổi giao diện
 - `src/core/backup/backup.ts`, `reminder.ts` (+ `backup.test.ts`) – xuất, nhập, nhắc sao lưu 7 ngày
-- `src/core/content/types.ts` – kiểu dữ liệu từ, câu, ngữ pháp, bài, unit
+- `src/core/content/types.ts` – kiểu dữ liệu từ, câu, ngữ pháp, bài, unit, truyện
 - `src/core/pinyin/pinyin.ts` (+ test) – tách âm tiết, đổi pinyin sang dạng số
 - `content/words/`, `grammar/`, `units/` – nội dung (hiện có HSK1 unit 1 mẫu, 12 từ, draft)
 - `content/syllabus/hsk1.tsv` (+ `SOURCE.md`) – 300 mục từ HSK1 đề cương 2025
@@ -180,6 +186,10 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/features/review/` – tab Ôn: `ReviewTab`, `CardSchedule`, `useOverview`; lượt ôn: `ReviewPage`, `ReviewPlayer`, `useReview`, `RecallCard`, `ReviewSummary`
 - `src/core/notebook/` – sổ lỗi: `entry` (mục, quy tắc), `parse`, `round` (sinh lượt ôn) (+ `notebook.test.ts`); `core/lesson/mistakes.ts` (lỗi của lượt làm bài); `core/db/noteRepo.ts` (+ test)
 - `src/features/notebook/` – `NotebookPanel`, `NoteRow` (ở tab Ôn), `useNotes`; lượt ôn từ lỗi: `NotebookPage`, `NotebookPlayer`, `useNoteRound`, `NotebookSummary`
+- `content/stories/` – truyện đọc (hiện có 1 truyện mẫu cho HSK1 unit 1, draft)
+- `scripts/validate/storyRules.ts` – luật kiểm tra truyện (nối vào `unitRules.ts`)
+- `src/core/story/` – `tokens` (tách câu thành từ để chạm), `quiz` (thứ tự đáp án, điểm), `readable` (mở truyện, đếm truyện cho nhiệm vụ), `result` (chữ lưu kết quả) (+ `story.test.ts`); `core/db/storyRepo.ts`
+- `src/features/story/` – `KhoPage` (tab Kho), `StoryPage` (`#/doc/<mã>`), `StoryLineView`, `WordSheet`, `StoryQuiz` (E17), `story.module.css`
 
 ## Phiên bản thư viện
 react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vite 8.3.8 · vite-plugin-pwa 2.0.0 (MIT) · vitest 5.1.2 · dexie 4.4.7 (Apache-2.0) · ts-fsrs 5.4.2 (MIT) · hanzi-writer 3.7.3 (MIT) · hanzi-writer-data 2.0.1 (Arphic Public License, chỉ dùng lúc build) · pinyin-pro 3.29.4 (MIT) · fake-indexeddb 6.2.8 (chỉ để kiểm thử) · @types/react 19.2.17 · @types/react-dom 19.2.3 · @types/node 26.6.3
@@ -224,6 +234,9 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Mọi file nét được lưu offline ngay khi cài. Tới khoảng vài nghìn chữ (T25, T36) nên đổi sang tải theo cấp.
 - `npm run dev` không có dữ liệu nét (chỉ bản build có).
 - Đổi giao diện sáng/tối của máy khi đang ở trang viết thì màu nét đổi sau khi bấm "Viết lại" hoặc đổi bước.
+- Truyện mẫu (draft) chỉ có 1 truyện cho unit 1; 9 truyện còn lại soạn ở T27, T28. Câu truyện chưa có tiếng Kokoro cho tới khi chạy lại kho âm thanh (dùng giọng máy).
+- Chưa có nút "Thêm vào sổ" từ trang truyện (sổ hiện chỉ ghi lỗi sai); chưa có chế độ nghe cả truyện liền mạch.
+- Kết quả truyện lưu ở bảng `meta` nên khôi phục sao lưu sang máy khác thì mất kết quả từng truyện (số truyện đọc trong ngày vẫn được giữ).
 
 ## Nhật ký (ngày – việc – ghi chú ngắn)
 - 29/11/2026 – T01 – đạt trên điện thoại.
@@ -269,3 +282,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 01/12/2026 – T20 – người dùng báo đạt.
 - 01/12/2026 – T21 – giao xem nét, tô theo, tự viết; chạy 16 kiểm thử mới bằng bun (đạt; không chạy lại kiểm thử cũ), với dữ liệu nét lấy từ kho GitHub của hanzi-writer-data; kiểm tra kiểu file mới bằng TypeScript 6.0.3 với khai báo thay thế; thử trên Chromium giả lập cảm ứng 320–360px, sáng và tối, giảm chuyển động, bằng mã nguồn hanzi-writer 3.7.3 (bộ chuyển trang, nội dung, nút nghe giả); chưa chạy `npm install`, `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 02/12/2026 – T22 – giao E14 (tô chữ trong bài), E15 (gõ pinyin), thẻ viết ở tab Ôn, nhiệm vụ "Viết đạt 5 chữ", nâng dữ liệu `version(6)` và sao lưu loại 7; chạy 587 kiểm thử bằng bun với nội dung nạp thay thế (gồm 12 kiểm thử mới): 575 đạt, 12 không chạy được hoặc trượt do thiếu thư viện trong môi trường (ts-fsrs, fake-indexeddb, pinyin-pro, dữ liệu nét), gồm toàn bộ kiểm thử cơ sở dữ liệu nên **phần ghi dữ liệu, nâng cấp `version(6)` và sao lưu chưa được chạy thử**; kiểm tra kiểu bằng TypeScript 7.0.2 với khai báo thay thế (không phát sinh lỗi mới ở file đã sửa, chưa có kiểu React nên chưa kiểm được JSX); chưa xem giao diện trên trình duyệt, chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 02/12/2026 – T22 – người dùng báo đạt.
+- 02/12/2026 – T23 – giao truyện đọc (trang đọc chạm từ, tab Kho, E17 hiểu bài), bộ kiểm tra truyện, 1 truyện mẫu cho unit 1, nhiệm vụ "Đọc xong 1 truyện", nâng dữ liệu `version(7)` và sao lưu loại 8; **chưa chạy được `npm run check`, build, kiểm thử Vitest** (môi trường không có thư viện, không có mạng): mới chạy bằng bun bộ kiểm tra nội dung (đạt, gồm truyện mới) và thử 5 lỗi cố ý của truyện (đều bị bắt), tách từ trong 7 câu truyện và hàm câu hỏi; kiểm thử mới và phần ghi dữ liệu, nâng cấp `version(7)`, giao diện chưa chạy; chờ Actions xanh và thử trên điện thoại.

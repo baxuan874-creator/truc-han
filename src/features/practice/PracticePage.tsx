@@ -51,6 +51,10 @@ export function PracticePage({ tab }: { tab: Tab }) {
         <h2 className={styles.heading}>Viết</h2>
         {item('/luyen/viet', 'Viết chữ: xem nét, tô theo', 'Mở ▶')}
       </section>
+      <section className={styles.section}>
+        <h2 className={styles.heading}>Đọc</h2>
+        {item('/kho', 'Truyện đọc: chạm từ để tra nghĩa', 'Mở ▶')}
+      </section>
       <ul className={pageStyles.list}>
         {COMING_SOON.map((feature) => (
           <li key={feature} className={pageStyles.card}>

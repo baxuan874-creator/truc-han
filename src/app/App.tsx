@@ -4,6 +4,8 @@ import { TodayPage } from '../features/daily/TodayPage';
 import { GardenPage } from '../features/garden/GardenPage';
 import { LearnPage } from '../features/learn/LearnPage';
 import { LessonPage } from '../features/lesson/LessonPage';
+import { KhoPage } from '../features/story/KhoPage';
+import { StoryPage } from '../features/story/StoryPage';
 import { NotebookPage } from '../features/notebook/NotebookPage';
 import { DrillPage } from '../features/practice/DrillPage';
 import { PinyinTablePage } from '../features/practice/PinyinTablePage';
@@ -25,6 +27,7 @@ function pageFor(tab: Tab) {
   if (tab.id === 'hoc') return <LearnPage tab={tab} />;
   if (tab.id === 'on') return <ReviewTab tab={tab} />;
   if (tab.id === 'luyen') return <PracticePage tab={tab} />;
+  if (tab.id === 'kho') return <KhoPage tab={tab} />;
   if (tab.id === 'toi') return <ProfilePage tab={tab} />;
   return <TabPage tab={tab} />;
 }
@@ -40,6 +43,7 @@ export function App() {
         <Route path="/luyen/doc" element={<SpeakPage key="doc" />} />
         <Route path="/luyen/may-nghe" element={<SpeakPage key="may-nghe" machine />} />
         <Route path="/luyen/viet/:char" element={<CharPage />} />
+        <Route path="/doc/:storyId" element={<StoryPage />} />
         <Route path="/on/lam" element={<ReviewPage />} />
         <Route path="/on/loi" element={<NotebookPage />} />
         <Route element={<Layout />}>

@@ -118,6 +118,18 @@ describe('nhiệm vụ ngày', () => {
     expect(days.some((day) => pickQuests(day, 10).includes('cards10'))).toBe(true);
   });
 
+  it('chưa có truyện đọc được thì không giao nhiệm vụ đọc truyện', () => {
+    expect(days.some((day) => pickQuests(day, 20).includes('story1'))).toBe(false);
+    expect(days.some((day) => pickQuests(day, 20, 1).includes('story1'))).toBe(true);
+  });
+
+  it('đọc xong truyện tính vào nhiệm vụ; file sao lưu cũ thiếu bộ đếm thì là 0', () => {
+    const log = { ...emptyDay(START, ['story1']), stories: 1 };
+    expect(questsOf(log)).toMatchObject([{ id: 'story1', done: true }]);
+    const { stories: _omit, ...old } = emptyDay(START);
+    expect(parseDayLog(old)?.stories).toBe(0);
+  });
+
   it('tiến độ không vượt mục tiêu, bỏ mã lạ', () => {
     const log = { ...emptyDay(START, ['lesson1', 'khong-co']), lessons: 3 };
     expect(questsOf(log)).toMatchObject([{ id: 'lesson1', value: 1, done: true }]);

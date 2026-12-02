@@ -1,0 +1,205 @@
+.screen {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 160px);
+}
+
+.top {
+  display: flex;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.intro,
+.hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 0.875rem;
+}
+
+.notice {
+  margin: 24px 0;
+  text-align: center;
+}
+
+.tools {
+  display: grid;
+}
+
+.line {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.speaker {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px 4px;
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.4;
+}
+
+.token {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px dotted var(--muted);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.on {
+  border-bottom: 3px solid var(--primary);
+  background: var(--primary-soft);
+}
+
+.reading {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.vi {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.footer {
+  display: grid;
+  margin-top: 8px;
+}
+
+/* Nằm ngay trên thanh tab dưới đáy (cao khoảng 66px) nếu có. */
+.sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+  border-top: 2px solid var(--primary);
+  background: var(--surface);
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sheetHanzi {
+  flex: 1;
+  font-size: 2rem;
+}
+
+.close {
+  min-height: 48px;
+}
+
+.sheetPinyin {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.sheetMeaning {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.quiz {
+  display: grid;
+  gap: 12px;
+}
+
+.quizCount {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.ask {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+}
+
+.right {
+  border-color: var(--correct);
+  color: var(--correct);
+}
+
+.mistake {
+  border-color: var(--wrong);
+  color: var(--wrong);
+}
+
+.explain {
+  display: grid;
+  gap: 12px;
+}
+
+.explain p {
+  margin: 0;
+}
+
+.result {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.result h2,
+.result p {
+  margin: 0;
+}

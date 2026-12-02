@@ -64,3 +64,26 @@ export type ProperName = { zh: string; pinyin: string; vi: string };
 
 /** Một file content/units/*.json: unit kèm các câu và tên riêng của nó. */
 export type UnitFile = Unit & { names?: ProperName[]; sentences: Sentence[] };
+
+/** Một câu trong truyện. speaker là tên người nói (chữ tiếng Việt), có thể bỏ trống. */
+export type StoryLine = Sentence & { speaker?: string };
+
+/** Câu hỏi hiểu bài (E17). answer là vị trí của đáp án đúng trong options. */
+export type StoryQuestion = {
+  id: string; // "q1"
+  ask: string;
+  options: string[];
+  answer: number;
+  why: string; // giải thích ngắn, chỉ ra câu trong truyện
+};
+
+/** Một file content/stories/*.json. Mỗi unit có tối đa một truyện (Unit.storyId). */
+export type Story = {
+  id: string; // "hsk1-u01-t1"
+  unitId: string;
+  title: string;
+  intro: string; // vài chữ tiếng Việt dẫn vào truyện
+  names?: ProperName[];
+  lines: StoryLine[]; // mã câu "s:hsk1-u01-t1-01"
+  questions: StoryQuestion[];
+};

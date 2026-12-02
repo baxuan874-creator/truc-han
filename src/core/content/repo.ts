@@ -1,11 +1,16 @@
 // Nội dung đóng gói sẵn trong app. Khi nhiều cấp thì đổi sang tải theo cấp.
-import type { Lesson, Sentence, Unit, UnitFile, Word } from './types';
+import type { Lesson, Sentence, Story, Unit, UnitFile, Word } from './types';
 
 const wordFiles = import.meta.glob<Word[]>('../../../content/words/*.json', {
   eager: true,
   import: 'default',
 });
 const unitFiles = import.meta.glob<UnitFile>('../../../content/units/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+const storyFiles = import.meta.glob<Story>('../../../content/stories/*.json', {
   eager: true,
   import: 'default',
 });
@@ -22,6 +27,19 @@ export const ALL_WORDS: readonly Word[] = [...WORDS.values()];
 export const UNITS: readonly UnitFile[] = Object.values(unitFiles).sort((a, b) =>
   a.id.localeCompare(b.id),
 );
+
+/** Truyện đọc theo thứ tự unit. */
+export const STORIES: readonly Story[] = Object.values(storyFiles).sort((a, b) =>
+  a.id.localeCompare(b.id),
+);
+
+export const findStory = (id: string): Story | null => STORIES.find((s) => s.id === id) ?? null;
+
+/** Từ đã học tới hết unit này (dùng để tra nghĩa trong truyện). */
+export function wordsKnownAt(unitId: string): Word[] {
+  const last = UNITS.find((u) => u.id === unitId)?.lessons.at(-1);
+  return (last && findLesson(last.id)?.known) || [];
+}
 
 export type LessonData = {
   unit: Unit;

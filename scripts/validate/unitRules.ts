@@ -3,6 +3,7 @@ import type { Sentence, UnitFile, Word } from '../../src/core/content/types';
 import type { Content } from './load';
 import { checkUnique, type Report } from './report';
 import { checkSentence, type Readings } from './sentenceRules';
+import { checkOrphanStories, checkStoriesOf } from './storyRules';
 import { checkTranslation, glossesOf, type Glosses } from './translationRules';
 
 const MIN_USES = 3;
@@ -80,9 +81,17 @@ function checkUnit(unit: UnitFile, state: State, report: Report): void {
   }
 }
 
-export function checkUnits({ units, words, grammar }: Content, report: Report): Set<string> {
+export function checkUnits(
+  { units, words, grammar, stories }: Content,
+  report: Report,
+): Set<string> {
   checkUnique(units.map((u) => u.id), 'mã unit', report);
-  checkUnique(units.flatMap((u) => u.sentences.map((s) => s.id)), 'mã câu', report);
+  checkUnique(
+    [...units.flatMap((u) => u.sentences), ...stories.flatMap((s) => s.lines)].map((s) => s.id),
+    'mã câu',
+    report,
+  );
+  checkUnique(stories.map((s) => s.id), 'mã truyện', report);
   const state: State = {
     words: new Map(words.map((w) => [w.id, w])),
     glosses: glossesOf(words),
@@ -91,6 +100,10 @@ export function checkUnits({ units, words, grammar }: Content, report: Report): 
     taught: new Set(),
   };
   const ordered = [...units].sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
-  for (const unit of ordered) checkUnit(unit, state, report);
+  for (const unit of ordered) {
+    checkUnit(unit, state, report);
+    checkStoriesOf(unit, stories, state, report);
+  }
+  checkOrphanStories(units, stories, report);
   return state.taught;
 }

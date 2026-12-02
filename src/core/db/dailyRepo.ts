@@ -1,7 +1,9 @@
 // Đọc ghi bảng daily (XP, thời gian, nhiệm vụ từng ngày).
 import { addCard, addRound, emptyDay, type DayLog, type Round } from '../daily/log';
+import { UNITS, STORIES } from '../content/repo';
 import { pickQuests } from '../daily/quests';
 import { rewardOf, snapshotOf, type Reward, type Snapshot } from '../daily/snapshot';
+import { countReadable } from '../story/readable';
 import { dayOf, type Day } from '../srs/day';
 import type { TrucHanDb } from './db';
 import { loadSettings } from './settingsRepo';
@@ -16,7 +18,9 @@ export function ensureDay(db: TrucHanDb, today: Day): Promise<DayLog> {
     const old = await db.daily.get(today);
     if (old) return old;
     const due = await db.cards.filter((card) => card.due <= today).count();
-    const log = emptyDay(today, pickQuests(today, due));
+    const cardIds = new Set((await db.cards.toCollection().primaryKeys()) as string[]);
+    const readable = countReadable(UNITS, STORIES, cardIds);
+    const log = emptyDay(today, pickQuests(today, due, readable));
     await db.daily.put(log);
     return log;
   });
@@ -54,6 +58,15 @@ export function recordRound(
 export function countCard(db: TrucHanDb, today: Day): Promise<void> {
   return db.transaction('rw', db.daily, db.cards, async () => {
     await db.daily.put(addCard(await ensureDay(db, today)));
+  });
+}
+
+/** Tính một truyện vừa đọc xong và làm câu hỏi; không có XP. */
+export function countStory(db: TrucHanDb, now: Date): Promise<void> {
+  const today = dayOf(now);
+  return db.transaction('rw', db.daily, db.cards, async () => {
+    const log = await ensureDay(db, today);
+    await db.daily.put({ ...log, stories: log.stories + 1 });
   });
 }
 

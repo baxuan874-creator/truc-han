@@ -85,4 +85,20 @@ describe('luật kiểm tra', () => {
     expect(all).toContain('trường lạ "nghia"');
     expect(all).toContain('JSON hỏng');
   });
+
+  it('truyện: từ chưa học, đáp án sai chỗ, thiếu liên kết', () => {
+    const story = (c: Content) => c.stories[0]!;
+    expect(
+      broken((c) => {
+        story(c).lines[0]!.zh = '老师，爸爸好！';
+        story(c).lines[0]!.tokens = ['老师', '爸爸', '好'];
+      }),
+    ).toContain('từ chưa học tới bài này: 爸爸');
+    expect(broken((c) => (story(c).questions[0]!.answer = 9))).toContain('nằm ngoài');
+    expect(broken((c) => (story(c).questions[0]!.options[1] = story(c).questions[0]!.options[0]!))).toContain(
+      'giống nhau',
+    );
+    expect(broken((c) => delete unit(c).storyId)).toContain('thiếu storyId');
+    expect(broken((c) => (story(c).unitId = 'hsk1-u99'))).toContain('không tồn tại');
+  });
 });

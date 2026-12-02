@@ -1,12 +1,13 @@
 // Đọc các file trong content/ (đường dẫn → nội dung chữ) thành dữ liệu có kiểu.
-import type { GrammarPoint, UnitFile, Word } from '../../src/core/content/types';
-import { grammarFile, unitFile, wordFile, type Check } from './schema';
+import type { GrammarPoint, Story, UnitFile, Word } from '../../src/core/content/types';
+import { grammarFile, storyFile, unitFile, wordFile, type Check } from './schema';
 
 export type SyllabusEntry = { word: string; pinyin: string };
 export type Content = {
   words: Word[];
   grammar: GrammarPoint[];
   units: UnitFile[];
+  stories: Story[];
   syllabus: Map<number, SyllabusEntry[]>; // cấp → danh sách từ của đề cương
 };
 
@@ -34,7 +35,7 @@ function parseJson(path: string, raw: string, check: Check, errors: string[]): u
 
 /** `files`: khóa là đường dẫn tính từ content/, ví dụ "units/hsk1-u01.json". */
 export function loadContent(files: Record<string, string>): { content: Content; errors: string[] } {
-  const content: Content = { words: [], grammar: [], units: [], syllabus: new Map() };
+  const content: Content = { words: [], grammar: [], units: [], stories: [], syllabus: new Map() };
   const errors: string[] = [];
   for (const [path, raw] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
     const syllabusLevel = /^syllabus\/hsk(\d)\.tsv$/.exec(path)?.[1];
@@ -51,6 +52,12 @@ export function loadContent(files: Record<string, string>): { content: Content; 
       if (value) {
         if (path !== `units/${value.id}.json`) errors.push(`${path}: tên file phải là ${value.id}.json`);
         content.units.push(value);
+      }
+    } else if (/^stories\/[^/]+\.json$/.test(path)) {
+      const value = parseJson(path, raw, storyFile, errors) as Story | undefined;
+      if (value) {
+        if (path !== `stories/${value.id}.json`) errors.push(`${path}: tên file phải là ${value.id}.json`);
+        content.stories.push(value);
       }
     } else if (path.endsWith('.json') || path.endsWith('.tsv')) {
       errors.push(`${path}: file nằm sai chỗ`);

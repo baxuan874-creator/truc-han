@@ -14,6 +14,7 @@ type Metric = Extract<
   | 'listened'
   | 'spoken'
   | 'written'
+  | 'stories'
   | 'cards'
 >;
 
@@ -42,12 +43,20 @@ export const QUEST_LIST: readonly Quest[] = [
   { id: 'listen5', title: 'Nghe đúng 5 câu', metric: 'listened', target: 5, group: 'listen' },
   { id: 'speak3', title: 'Đọc đạt 3 câu nói', metric: 'spoken', target: 3, group: 'speak' },
   { id: 'write5', title: 'Viết đạt 5 chữ', metric: 'written', target: 5, group: 'write' },
+  { id: 'story1', title: 'Đọc xong 1 truyện', metric: 'stories', target: 1, group: 'story' },
   { id: 'cards10', title: 'Ôn 10 thẻ', metric: 'cards', target: 10, group: 'cards' },
 ];
 
-/** dueCards: số thẻ đến hạn lúc chọn; thiếu thì không giao nhiệm vụ ôn thẻ. */
-export function pickQuests(day: Day, dueCards: number): string[] {
-  const open = QUEST_LIST.filter((q) => q.metric !== 'cards' || dueCards >= q.target);
+/**
+ * dueCards: số thẻ đến hạn lúc chọn; thiếu thì không giao nhiệm vụ ôn thẻ.
+ * readableStories: số truyện đã mở đọc; chưa có thì không giao nhiệm vụ đọc truyện.
+ */
+export function pickQuests(day: Day, dueCards: number, readableStories = 0): string[] {
+  const open = QUEST_LIST.filter(
+    (q) =>
+      (q.metric !== 'cards' || dueCards >= q.target) &&
+      (q.metric !== 'stories' || readableStories >= q.target),
+  );
   const picked: Quest[] = [];
   for (const id of shuffle(open.map((q) => q.id), `nhiem-vu/${day}`)) {
     const quest = open.find((q) => q.id === id);

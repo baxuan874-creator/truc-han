@@ -6,6 +6,9 @@ type Field = { check: Check; optional: boolean };
 const req = (check: Check): Field => ({ check, optional: false });
 const opt = (check: Check): Field => ({ check, optional: true });
 
+const integer: Check = (v, path, errors) => {
+  if (!Number.isInteger(v)) errors.push(`${path}: phải là số nguyên`);
+};
 const text: Check = (v, path, errors) => {
   if (typeof v !== 'string' || v.trim() === '') errors.push(`${path}: phải là chữ, không để trống`);
 };
@@ -50,10 +53,11 @@ const word = object({
   pos: req(list(text, 1)), vi: req(list(text, 1)), measure: opt(list(text, 1)),
   level, audio: opt(text), mustWrite: opt(bool), status,
 });
-const sentence = object({
+const sentenceFields = {
   id: req(text), zh: req(text), tokens: req(list(text, 1)), pinyin: req(text),
   vi: req(text), audio: opt(text), source: req(text), status,
-});
+};
+const sentence = object(sentenceFields);
 const grammar = object({
   id: req(text), level, title: req(text), pattern: req(text), explainVi: req(text),
   examples: req(list(text, 3)), mistakes: req(list(text, 1)),
@@ -71,4 +75,13 @@ export const unitFile = object({
   id: req(text), level, title: req(text), mission: req(text),
   lessons: req(list(lesson, 1)), storyId: opt(text), cultureNote: opt(text),
   names: opt(list(properName)), sentences: req(list(sentence, 1)),
+});
+
+const storyLine = object({ ...sentenceFields, speaker: opt(text) });
+const question = object({
+  id: req(text), ask: req(text), options: req(list(text, 2)), answer: req(integer), why: req(text),
+});
+export const storyFile = object({
+  id: req(text), unitId: req(text), title: req(text), intro: req(text),
+  names: opt(list(properName)), lines: req(list(storyLine, 4)), questions: req(list(question, 2)),
 });
