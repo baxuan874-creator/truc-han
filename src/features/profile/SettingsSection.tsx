@@ -19,21 +19,6 @@ export function SettingsSection({ settings, onChange }: Props) {
         ]}
       />
       <ChoiceGroup
-        legend="Người đọc hay máy đọc"
-        value={settings.voiceSource}
-        onChange={(voiceSource) => onChange({ voiceSource })}
-        options={[
-          { value: 'human', label: 'Người đọc' },
-          { value: 'machine', label: 'Máy đọc' },
-        ]}
-      />
-      <p className={styles.note}>
-        {settings.voiceSource === 'human'
-          ? 'Từ do người thật đọc, câu do giọng Kokoro tạo sẵn đọc; chỗ nào thiếu thì giọng điện thoại đọc.'
-          : 'Từ và câu do giọng của điện thoại đọc. Thử giọng ở mục Giọng đọc bên dưới.'}{' '}
-        Âm tiết lẻ (bảng pinyin, luyện âm) luôn là người đọc vì máy chỉ đọc được chữ Hán.
-      </p>
-      <ChoiceGroup
         legend="Mục tiêu mỗi ngày"
         value={settings.dailyGoal}
         onChange={(dailyGoal) => onChange({ dailyGoal })}

@@ -1,17 +1,11 @@
-// Dịch vụ phát âm thanh của app: theo lựa chọn người đọc hay máy đọc.
-// Người đọc: phát file trong kho (từ: người thật; câu: Kokoro tạo sẵn), không được thì giọng máy.
-// Âm tiết pinyin luôn là bản ghi.
+// Dịch vụ phát âm thanh của app: phát file Kokoro trong kho âm thanh, không có giọng dự phòng.
+// Chưa có file (kho chưa tạo, mất mạng chưa tải) thì báo qua onFail.
 import { createClipLibrary, type ClipLibrary } from './clipLibrary';
 import { browserClipStore } from './clipStore';
-import { CLIP_RATES, clipKey, isSyllableKey } from './clips';
-import { speaker, type Speed } from './speech';
-import { voiceChoice } from './voiceSource';
-import type { VoiceSource } from '../settings/settings';
+import { CLIP_RATES, type Speed } from './clips';
 
-/** Chờ tải bản ghi tối đa chừng này rồi đọc bằng giọng máy. */
-export const WAIT_MS = 2500;
-/** Âm tiết lẻ không có giọng máy thay thế nên chờ lâu hơn. */
-export const SYLLABLE_WAIT_MS = 8000;
+/** Chờ tải file tối đa chừng này rồi báo không phát được. */
+export const WAIT_MS = 8000;
 
 /** Phần phát file của trình duyệt; tách ra để kiểm thử được. */
 export type AudioOutput = {
@@ -19,20 +13,12 @@ export type AudioOutput = {
   stop: () => void;
 };
 
-type Machine = Pick<typeof speaker, 'speak' | 'stop'>;
-
-export function createPlayer(
-  library: ClipLibrary,
-  machine: Machine,
-  output: AudioOutput | null,
-  preferred: () => VoiceSource = () => 'human',
-) {
+export function createPlayer(library: ClipLibrary, output: AudioOutput | null) {
   let turn = 0; // tăng mỗi lần phát hoặc dừng, để bỏ kết quả đến muộn
 
   const stop = () => {
     turn++;
     output?.stop();
-    machine.stop();
   };
 
   return {
@@ -41,26 +27,19 @@ export function createPlayer(
     prepare(text: string): void {
       library.get(text).catch(() => undefined);
     },
-    /**
-     * source: ép người đọc hoặc máy đọc (nút nghe thử); bỏ trống thì theo cài đặt.
-     * onEnd: gọi khi phát hết mà không bị ngắt.
-     */
+    /** onFail: không phát được; onEnd: phát hết mà không bị ngắt. */
     speak(
       text: string,
       speed: Speed,
       onFail: () => void = () => undefined,
-      source: VoiceSource = preferred(),
       onEnd: () => void = () => undefined,
     ): void {
       stop();
       const mine = turn;
+      if (!output) return onFail();
       const ended = () => {
         if (mine === turn) onEnd();
       };
-      // Giọng máy chỉ đọc được chữ Hán, không đọc được âm tiết viết bằng pinyin.
-      const syllable = isSyllableKey(clipKey(text));
-      const fallback = syllable ? onFail : () => machine.speak(text, speed, onFail, ended);
-      if (!output || (!syllable && source === 'machine')) return fallback();
       const playClip = (url: string) =>
         output.play(
           url,
@@ -68,13 +47,13 @@ export function createPlayer(
           () => {
             if (mine !== turn) return;
             library.forget(text);
-            fallback();
+            onFail();
           },
           ended,
         );
 
       const found = library.lookup(text);
-      if (found === null) return fallback();
+      if (found === null) return onFail();
       if (found !== undefined) return playClip(found);
 
       let settled = false;
@@ -82,10 +61,10 @@ export function createPlayer(
         if (settled || mine !== turn) return;
         settled = true;
         clearTimeout(timer);
-        if (url === null) fallback();
+        if (url === null) onFail();
         else playClip(url);
       };
-      const timer = setTimeout(() => settle(null), syllable ? SYLLABLE_WAIT_MS : WAIT_MS);
+      const timer = setTimeout(() => settle(null), WAIT_MS);
       library.get(text).then(settle, () => settle(null));
     },
   };
@@ -138,4 +117,4 @@ export const clipLibrary = createClipLibrary({
   createUrl: (blob) => URL.createObjectURL(blob),
 });
 
-export const player = createPlayer(clipLibrary, speaker, browserOutput(), voiceChoice.get);
+export const player = createPlayer(clipLibrary, browserOutput());

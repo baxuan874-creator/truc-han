@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { voiceChoice } from '../../core/audio/voiceSource';
 import { db } from '../../core/db/db';
 import { loadSettings, saveSettings } from '../../core/db/settingsRepo';
 import type { Settings } from '../../core/settings/settings';
@@ -12,7 +11,6 @@ export function useSettings() {
 
   const show = useCallback((next: Settings) => {
     applyTheme(next.theme);
-    voiceChoice.set(next.voiceSource);
     setSettings(next);
     setError('');
   }, []);

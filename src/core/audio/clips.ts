@@ -1,12 +1,13 @@
-// Quy ước của kho âm thanh (kho truc-han-audio): bản ghi người thật do scripts/audio/buildStore.ts
-// chép, tiếng câu do scripts/audio/sentences.py tạo bằng Kokoro.
-import type { Speed } from './speech';
+// Quy ước của kho âm thanh (kho truc-han-audio): mọi tiếng do scripts/audio/sentences.py tạo
+// bằng Kokoro. Tên file là mã băm nên đổi chữ, giọng hay cách tạo thì tên đổi theo.
 
-/** Tốc độ phát bản ghi; chậm quá 0,75 thì tiếng bị méo. */
+export type Speed = 'normal' | 'slow';
+
+/** Tốc độ phát; chậm quá 0,75 thì tiếng bị méo. */
 export const CLIP_RATES: Record<Speed, number> = { normal: 1, slow: 0.75 };
 
 /**
- * Bỏ khoảng trắng và dấu câu hai đầu: "谢谢！" dùng được bản ghi của "谢谢".
+ * Bỏ khoảng trắng và dấu câu hai đầu: "谢谢！" dùng được tiếng của "谢谢".
  * clip_key trong sentences.py phải giống hệt.
  */
 export const clipKey = (text: string): string =>
@@ -15,29 +16,35 @@ export const clipKey = (text: string): string =>
 /** Âm tiết pinyin kèm số thanh ("hao3", "lv4"); từ chữ Hán không bao giờ có dạng này. */
 export const isSyllableKey = (key: string): boolean => /^[a-z]+[1-5]$/.test(key);
 
-export const clipPath = (key: string): string =>
-  isSyllableKey(key) ? `syllables/${key}.mp3` : `words/${encodeURIComponent(key)}.mp3`;
+/** Tên file do sentences.py đặt; dạng khác thì bỏ qua. */
+const CLIP_PATH = /^(clips|syllables)\/[0-9a-f]{16}\.mp3$/;
+/** Index loại 1 (trước T24-a) chỉ dùng được phần câu. */
+const LEGACY_SENTENCE_PATH = /^sentences\/[0-9a-f]{16}\.mp3$/;
 
-const textsOf = (list: unknown): string[] =>
-  Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : [];
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Tên file câu do sentences.py đặt; dạng khác thì bỏ qua. */
-const SENTENCE_PATH = /^sentences\/[0-9a-f]{16}\.mp3$/;
+function readPaths(list: unknown, allowed: RegExp): Map<string, string> {
+  const found = new Map<string, string>();
+  if (!isRecord(list)) return found;
+  for (const [key, path] of Object.entries(list)) {
+    if (typeof path === 'string' && allowed.test(path)) found.set(key, path);
+  }
+  return found;
+}
 
 /**
  * Đọc index.json thành bảng "chữ hoặc âm tiết → đường dẫn file"; null nếu file không đúng dạng.
- * Cùng một chữ có cả bản ghi người thật và tiếng tạo sẵn thì dùng bản người thật.
+ * Loại 2: `clips` gồm từ, câu và âm tiết. Loại 1 (kho cũ, chưa tạo lại): chỉ lấy `sentences`,
+ * bản ghi người thật không còn dùng.
  */
 export function parseIndex(data: unknown): ReadonlyMap<string, string> | null {
-  if (typeof data !== 'object' || data === null) return null;
-  const { version, words, syllables, sentences } = data as Record<string, unknown>;
-  if (version !== 1 || !Array.isArray(words) || words.length === 0) return null;
-  const clips = new Map<string, string>();
-  if (typeof sentences === 'object' && sentences !== null) {
-    for (const [key, path] of Object.entries(sentences)) {
-      if (typeof path === 'string' && SENTENCE_PATH.test(path)) clips.set(key, path);
-    }
-  }
-  for (const key of [...textsOf(words), ...textsOf(syllables)]) clips.set(key, clipPath(key));
-  return clips;
+  if (!isRecord(data)) return null;
+  const clips =
+    data['version'] === 2
+      ? readPaths(data['clips'], CLIP_PATH)
+      : data['version'] === 1
+        ? readPaths(data['sentences'], LEGACY_SENTENCE_PATH)
+        : null;
+  return clips && clips.size > 0 ? clips : null;
 }

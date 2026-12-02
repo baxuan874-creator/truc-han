@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PAUSE_MS } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
-import { voiceChoice } from '../../core/audio/voiceSource';
 import type { Snapshot } from '../../core/daily/snapshot';
 import { loadSnapshot } from '../../core/db/dailyRepo';
 import { db } from '../../core/db/db';
@@ -41,7 +40,6 @@ async function openRound(): Promise<State> {
     loadSnapshot(db, new Date()),
   ]);
   const items = new Map(round.map((i) => [i.entry.id, i]));
-  voiceChoice.set(settings.voiceSource);
   const session = startReview([...items.keys()]);
   return { settings, quiet, items, session, graded: {}, taught: [], start };
 }

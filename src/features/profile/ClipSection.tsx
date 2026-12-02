@@ -2,13 +2,15 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import buttons from '../../app/button.module.css';
 import { clipLibrary } from '../../core/audio/player';
 import { ALL_WORDS, UNITS } from '../../core/content/repo';
+import { ALL_SYLLABLES, audioKey, TONES } from '../../core/phonics/syllables';
 import { SoundButtons } from '../audio/SoundButtons';
 import styles from './profile.module.css';
 
 const SAMPLE = '老师';
 const WORDS = ALL_WORDS.map((word) => word.hanzi);
 const SENTENCES = UNITS.flatMap((unit) => unit.sentences.map((sentence) => sentence.zh));
-const TEXTS = [...WORDS, ...SENTENCES];
+const SYLLABLES = ALL_SYLLABLES.flatMap((plain) => TONES.map((tone) => audioKey(plain, tone)));
+const TEXTS = [...WORDS, ...SENTENCES, ...SYLLABLES];
 
 /** Tình trạng kho âm thanh và nút tải sẵn để nghe offline. */
 export function ClipSection() {
@@ -17,6 +19,7 @@ export function ClipSection() {
   const [busy, setBusy] = useState(false);
   const words = WORDS.filter(clipLibrary.has).length;
   const sentences = SENTENCES.filter(clipLibrary.has).length;
+  const syllables = SYLLABLES.filter(clipLibrary.has).length;
 
   useEffect(() => {
     void clipLibrary.load();
@@ -42,9 +45,9 @@ export function ClipSection() {
       <h2 className={styles.heading}>Âm thanh thu sẵn</h2>
       <p role="status">
         {status === 'ready'
-          ? `✓ Đã nối kho. Có tiếng cho ${words}/${WORDS.length} từ và ${sentences}/${SENTENCES.length} câu trong khóa học.`
+          ? `✓ Đã nối kho. Có tiếng cho ${words}/${WORDS.length} từ, ${sentences}/${SENTENCES.length} câu và ${syllables}/${SYLLABLES.length} âm tiết.`
           : status === 'unavailable'
-            ? '⚠️ Chưa mở được kho âm thanh, app đang dùng giọng máy.'
+            ? '⚠️ Chưa mở được kho âm thanh. Kiểm tra mạng rồi thử lại (đã tải sẵn thì vẫn nghe được).'
             : 'Đang mở kho âm thanh…'}
       </p>
       {status === 'unavailable' && (
@@ -57,7 +60,7 @@ export function ClipSection() {
           <p>
             Nghe thử: <span lang="zh-CN">{SAMPLE}</span>
           </p>
-          <SoundButtons text={SAMPLE} source="human" large inVoiceSettings />
+          <SoundButtons text={SAMPLE} large />
           <button
             type="button"
             className={buttons.button}

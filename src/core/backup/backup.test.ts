@@ -12,7 +12,6 @@ const CHANGED: Settings = {
   dailyGoal: 50,
   pinyinMode: 'tap',
   toneColors: false,
-  voiceSource: 'machine',
 };
 const now = new Date(2026, 10, 29, 9, 5);
 
@@ -62,7 +61,7 @@ describe('sao lưu', () => {
     };
     const result = parseBackup(JSON.stringify(old));
     if (!result.ok) throw new Error(result.error);
-    expect(result.backup.tables.settings[0]).toMatchObject({ theme: 'dark', voiceSource: 'human' });
+    expect(result.backup.tables.settings[0]).toMatchObject({ theme: 'dark', dailyGoal: 30 });
   });
 
   it('từ chối file sai', async () => {

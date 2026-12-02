@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { player } from '../../core/audio/player';
-import type { Speed } from '../../core/audio/speech';
+import type { Speed } from '../../core/audio/clips';
 import { audioKey, TONES, type Tone } from '../../core/phonics/syllables';
 
 /** Âm đang chọn trong bảng pinyin và việc phát bản ghi của nó. */

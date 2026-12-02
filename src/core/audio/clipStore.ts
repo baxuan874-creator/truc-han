@@ -6,11 +6,25 @@ export type ClipStore = {
   remove: (url: string) => Promise<void>;
 };
 
-const NAME = 'truc-han-audio-v1';
+const NAME = 'truc-han-audio-v2';
+/** Bản cũ giữ bản ghi người thật (T10), nay không dùng; xóa cho đỡ tốn chỗ. */
+const OLD_NAMES = ['truc-han-audio-v1'];
+
+let cleaned = false;
+async function dropOld(): Promise<void> {
+  if (cleaned) return;
+  cleaned = true;
+  try {
+    await Promise.all(OLD_NAMES.map((name) => caches.delete(name)));
+  } catch {
+    // Không xóa được thì thôi.
+  }
+}
 
 /** Trình duyệt không cho lưu (hết chỗ, chế độ riêng tư) thì vẫn nghe được khi có mạng. */
 export const browserClipStore: ClipStore = {
   async match(url) {
+    void dropOld();
     try {
       const found = await (await caches.open(NAME)).match(url);
       return found ? await found.blob() : null;

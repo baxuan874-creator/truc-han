@@ -6,7 +6,7 @@ import { buildDrill, DRILL_SIZE, pairDrill, toneDrill, wordQuestion } from './dr
 import { PAIR_GROUPS } from './pairs';
 import { MAX_RETRIES } from '../lesson/retry';
 import { accuracyOf, choose, currentQuestion, nextQuestion, startRun } from './run';
-import { audioKey, markTone, SYLLABLE_GROUPS, TONES } from './syllables';
+import { ALL_SYLLABLES, audioKey, markTone, SYLLABLE_GROUPS, TONES } from './syllables';
 
 const word = (hanzi: string, pinyin: string): Word => ({
   id: `w:${hanzi}`,
@@ -59,9 +59,9 @@ describe('bảng âm tiết', () => {
     for (const [plain, tone, marked] of cases) expect(markTone(plain, tone)).toBe(marked);
   });
 
-  it('tên bản ghi: ü ghi là v, jù ghi là jv4', () => {
+  it('tên tiếng: ü ghi là v, jù ghi là ju4', () => {
     expect(audioKey('lüe', 4)).toBe('lve4');
-    expect(audioKey('ju', 4)).toBe('jv4');
+    expect(audioKey('ju', 4)).toBe('ju4');
     expect(audioKey('ju', 3)).toBe('ju3');
   });
 });
@@ -158,5 +158,15 @@ describe('lượt luyện', () => {
     }
     expect(currentQuestion(run, questions)).toBeNull();
     expect(accuracyOf(run, 2)).toBe(50);
+  });
+});
+
+describe('danh sách âm tiết dùng để tạo tiếng', () => {
+  it('content/syllabus/syllables.json khớp bảng âm tiết', async () => {
+    const { readFileSync } = await import('node:fs');
+    const file = JSON.parse(readFileSync('content/syllabus/syllables.json', 'utf-8')) as {
+      syllables: string[];
+    };
+    expect(file.syllables).toEqual([...ALL_SYLLABLES]);
   });
 });

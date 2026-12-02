@@ -41,7 +41,7 @@ export function SpeakPanel(props: SpeakProps) {
   const compare = () => {
     stopMine();
     setSampleFailed(false);
-    player.speak(zh, 'normal', () => setSampleFailed(true), undefined, playMine);
+    player.speak(zh, 'normal', () => setSampleFailed(true), playMine);
   };
 
   const micLabel = {

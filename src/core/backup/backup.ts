@@ -10,7 +10,7 @@ import { parseAttempt, parseCard } from '../srs/parse';
 
 /**
  * Tăng số này khi đổi cấu trúc file, và viết bước chuyển file cũ sang mới.
- * 2: thêm cài đặt voiceSource; file loại 1 thiếu mục này thì parseSettings điền mặc định.
+ * 2: thêm cài đặt voiceSource (T11, đã bỏ ở T24-a; file cũ còn mục này thì parseSettings bỏ qua).
  * 3: thêm cards và attempts; file cũ hơn không có thì khi khôi phục giữ thẻ đang có trên máy.
  * 4: thêm notebook (sổ lỗi sai); file cũ hơn không có thì giữ sổ đang có trên máy.
  * 5: thêm lessonProgress (bài đã xong, kiểm tra unit); file cũ hơn thì giữ kết quả trên máy.

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PAUSE_MS } from '../../core/audio/listenPause';
 import { player } from '../../core/audio/player';
-import { voiceChoice } from '../../core/audio/voiceSource';
 import { ALL_WORDS } from '../../core/content/repo';
 import type { Word } from '../../core/content/types';
 import { gradeCard } from '../../core/db/cardRepo';
@@ -59,7 +58,6 @@ async function openReview(): Promise<State> {
     const exercise = reviewExercise(card, word, [learned, ALL_WORDS], today);
     items.set(card.id, { id: card.id, word, exercise, listening: card.kind === 'listen' });
   }
-  voiceChoice.set(settings.voiceSource);
   const session = startReview([...items.keys()]);
   return { settings, today, items, session, nextDue: {}, start };
 }

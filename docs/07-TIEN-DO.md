@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T23** (Actions xanh; xem mục thử ở cuối T23), đạt thì đánh [x] và làm **T24**
+- Việc tiếp theo: **xác nhận T24-a** (Actions app xanh, rồi chạy Actions kho âm thanh; xem mục thử ở cuối T24-a), đạt thì làm **T24-b**. Kế hoạch các việc sau và yêu cầu mới của người dùng: `docs/08-YEU-CAU-MOI.md` (bản trong dự án Claude).
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -93,13 +93,19 @@
 - Dữ liệu lên `version(7)`: không thêm bảng, điền `stories: 0` cho các ngày đã có. File sao lưu lên loại 8; file cũ thiếu `stories` được hiểu là 0.
 - Tiếng truyện: `scripts/audio/sentences.py` đọc thêm `content/stories/`; thêm truyện xong phải chạy lại "Tao kho am thanh" ở kho âm thanh (chưa chạy thì dùng giọng máy).
 
+- **Âm thanh chỉ Kokoro (T24-a, người dùng yêu cầu 02/12; thay các mục "người đọc / máy đọc" ở T09, T10, T11, T15):** bỏ bản ghi người thật (audio-cmn) và giọng điện thoại; bỏ cài đặt `voiceSource` (không đổi cấu trúc dữ liệu: file sao lưu cũ còn mục này thì bị bỏ qua, `BACKUP_FORMAT` vẫn 8). Không có giọng dự phòng: chưa có file tiếng thì nút nhỏ ẩn, nút to báo "Chưa có tiếng cho nội dung này".
+- Giọng (T24-a, `scripts/audio/sentences.py`): `zm_010` (nam) và `zf_001` (nữ); câu và từ chia theo mã băm 3 nam : 1 nữ (khoảng 75% nam, có kiểm thử); nhân vật hội thoại/truyện theo giới đoán từ chữ đầu của tên (Cô, Bà, Chị, Mẹ → nữ; Thầy, Ông, Anh, Bố → nam), nhân vật khác theo mã băm của tên; âm tiết lẻ luôn giọng nam để các thanh so công bằng. Tốc độ 0.9, MP3 64 kbps, model cố định `01e7505` như T15. Thêm giọng nam thứ hai phải tra tên giọng thật trong model trước.
+- Kho âm thanh loại 2: `index.json` = `{version: 2, clips: {khóa: đường dẫn}}`; khóa là chữ Hán bỏ dấu câu hai đầu (từ, câu, từng chữ trong câu, tên riêng) hoặc âm tiết kiểu `hao3`; đường dẫn `clips/<mã băm>.mp3` hoặc `syllables/<mã băm>.mp3`. Index loại 1 (kho cũ) chỉ lấy phần `sentences`. Bộ nhớ file trên máy đổi sang `truc-han-audio-v2`, bản `-v1` tự xóa.
+- Âm tiết lẻ do Kokoro đọc từ **âm vị dựng sẵn** (initial + final + số thanh, theo bảng ZH_MAP của misaki 0.9.4, script kiểm lại với bản misaki đang cài) vì nhiều tổ hợp không có chữ Hán thật. Danh sách âm tiết ở `content/syllabus/syllables.json`, phải khớp `ALL_SYLLABLES` (có kiểm thử). Tên tiếng `ju4` (không còn `jv4`).
+- Phần máy chấm (bỏ biểu đồ cao độ, chấm nhận dạng + đo thanh ngầm, đưa vào bài học) thuộc **T24-b**, người dùng đã chọn cách "nhận dạng + đo thanh ngầm" (02/12); chưa làm.
+
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
 - [x] T01  [x] T02  [x] T03
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
 - [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
-- [x] T21  [x] T22  [~] T23  [ ] T24
+- [x] T21  [x] T22  [x] T23  [~] T24-a  [ ] T24-b  [ ] T24-c  [ ] T24-d  [ ] T24-e (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -143,7 +149,7 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/content/meaning.ts` – nghĩa rút gọn cho ô hẹp
 - `src/core/pinyin/ruby.ts` (+ test) – ghép pinyin lên từng chữ
 - `src/core/db/sessionRepo.ts` (+ test) – lưu bài đang làm dở
-- `src/core/audio/` – dịch vụ âm thanh: `speech` (đọc thường, chậm), `voices` (chọn giọng), `sound` (so âm), `listenPause` (+ `speech.test.ts`)
+- `src/core/audio/` – dịch vụ âm thanh: `sound` (so âm), `listenPause`
 - `src/core/db/listenRepo.ts` – lúc hết tạm tắt câu nghe, câu nói
 - `src/core/audio/recorder.ts` (+ test) – ghi âm
 - `src/core/generator/speakExercises.ts` – sinh E12, E13; `src/core/phonics/speakRound.ts` (+ test) – lượt đọc theo, lượt đọc cho máy nghe
@@ -156,13 +162,10 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/features/practice/TonePage.tsx`, `ToneTrainer.tsx`, `Calibration.tsx`, `RecordButton.tsx` – trang đọc thanh điệu (`#/luyen/thanh`)
 - `src/features/practice/SpeakPage.tsx`, `SpeakPlayer.tsx` – hai lượt luyện nói ở tab Luyện
 - `src/features/lesson/ScoreStats.tsx` (điểm cuối bài), `retryNote.ts` (báo còn mấy lần làm lại)
-- `src/features/audio/` – `SoundButtons` (🔊 🐢), `useVoice`, `sound.module.css`
-- `src/core/audio/player.ts` – chọn bản ghi hay giọng máy; `clipLibrary.ts` (kho bản ghi), `clipStore.ts` (lưu offline), `clips.ts` (+ `clips.test.ts`)
-- `scripts/audio/buildStore.ts` (+ test) – tạo kho âm thanh, chạy trong Actions của kho `truc-han-audio`
+- `src/features/audio/` – `SoundButtons` (🔊 🐢), `sound.module.css`
+- `src/core/audio/player.ts` – phát file Kokoro; `clipLibrary.ts` (kho tiếng), `clipStore.ts` (lưu offline), `clips.ts` (+ `clips.test.ts`)
 - `src/features/audio/useClip.ts`, `src/features/profile/ClipSection.tsx` – mục "Âm thanh thu sẵn" ở tab Tôi
-- `scripts/audio/sentences.py`, `requirements.txt` – tạo tiếng câu bằng Kokoro và trang nghe thử
-- `src/features/profile/VoiceSection.tsx` – thử giọng đọc ở tab Tôi
-- `src/core/audio/voiceSource.ts` – lựa chọn người đọc hay máy đọc đang dùng
+- `scripts/audio/sentences.py` (+ `test_sentences.py`), `requirements.txt` – tạo toàn bộ tiếng (từ, câu, âm tiết) bằng Kokoro và hai trang nghe thử; `content/syllabus/syllables.json` – danh sách âm tiết
 - `src/core/phonics/` – `syllables` (bảng âm, đặt dấu thanh, tên bản ghi), `pairs` (cặp âm dễ nhầm), `drills` (sinh E10, E11), `run` (lượt luyện) (+ `phonics.test.ts`)
 - `src/features/practice/` – tab Luyện: `PracticePage`; bảng pinyin (`#/luyen/bang-pinyin`): `PinyinTablePage`, `TonePanel`, `ToneGuide`, `useSyllable`; luyện âm (`#/luyen/nghe/<mã>`): `DrillPage`, `DrillPlayer`, `DrillQuestion`, `DrillSummary`
 - `src/features/learn/` – tab Học: `LearnPage`, `UnitPath`, `PathStep`, `useLearn`, `unfinished`
@@ -197,6 +200,9 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) · misaki[zh] 0.9.4 · transformers 4.57.1 · huggingface_hub 0.36.2
 
 ## Lỗi còn tồn
+- T24-a chưa nghe thử: Kokoro đọc **âm tiết lẻ** (E10, E11, bảng pinyin) và **từ một chữ** (như 们, 了) có thể sai thanh hoặc cụt; nghe `nghe-thu-am-tiet.html` và `nghe-thu.html` ở trang kho âm thanh. Nếu kém thì đổi cách tạo (đọc âm tiết trong một câu dẫn).
+- Kho âm thanh chưa tạo lại thì app không có tiếng (chỉ còn tiếng câu cũ): phải chạy Actions kho `truc-han-audio` sau khi app lên.
+- Chưa chốt: nút nghe hết dự phòng giọng điện thoại; nếu muốn có lại thì làm riêng.
 - Bài học xong trước T16 chưa có thẻ: làm lại bài một lần để thêm.
 - Thẻ tồn nhiều mới chỉ khuyên ôn trước, chưa tự giảm bài mới. Từ hay quên đã được xem lại bằng Hán Việt, câu khác trong sổ lỗi, nhưng chưa có mẹo nhớ (cần thêm vào nội dung).
 - Đổi mã từ trong nội dung thì thẻ cũ của từ đó bị ẩn.
@@ -284,3 +290,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 02/12/2026 – T22 – giao E14 (tô chữ trong bài), E15 (gõ pinyin), thẻ viết ở tab Ôn, nhiệm vụ "Viết đạt 5 chữ", nâng dữ liệu `version(6)` và sao lưu loại 7; chạy 587 kiểm thử bằng bun với nội dung nạp thay thế (gồm 12 kiểm thử mới): 575 đạt, 12 không chạy được hoặc trượt do thiếu thư viện trong môi trường (ts-fsrs, fake-indexeddb, pinyin-pro, dữ liệu nét), gồm toàn bộ kiểm thử cơ sở dữ liệu nên **phần ghi dữ liệu, nâng cấp `version(6)` và sao lưu chưa được chạy thử**; kiểm tra kiểu bằng TypeScript 7.0.2 với khai báo thay thế (không phát sinh lỗi mới ở file đã sửa, chưa có kiểu React nên chưa kiểm được JSX); chưa xem giao diện trên trình duyệt, chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 02/12/2026 – T22 – người dùng báo đạt.
 - 02/12/2026 – T23 – Actions đỏ lần 1: lỗi kiểu ở `storyRules.ts` (tuple chỉ đọc); đã sửa. Giao truyện đọc (trang đọc chạm từ, tab Kho, E17 hiểu bài), bộ kiểm tra truyện, 1 truyện mẫu cho unit 1, nhiệm vụ "Đọc xong 1 truyện", nâng dữ liệu `version(7)` và sao lưu loại 8; **chưa chạy được `npm run check`, build, kiểm thử Vitest** (môi trường không có thư viện, không có mạng): mới chạy bằng bun bộ kiểm tra nội dung (đạt, gồm truyện mới) và thử 5 lỗi cố ý của truyện (đều bị bắt), tách từ trong 7 câu truyện và hàm câu hỏi; kiểm thử mới và phần ghi dữ liệu, nâng cấp `version(7)`, giao diện chưa chạy; chờ Actions xanh và thử trên điện thoại.
+- 02/12/2026 – T23 – người dùng báo đạt.
+- 02/12/2026 – T24-a – giao âm thanh chỉ Kokoro (từ, câu, âm tiết lẻ), 75% giọng nam, bỏ người đọc/máy đọc, bỏ `voiceSource`, kho âm thanh loại 2, workflow kho âm thanh mới (sửa tay). Chạy bằng bun: kiểm thử `core/audio`, `core/phonics` đạt (kiểm thử sao lưu không chạy được vì thiếu fake-indexeddb); `python -m unittest scripts/audio/test_sentences.py` 11 kiểm thử đạt (chia giọng, tách âm tiết, tạo index với giọng giả); kiểm tra kiểu file lõi bằng tsc 7.0.2 (không lỗi ngoài `import.meta.glob` của Vite). **Chưa chạy Kokoro thật, `npm run check`, build, giao diện**; chờ Actions xanh, chạy kho âm thanh và nghe thử.

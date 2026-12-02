@@ -1,6 +1,5 @@
 // Mở một lượt làm bài: đọc cài đặt, câu hỏi, bản lưu giữa chừng và các loại câu đang tắt.
 import { useEffect, useState } from 'react';
-import { voiceChoice } from '../../core/audio/voiceSource';
 import { db } from '../../core/db/db';
 import { loadPause, type PauseKind } from '../../core/db/listenRepo';
 import type { Plan } from '../../core/db/plans';
@@ -35,8 +34,6 @@ export function useOpenPlan(plan: Plan, onOpen: (state: State) => State, onFail:
     ])
       .then(([settings, { review, exercises, session }, listen, speak]) => {
         if (!active) return;
-        // Đặt trước khi hiện câu đầu để câu tự đọc đúng giọng đã chọn.
-        voiceChoice.set(settings.voiceSource);
         const pauses = { listen, speak };
         const start = session ?? startSession(plan.id, exercises);
         setState(onOpen({ settings, pauses, review, exercises, session: start }));

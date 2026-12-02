@@ -1,9 +1,10 @@
-"""Tạo âm thanh câu bằng Kokoro, chạy trong Actions của kho truc-han-audio (sau buildStore.ts):
+"""Tạo toàn bộ tiếng của app bằng Kokoro, chạy trong Actions của kho truc-han-audio:
 
     python app/scripts/audio/sentences.py app/content site kokoro-cache
 
-Thêm vào site/ thư mục sentences/, mục "sentences" trong index.json và trang nghe-thu.html.
-File đã tạo nằm trong kokoro-cache/ nên lần sau chỉ tạo câu mới hoặc câu đã đổi.
+Tạo từ (content/words), câu (units, stories), từng chữ trong câu và âm tiết pinyin
+(content/syllabus/syllables.json). Ghi site/clips/, site/syllables/, site/index.json (loại 2)
+và hai trang nghe thử. File đã tạo nằm trong kokoro-cache/ nên lần sau chỉ tạo phần mới hoặc đổi.
 """
 import hashlib
 import html
@@ -18,10 +19,13 @@ from pathlib import Path
 REPO_ID = "hexgrad/Kokoro-82M-v1.1-zh"
 REVISION = "01e7505bd6a7a2ac4975463114c3a7650a9f7218"  # cố định bản model
 WEIGHTS = "kokoro-v1_1-zh.pth"
-VOICE = "zf_001"  # giọng dùng trong app (nữ)
-OTHER_VOICE = "zm_010"  # giọng nam, chỉ để so sánh ở trang nghe thử
+MALE_VOICE = "zm_010"  # giọng nam (đã nghe thử ở T15)
+FEMALE_VOICE = "zf_001"  # giọng nữ
+MALE_PARTS = 3  # trên 4 phần: khoảng 75% nam, 25% nữ
+PARTS = 4
+SYLLABLE_VOICE = MALE_VOICE  # âm tiết lẻ dùng một giọng để so các thanh công bằng
 SPEED = 0.9  # chậm hơn bình thường một chút cho người học
-RECIPE = "1"  # tăng khi đổi cách tạo tiếng, để mọi file được tạo lại với tên mới
+RECIPE = "2"  # tăng khi đổi cách tạo tiếng, để mọi file được tạo lại với tên mới
 RATE = 24000
 SAMPLES = 20
 
@@ -34,16 +38,149 @@ def clip_key(text: str) -> str:
     return TRAILING.sub("", LEADING.sub("", unicodedata.normalize("NFC", text)))
 
 
-def read_sentences(content: Path) -> list[dict]:
-    """Mọi câu trong content/units và content/stories, bỏ câu trùng chữ."""
+# ---------- Giọng ----------
+
+# Nhân vật nói theo từ đầu của tên (tiếng Việt, ví dụ "Cô giáo"). Không có thì chia theo mã băm.
+FEMALE_WORDS = {"cô", "bà", "chị", "mẹ", "má", "nữ", "dì", "mợ", "thím", "gái"}
+MALE_WORDS = {"thầy", "ông", "anh", "bố", "ba", "cha", "cậu", "chú", "nam", "trai", "bác"}
+
+
+def _share(label: str) -> int:
+    return int(hashlib.sha256(label.encode("utf-8")).hexdigest()[:8], 16) % PARTS
+
+
+def speaker_gender(speaker: str) -> str | None:
+    words = set(re.split(r"\s+", speaker.strip().lower()))
+    if words & FEMALE_WORDS:
+        return "f"
+    if words & MALE_WORDS:
+        return "m"
+    return None
+
+
+def voice_for(text: str, speaker: str | None = None) -> str:
+    """Giọng cho một câu hoặc từ. Người nói đã biết giới thì theo giới; nếu không thì chia 3 nam : 1 nữ."""
+    gender = speaker_gender(speaker) if speaker else None
+    if gender is None:
+        label = f"speaker|{speaker}" if speaker else f"text|{clip_key(text)}"
+        gender = "m" if _share(label) < MALE_PARTS else "f"
+    return MALE_VOICE if gender == "m" else FEMALE_VOICE
+
+
+# ---------- Âm tiết pinyin -> âm vị của Kokoro tiếng Trung ----------
+
+# Bảng ZH_MAP của misaki/zh_frontend.py (misaki 0.9.4), chỉ phần dùng cho âm tiết.
+# kokoro_synth() kiểm tra lại với bản misaki đang cài.
+ZH_MAP = {
+    "b": "ㄅ", "p": "ㄆ", "m": "ㄇ", "f": "ㄈ", "d": "ㄉ", "t": "ㄊ", "n": "ㄋ", "l": "ㄌ",
+    "g": "ㄍ", "k": "ㄎ", "h": "ㄏ", "j": "ㄐ", "q": "ㄑ", "x": "ㄒ", "zh": "ㄓ", "ch": "ㄔ",
+    "sh": "ㄕ", "r": "ㄖ", "z": "ㄗ", "c": "ㄘ", "s": "ㄙ",
+    "a": "ㄚ", "o": "ㄛ", "e": "ㄜ", "ie": "ㄝ", "ai": "ㄞ", "ei": "ㄟ", "ao": "ㄠ", "ou": "ㄡ",
+    "an": "ㄢ", "en": "ㄣ", "ang": "ㄤ", "eng": "ㄥ", "er": "ㄦ", "i": "ㄧ", "u": "ㄨ", "v": "ㄩ",
+    "ii": "ㄭ", "iii": "十", "ve": "月", "ia": "压", "ian": "言", "iang": "阳", "iao": "要",
+    "in": "阴", "ing": "应", "iong": "用", "iou": "又", "ong": "中", "ua": "穵", "uai": "外",
+    "uan": "万", "uang": "王", "uei": "为", "uen": "文", "ueng": "瓮", "uo": "我", "van": "元",
+    "vn": "云",
+    "1": "1", "2": "2", "3": "3", "4": "4", "5": "5",
+}
+INITIALS = ["zh", "ch", "sh", "b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h",
+            "j", "q", "x", "r", "z", "c", "s"]
+
+
+def split_syllable(key: str) -> tuple[str, str, str]:
+    """"hao3" -> ("h", "ao", "3"). ü viết là v ("lv4"). Giống cách pypinyin tách ở chế độ strict."""
+    if not re.fullmatch(r"[a-z]+[1-5]", key):
+        raise ValueError(f"Không phải âm tiết: {key}")
+    base, tone = key[:-1], key[-1]
+    if base[0] in "yw":  # y, w không phải phụ âm đầu
+        rest = base[1:]
+        if base[0] == "y":
+            if rest[0] == "u":
+                final = "v" + rest[1:]  # yu yue yuan yun
+            elif rest[0] == "i":
+                final = rest  # yi yin ying
+            elif rest == "ou":
+                final = "iou"
+            else:
+                final = "i" + rest  # ya ye yao yan yang yong
+        else:
+            final = "u" if rest == "u" else "u" + rest  # wu / wa wo wai wei wan wen wang weng
+        return "", final, tone
+    initial = next((i for i in INITIALS if base.startswith(i)), "")
+    final = base[len(initial):]
+    if initial in ("j", "q", "x") and final.startswith("u"):
+        final = "v" + final[1:]  # ju jue juan jun
+    elif final == "iu":
+        final = "iou"
+    elif final == "ui":
+        final = "uei"
+    elif final == "un":
+        final = "uen"
+    elif final == "i" and initial in ("zh", "ch", "sh", "r"):
+        final = "iii"
+    elif final == "i" and initial in ("z", "c", "s"):
+        final = "ii"
+    return initial, final, tone
+
+
+def syllable_phonemes(key: str) -> str:
+    initial, final, tone = split_syllable(key)
+    parts = [p for p in (initial, final, tone) if p]
+    missing = [p for p in parts if p not in ZH_MAP]
+    if missing:
+        raise ValueError(f"Âm tiết {key}: chưa có âm vị cho {missing}")
+    return "".join(ZH_MAP[p] for p in parts)
+
+
+def audio_key(plain: str, tone: int) -> str:
+    """Giống audioKey trong src/core/phonics/syllables.ts: ("lü", 4) -> "lv4"."""
+    return f"{plain.replace('ü', 'v')}{tone}"
+
+
+# ---------- Đọc nội dung ----------
+
+def read_syllables(content: Path) -> list[str]:
+    data = json.loads((content / "syllabus" / "syllables.json").read_text("utf-8"))
+    return [audio_key(plain, tone) for plain in data["syllables"] for tone in (1, 2, 3, 4)]
+
+
+def read_texts(content: Path) -> dict[str, dict]:
+    """Khóa tra cứu -> {"text", "speaker"}: câu, từ, từng chữ trong câu, tên riêng."""
     found: dict[str, dict] = {}
+
+    def add(text: str, speaker: str | None = None) -> None:
+        key = clip_key(text)
+        if not key:
+            return
+        entry = found.setdefault(key, {"text": text, "speaker": None})
+        if speaker and not entry["speaker"]:
+            entry["speaker"] = speaker
+
+    for path in sorted((content / "words").glob("*.json")):
+        for word in json.loads(path.read_text("utf-8")):
+            add(word["hanzi"])
     for path in sorted((content / "units").glob("*.json")):
-        for sentence in json.loads(path.read_text("utf-8"))["sentences"]:
-            found.setdefault(sentence["zh"], sentence)
+        unit = json.loads(path.read_text("utf-8"))
+        speakers = {
+            line["sentence"]: line["speaker"]
+            for lesson in unit["lessons"]
+            for line in lesson.get("dialogue", [])
+        }
+        for sentence in unit["sentences"]:
+            add(sentence["zh"], speakers.get(sentence["id"]))
+            for token in sentence["tokens"]:
+                add(token)
+        for name in unit.get("names", []):
+            add(name["zh"])
     for path in sorted((content / "stories").glob("*.json")):
-        for sentence in json.loads(path.read_text("utf-8"))["lines"]:
-            found.setdefault(sentence["zh"], sentence)
-    return list(found.values())
+        story = json.loads(path.read_text("utf-8"))
+        for line in story["lines"]:
+            add(line["zh"], line.get("speaker"))
+            for token in line["tokens"]:
+                add(token)
+        for name in story.get("names", []):
+            add(name["zh"])
+    return found
 
 
 def file_name(voice: str, text: str) -> str:
@@ -52,32 +189,34 @@ def file_name(voice: str, text: str) -> str:
     return hashlib.sha256(recipe.encode("utf-8")).hexdigest()[:16] + ".mp3"
 
 
-def app_clips(sentences: list[dict], recorded: set[str]) -> dict[str, str]:
-    """Khóa tra cứu -> câu cần tạo. Chữ đã có bản ghi người thật thì không tạo."""
-    plan: dict[str, str] = {}
-    for sentence in sentences:
-        key = clip_key(sentence["zh"])
-        if not key or key in recorded:
-            continue
-        if key in plan:
-            print(f"Chú ý: '{sentence['zh']}' dùng chung tiếng với '{plan[key]}'.")
-            continue
-        plan[key] = sentence["zh"]
-    return plan
+def make_jobs(texts: dict[str, dict], syllables: list[str]) -> dict[str, dict]:
+    """Tên file (kèm thư mục) -> việc cần làm. Khóa của app nằm trong job["key"]."""
+    jobs: dict[str, dict] = {}
+    for key, entry in texts.items():
+        voice = voice_for(entry["text"], entry["speaker"])
+        jobs[f"clips/{file_name(voice, key)}"] = {
+            "key": key, "voice": voice, "text": key, "phonemes": None,
+        }
+    for key in syllables:
+        ps = syllable_phonemes(key)
+        jobs[f"syllables/{file_name(SYLLABLE_VOICE, 'ps:' + key + ':' + ps)}"] = {
+            "key": key, "voice": SYLLABLE_VOICE, "text": key, "phonemes": ps,
+        }
+    return jobs
 
 
-def test_set(sentences: list[dict]) -> list[dict]:
-    """20 câu để nghe thử: ưu tiên câu dài, giữ thứ tự trong bài."""
-    longest = sorted(sentences, key=lambda s: -len(clip_key(s["zh"])))[:SAMPLES]
-    chosen = {s["zh"] for s in longest}
-    return [s for s in sentences if s["zh"] in chosen]
-
+# ---------- Kokoro ----------
 
 def kokoro_synth():
-    """Nạp model một lần; trả về hàm (giọng, câu) -> các mẫu âm thanh float32."""
+    """Nạp model một lần; trả về hàm (giọng, câu, âm vị) -> các mẫu âm thanh float32."""
     import numpy
     from huggingface_hub import hf_hub_download
     from kokoro import KModel, KPipeline
+    from misaki.zh_frontend import ZH_MAP as MISAKI_ZH_MAP
+
+    for symbol, mapped in ZH_MAP.items():  # bản misaki khác bảng đã chép thì dừng, đừng tạo tiếng sai
+        if MISAKI_ZH_MAP.get(symbol) != mapped:
+            raise RuntimeError(f"ZH_MAP của misaki khác bảng trong script ở '{symbol}'.")
 
     def fetch(name: str) -> str:
         return hf_hub_download(repo_id=REPO_ID, filename=name, revision=REVISION)
@@ -89,11 +228,17 @@ def kokoro_synth():
         # Câu dài model hay đọc gấp nên giảm dần (theo mẫu samples/make_zh.py của model).
         return SPEED * max(0.8, min(1.0, 1 - (length - 83) / 500))
 
-    def synth(voice: str, text: str):
-        results = pipeline(text, voice=fetch(f"voices/{voice}.pt"), speed=speed)
-        parts = [r.audio.numpy() for r in results if r.audio is not None]
+    def synth(voice: str, text: str, phonemes: str | None):
+        voice_path = fetch(f"voices/{voice}.pt")
+        if phonemes is not None:
+            pack = pipeline.load_voice(voice_path)
+            result = KPipeline.infer(model, phonemes, pack, SPEED)
+            parts = [result.audio.numpy()]
+        else:
+            results = pipeline(text, voice=voice_path, speed=speed)
+            parts = [r.audio.numpy() for r in results if r.audio is not None]
         if not parts:
-            raise RuntimeError(f"Không tạo được tiếng cho câu: {text}")
+            raise RuntimeError(f"Không tạo được tiếng cho: {text}")
         return numpy.concatenate(parts).astype(numpy.float32)
 
     return synth
@@ -101,6 +246,7 @@ def kokoro_synth():
 
 def encode_mp3(samples, target: Path) -> None:
     """Ghi MP3 một kênh 64 kbps; chỉ đặt tên thật khi ffmpeg xong hẳn."""
+    target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".part")
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1",
@@ -111,12 +257,14 @@ def encode_mp3(samples, target: Path) -> None:
     partial.replace(target)
 
 
+# ---------- Trang nghe thử ----------
+
 PAGE = """<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nghe thử giọng câu</title>
+<title>{title}</title>
 <style>
 body {{ font-family: system-ui, sans-serif; margin: 0 auto; max-width: 40rem; padding: 1rem; }}
 li {{ margin-bottom: 1.5rem; }}
@@ -125,9 +273,8 @@ audio {{ display: block; width: 100%; }}
 </style>
 </head>
 <body>
-<h1>Nghe thử {count} câu</h1>
-<p>Giọng A ({voice}) đang dùng trong app. Giọng B ({other}) chỉ để so sánh.
-Ghi lại số câu đọc sai chữ, sai thanh, bị cụt hoặc có tiếng lạ.</p>
+<h1>{title}</h1>
+<p>{note}</p>
 <ol>
 {items}
 </ol>
@@ -144,70 +291,107 @@ document.addEventListener('play', (event) => {{
 """
 
 ITEM = """<li>
-<div class="zh" lang="zh-CN">{zh}</div>
-<div>{pinyin}</div>
-<div>{vi}</div>
-<p>A<audio controls preload="none" src="sentences/{a}"></audio></p>
-<p>B<audio controls preload="none" src="sentences/{b}"></audio></p>
+<div class="zh" lang="zh-CN">{head}</div>
+<div>{detail}</div>
+<audio controls preload="none" src="{src}"></audio>
 </li>"""
 
+# Cặp âm hay nhầm và vài âm khó, để nghe đủ bốn thanh.
+SYLLABLE_SAMPLES = ["ma", "ba", "ni", "shi", "zhi", "ju", "lv", "xue", "wo", "yi", "chong", "hao"]
 
-def listening_page(samples: list[dict]) -> str:
+
+def page(title: str, note: str, rows: list[tuple[str, str, str]]) -> str:
     items = "\n".join(
-        ITEM.format(
-            zh=html.escape(s["zh"]),
-            pinyin=html.escape(s["pinyin"]),
-            vi=html.escape(s["vi"]),
-            a=file_name(VOICE, s["zh"]),
-            b=file_name(OTHER_VOICE, s["zh"]),
-        )
-        for s in samples
+        ITEM.format(head=html.escape(h), detail=html.escape(d), src=s) for h, d, s in rows
     )
-    return PAGE.format(count=len(samples), voice=VOICE, other=OTHER_VOICE, items=items)
+    return PAGE.format(title=title, note=note, items=items)
+
+
+def listening_pages(jobs: dict[str, dict], texts: dict[str, dict], syllables: list[str]):
+    by_key = {job["key"]: path for path, job in jobs.items()}
+    longest = sorted(texts, key=lambda k: -len(k))[:SAMPLES]
+    rows = [
+        (key, f"{jobs[by_key[key]]['voice']}" + (f" · {texts[key]['speaker']}" if texts[key]["speaker"] else ""),
+         by_key[key])
+        for key in sorted(longest, key=list(texts).index)
+    ]
+    sentences = page(
+        f"Nghe thử {len(rows)} câu",
+        "Ghi lại số câu đọc sai chữ, sai thanh, bị cụt hoặc có tiếng lạ. Dòng nhỏ là giọng đã dùng.",
+        rows,
+    )
+    wanted = [audio_key(plain, tone) for plain in SYLLABLE_SAMPLES for tone in (1, 2, 3, 4)]
+    srows = [(k, f"{syllable_phonemes(k)} · {SYLLABLE_VOICE}", by_key[k]) for k in wanted if k in by_key]
+    sylls = page(
+        "Nghe thử âm tiết lẻ",
+        "Mỗi âm có đủ bốn thanh. Nghe xem thanh 1, 2, 3, 4 có khác nhau rõ không.",
+        srows,
+    )
+    return sentences, sylls
 
 
 def build(content: Path, site: Path, cache: Path, load_synth=kokoro_synth) -> dict:
-    sentences = read_sentences(content)
-    if not sentences:
-        raise RuntimeError("Không tìm thấy câu nào trong content/units.")
-    index_path = site / "index.json"
-    index = json.loads(index_path.read_text("utf-8"))
-    plan = app_clips(sentences, set(index["words"]))
-    samples = test_set(sentences)
-
-    jobs = {file_name(VOICE, text): (VOICE, text) for text in plan.values()}
-    for sentence in samples:
-        for voice in (VOICE, OTHER_VOICE):
-            jobs[file_name(voice, sentence["zh"])] = (voice, sentence["zh"])
+    texts = read_texts(content)
+    if not texts:
+        raise RuntimeError("Không tìm thấy từ hoặc câu nào trong content.")
+    syllables = read_syllables(content)
+    jobs = make_jobs(texts, syllables)
 
     cache.mkdir(parents=True, exist_ok=True)
-    out = site / "sentences"
-    out.mkdir(parents=True, exist_ok=True)
     synth = None
     made = 0
-    for name, (voice, text) in jobs.items():
+    for path, job in jobs.items():
+        name = path.replace("/", "_")
         saved = cache / name
         if not saved.exists():
             synth = synth or load_synth()
-            audio = synth(voice, text)
+            audio = synth(job["voice"], job["text"], job["phonemes"])
             if len(audio) < RATE // 5:  # ngắn hơn 0,2 giây là hỏng
-                raise RuntimeError(f"Tiếng quá ngắn ({voice}): {text}")
+                raise RuntimeError(f"Tiếng quá ngắn ({job['voice']}): {job['text']}")
             encode_mp3(audio, saved)
             made += 1
-            print(f"[{made}] {voice} {text}", flush=True)
-        shutil.copyfile(saved, out / name)
+            print(f"[{made}] {job['voice']} {job['text']}", flush=True)
+        target = site / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(saved, target)
 
     # Bỏ file không còn dùng để bộ nhớ đệm không phình mãi.
+    keep = {path.replace("/", "_") for path in jobs}
     for old in cache.iterdir():
-        if old.name not in jobs:
+        if old.name not in keep:
             old.unlink()
 
-    index["sentences"] = {
-        key: f"sentences/{file_name(VOICE, text)}" for key, text in plan.items()
-    }
-    index_path.write_text(json.dumps(index, ensure_ascii=False), "utf-8")
-    (site / "nghe-thu.html").write_text(listening_page(samples), "utf-8")
-    return {"sentences": len(plan), "samples": len(samples), "made": made}
+    clips = {job["key"]: path for path, job in jobs.items()}
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "index.json").write_text(
+        json.dumps({"version": 2, "clips": clips}, ensure_ascii=False), "utf-8"
+    )
+    sentences, sylls = listening_pages(jobs, texts, syllables)
+    (site / "nghe-thu.html").write_text(sentences, "utf-8")
+    (site / "nghe-thu-am-tiet.html").write_text(sylls, "utf-8")
+    (site / "index.html").write_text(CREDITS, "utf-8")
+    return {"clips": len(clips), "syllables": len(syllables), "made": made}
+
+
+CREDITS = """<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kho âm thanh Trúc Hán</title>
+</head>
+<body>
+<h1>Kho âm thanh Trúc Hán</h1>
+<p>Toàn bộ tiếng do máy tạo bằng
+<a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh">Kokoro-82M-v1.1-zh</a>
+(giấy phép Apache 2.0; dữ liệu tiếng Trung do LongMaoData cung cấp).</p>
+<ul>
+<li><a href="nghe-thu.html">Nghe thử câu</a></li>
+<li><a href="nghe-thu-am-tiet.html">Nghe thử âm tiết</a></li>
+</ul>
+</body>
+</html>
+"""
 
 
 if __name__ == "__main__":
@@ -215,6 +399,6 @@ if __name__ == "__main__":
         raise SystemExit("Cách dùng: sentences.py <content> <site> <cache>")
     done = build(*(Path(arg) for arg in sys.argv[1:4]))
     print(
-        f"Xong: {done['sentences']} câu cho app, {done['samples']} câu nghe thử, "
+        f"Xong: {done['clips']} tiếng (gồm {done['syllables']} âm tiết), "
         f"tạo mới {done['made']} file."
     )

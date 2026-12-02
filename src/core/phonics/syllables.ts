@@ -118,9 +118,12 @@ export function markTone(plain: string, tone: number): string {
   return mark ? plain.slice(0, index) + mark + plain.slice(index + 1) : plain;
 }
 
-/** Tên bản ghi trong kho âm thanh: ("lü", 4) → "lv4". */
+/** Tên tiếng trong kho âm thanh: ("lü", 4) → "lv4". */
 export function audioKey(plain: string, tone: number): string {
-  // Kho nguồn đặt tên riêng cho jù là "jv4".
-  const base = plain === 'ju' && tone === 4 ? 'jv' : plain.replace(/ü/g, 'v');
-  return `${base}${tone}`;
+  return `${plain.replace(/ü/g, 'v')}${tone}`;
 }
+
+/** Mọi âm tiết thường dùng (không trùng), dạng có ü. Phải khớp content/syllabus/syllables.json. */
+export const ALL_SYLLABLES: readonly string[] = [
+  ...new Set(SYLLABLE_GROUPS.flatMap((g) => g.rows.flatMap((r) => r.syllables))),
+];

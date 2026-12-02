@@ -13,15 +13,7 @@ export function CreditsSection() {
         (giấy phép MIT, © 2026 Alvaro Serrano).
       </p>
       <p className={styles.note}>
-        Bản ghi người thật:{' '}
-        <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noreferrer">
-          hugolpz/audio-cmn
-        </a>{' '}
-        (giấy phép CC BY-SA). Từ: Yue Tan (Shtooka); âm tiết: Chen Wang; nén và đặt tên file: Hugo
-        Lopez.
-      </p>
-      <p className={styles.note}>
-        Giọng đọc câu: máy tạo sẵn bằng{' '}
+        Giọng đọc (từ, câu, âm tiết): máy tạo sẵn bằng{' '}
         <a
           href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh"
           target="_blank"
