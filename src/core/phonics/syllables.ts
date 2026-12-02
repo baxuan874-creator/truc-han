@@ -123,7 +123,7 @@ export function audioKey(plain: string, tone: number): string {
   return `${plain.replace(/ü/g, 'v')}${tone}`;
 }
 
-/** Mọi âm tiết thường dùng (không trùng), dạng có ü. Phải khớp content/syllabus/syllables.json. */
+/** Mọi âm tiết thường dùng (không trùng), dạng có ü. Phải khớp scripts/audio/syllables.json. */
 export const ALL_SYLLABLES: readonly string[] = [
   ...new Set(SYLLABLE_GROUPS.flatMap((g) => g.rows.flatMap((r) => r.syllables))),
 ];

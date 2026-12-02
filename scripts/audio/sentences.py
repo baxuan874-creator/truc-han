@@ -3,7 +3,7 @@
     python app/scripts/audio/sentences.py app/content site kokoro-cache
 
 Tạo từ (content/words), câu (units, stories), từng chữ trong câu và âm tiết pinyin
-(content/syllabus/syllables.json). Ghi site/clips/, site/syllables/, site/index.json (loại 2)
+(scripts/audio/syllables.json). Ghi site/clips/, site/syllables/, site/index.json (loại 2)
 và hai trang nghe thử. File đã tạo nằm trong kokoro-cache/ nên lần sau chỉ tạo phần mới hoặc đổi.
 """
 import hashlib
@@ -139,8 +139,8 @@ def audio_key(plain: str, tone: int) -> str:
 
 # ---------- Đọc nội dung ----------
 
-def read_syllables(content: Path) -> list[str]:
-    data = json.loads((content / "syllabus" / "syllables.json").read_text("utf-8"))
+def read_syllables(content: Path | None = None) -> list[str]:
+    data = json.loads((Path(__file__).parent / "syllables.json").read_text("utf-8"))
     return [audio_key(plain, tone) for plain in data["syllables"] for tone in (1, 2, 3, 4)]
 
 

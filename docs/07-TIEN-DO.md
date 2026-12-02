@@ -96,7 +96,7 @@
 - **Âm thanh chỉ Kokoro (T24-a, người dùng yêu cầu 02/12; thay các mục "người đọc / máy đọc" ở T09, T10, T11, T15):** bỏ bản ghi người thật (audio-cmn) và giọng điện thoại; bỏ cài đặt `voiceSource` (không đổi cấu trúc dữ liệu: file sao lưu cũ còn mục này thì bị bỏ qua, `BACKUP_FORMAT` vẫn 8). Không có giọng dự phòng: chưa có file tiếng thì nút nhỏ ẩn, nút to báo "Chưa có tiếng cho nội dung này".
 - Giọng (T24-a, `scripts/audio/sentences.py`): `zm_010` (nam) và `zf_001` (nữ); câu và từ chia theo mã băm 3 nam : 1 nữ (khoảng 75% nam, có kiểm thử); nhân vật hội thoại/truyện theo giới đoán từ chữ đầu của tên (Cô, Bà, Chị, Mẹ → nữ; Thầy, Ông, Anh, Bố → nam), nhân vật khác theo mã băm của tên; âm tiết lẻ luôn giọng nam để các thanh so công bằng. Tốc độ 0.9, MP3 64 kbps, model cố định `01e7505` như T15. Thêm giọng nam thứ hai phải tra tên giọng thật trong model trước.
 - Kho âm thanh loại 2: `index.json` = `{version: 2, clips: {khóa: đường dẫn}}`; khóa là chữ Hán bỏ dấu câu hai đầu (từ, câu, từng chữ trong câu, tên riêng) hoặc âm tiết kiểu `hao3`; đường dẫn `clips/<mã băm>.mp3` hoặc `syllables/<mã băm>.mp3`. Index loại 1 (kho cũ) chỉ lấy phần `sentences`. Bộ nhớ file trên máy đổi sang `truc-han-audio-v2`, bản `-v1` tự xóa.
-- Âm tiết lẻ do Kokoro đọc từ **âm vị dựng sẵn** (initial + final + số thanh, theo bảng ZH_MAP của misaki 0.9.4, script kiểm lại với bản misaki đang cài) vì nhiều tổ hợp không có chữ Hán thật. Danh sách âm tiết ở `content/syllabus/syllables.json`, phải khớp `ALL_SYLLABLES` (có kiểm thử). Tên tiếng `ju4` (không còn `jv4`).
+- Âm tiết lẻ do Kokoro đọc từ **âm vị dựng sẵn** (initial + final + số thanh, theo bảng ZH_MAP của misaki 0.9.4, script kiểm lại với bản misaki đang cài) vì nhiều tổ hợp không có chữ Hán thật. Danh sách âm tiết ở `scripts/audio/syllables.json` (không để trong `content/` vì bộ kiểm tra nội dung chặn file lạ), phải khớp `ALL_SYLLABLES` (có kiểm thử). Tên tiếng `ju4` (không còn `jv4`).
 - Phần máy chấm (bỏ biểu đồ cao độ, chấm nhận dạng + đo thanh ngầm, đưa vào bài học) thuộc **T24-b**, người dùng đã chọn cách "nhận dạng + đo thanh ngầm" (02/12); chưa làm.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
@@ -165,7 +165,7 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/features/audio/` – `SoundButtons` (🔊 🐢), `sound.module.css`
 - `src/core/audio/player.ts` – phát file Kokoro; `clipLibrary.ts` (kho tiếng), `clipStore.ts` (lưu offline), `clips.ts` (+ `clips.test.ts`)
 - `src/features/audio/useClip.ts`, `src/features/profile/ClipSection.tsx` – mục "Âm thanh thu sẵn" ở tab Tôi
-- `scripts/audio/sentences.py` (+ `test_sentences.py`), `requirements.txt` – tạo toàn bộ tiếng (từ, câu, âm tiết) bằng Kokoro và hai trang nghe thử; `content/syllabus/syllables.json` – danh sách âm tiết
+- `scripts/audio/sentences.py` (+ `test_sentences.py`), `requirements.txt` – tạo toàn bộ tiếng (từ, câu, âm tiết) bằng Kokoro và hai trang nghe thử; `scripts/audio/syllables.json` – danh sách âm tiết
 - `src/core/phonics/` – `syllables` (bảng âm, đặt dấu thanh, tên bản ghi), `pairs` (cặp âm dễ nhầm), `drills` (sinh E10, E11), `run` (lượt luyện) (+ `phonics.test.ts`)
 - `src/features/practice/` – tab Luyện: `PracticePage`; bảng pinyin (`#/luyen/bang-pinyin`): `PinyinTablePage`, `TonePanel`, `ToneGuide`, `useSyllable`; luyện âm (`#/luyen/nghe/<mã>`): `DrillPage`, `DrillPlayer`, `DrillQuestion`, `DrillSummary`
 - `src/features/learn/` – tab Học: `LearnPage`, `UnitPath`, `PathStep`, `useLearn`, `unfinished`

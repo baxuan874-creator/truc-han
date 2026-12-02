@@ -162,9 +162,9 @@ describe('lượt luyện', () => {
 });
 
 describe('danh sách âm tiết dùng để tạo tiếng', () => {
-  it('content/syllabus/syllables.json khớp bảng âm tiết', async () => {
+  it('scripts/audio/syllables.json khớp bảng âm tiết', async () => {
     const { readFileSync } = await import('node:fs');
-    const file = JSON.parse(readFileSync('content/syllabus/syllables.json', 'utf-8')) as {
+    const file = JSON.parse(readFileSync('scripts/audio/syllables.json', 'utf-8')) as {
       syllables: string[];
     };
     expect(file.syllables).toEqual([...ALL_SYLLABLES]);
