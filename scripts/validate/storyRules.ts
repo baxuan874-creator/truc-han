@@ -33,7 +33,8 @@ function checkStory(
   const error = (message: string) => report.errors.push(`Truyện ${story.id}: ${message}`);
   if (!new RegExp(`^${unit.id}-t\\d+$`).test(story.id)) error(`mã truyện phải có dạng ${unit.id}-t1`);
   const names = [...(unit.names ?? []), ...(story.names ?? [])];
-  const known: Readings = new Map([...readings, ...names.map((n) => [n.zh, [n.pinyin]] as const)]);
+  const known: Readings = new Map(readings);
+  for (const name of names) known.set(name.zh, [...(known.get(name.zh) ?? []), name.pinyin]);
   const lineId = new RegExp(`^s:${story.id}-\\d{2}$`);
   for (const line of story.lines) {
     if (!lineId.test(line.id)) error(`mã câu ${line.id} phải có dạng s:${story.id}-01`);
