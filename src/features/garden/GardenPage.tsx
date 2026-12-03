@@ -5,15 +5,21 @@ import pageStyles from '../../app/TabPage.module.css';
 import { UNITS } from '../../core/content/repo';
 import { db } from '../../core/db/db';
 import { loadGarden, type Garden } from '../../core/db/gardenRepo';
+import { latestArea, plantsIn, type AreaId } from '../../core/garden/areas';
 import { nextScenery, SCENERY, unlockedScenery } from '../../core/garden/garden';
+import { SEASON_NAMES, skyOf, TIME_NAMES, WEATHER_NAMES } from '../../core/garden/sky';
+import { AreaTabs } from './AreaTabs';
 import styles from './garden.module.css';
 import { GardenScene } from './GardenScene';
 import { PlantCard } from './PlantCard';
+import { SkyPreview, type Preview } from './SkyPreview';
 
 /** Trang vườn trúc (`#/vuon`). */
 export function GardenPage() {
   const [garden, setGarden] = useState<Garden | null>(null);
   const [failed, setFailed] = useState(false);
+  const [picked, setPicked] = useState<AreaId | null>(null);
+  const [preview, setPreview] = useState<Preview>({});
 
   useEffect(() => {
     document.title = 'Vườn trúc · Trúc Hán';
@@ -32,6 +38,13 @@ export function GardenPage() {
   const { plants, totalXp } = garden;
   const next = nextScenery(totalXp);
   const thirsty = plants.some((p) => p.health !== 'green');
+  const area = preview.area ?? picked ?? latestArea(plants);
+  const real = skyOf(new Date());
+  const sky = {
+    time: preview.time ?? real.time,
+    season: preview.season ?? real.season,
+    weather: preview.weather ?? real.weather,
+  };
 
   return (
     <>
@@ -39,8 +52,19 @@ export function GardenPage() {
       <p className={pageStyles.intro}>
         Mỗi unit một cây. Học thì cây lớn, ôn đúng hạn thì cây xanh.
       </p>
-      <GardenScene
+      <AreaTabs
         plants={plants}
+        current={area}
+        onPick={(id) => {
+          setPicked(id);
+          setPreview({ ...preview, area: undefined });
+        }}
+      />
+      <GardenScene
+        key={area}
+        area={area}
+        sky={sky}
+        plants={plantsIn(area, plants)}
         scenery={unlockedScenery(totalXp)}
         mood={thirsty ? 'buon' : 'chao'}
       />
@@ -48,6 +72,12 @@ export function GardenPage() {
         {thirsty ? 'Có cây đang khát, ôn vài thẻ là xanh lại.' : 'Vườn đang ổn. '}
         {next && !thirsty && `Còn ${next.xp - totalXp} XP nữa mở ${next.name.toLowerCase()}.`}
       </p>
+
+      <p className={pageStyles.intro}>
+        {TIME_NAMES[sky.time]} mùa {SEASON_NAMES[sky.season].toLowerCase()} ·{' '}
+        {WEATHER_NAMES[sky.weather]}
+      </p>
+      <SkyPreview preview={preview} onChange={setPreview} />
 
       <h2 className={styles.heading}>Cây của bạn</h2>
       <ul className={styles.grid}>

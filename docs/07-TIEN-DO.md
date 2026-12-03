@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T24-d** (Actions xanh; thử truyện dạng mới), đạt thì đánh [x] và làm **T24-e** (vườn trúc nâng cấp; người dùng chọn mục trong danh sách ở `docs/08-YEU-CAU-MOI.md` trước). T24-a, T24-b, T24-c người dùng báo đạt.
+- Việc tiếp theo: **xác nhận T24-e1** (Actions xanh; thử trang vườn), đạt thì đánh [x] và làm **T24-e2** (tưới nước, Trúc cử động). T24-a đến T24-d người dùng báo đạt.
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -105,6 +105,8 @@
 - File sao lưu lên loại 9 (sổ lỗi có thêm loại E18); không đổi bảng IndexedDB, vẫn `version(7)`.
 - **Truyện dạng mới (T24-d, thay cách đọc của T23):** truyện hiện dần, tới câu có `choice` thì dừng cho người học chọn lời thoại (**E16**): tình huống bằng tiếng Việt, 2–4 câu tiếng Trung (pinyin theo cài đặt; "chạm mới hiện" thì hiện sau khi chọn), chọn một lần, hiện đúng/sai, nghĩa từng câu, giải thích, tự đọc câu đúng rồi "Tiếp tục truyện". Hết truyện mới tới câu hỏi E17. Điểm lưu = lời thoại + câu hỏi (cùng dạng cũ, không đổi dữ liệu, `BACKUP_FORMAT` vẫn 9); không XP, không vào sổ lỗi. Thoát giữa chừng thì đọc lại từ đầu.
 - Dữ liệu truyện: `lines[].choice = {ask, wrong: [{zh, tokens, pinyin, vi}], why}`; câu mang `choice` là đáp án đúng. Mỗi truyện ít nhất 1 chỗ chọn, mỗi chỗ 1–3 câu sai (câu sai là câu đúng tiếng Trung nhưng không hợp tình huống, chỉ dùng từ đã học, dịch sát chữ Hán). `sentences.py` tạo tiếng cả cho câu sai.
+- **Vườn trúc nâng cấp (T24-e, người dùng chọn 03/12 các ý 1, 2, 3, 4, 5, 8, 9, 10, 11):** e1 = cảnh (1 cuộn ngang đủ mọi cây; 2 buổi và mùa theo giờ máy; 3 mưa, tuyết, đom đóm, hoa/lá rơi; 4 khu theo cấp HSK). e2 = tưới nước khi ôn đúng (5), Trúc đi lại, ngủ, ăn, chạm thì phản ứng, nói câu đã học (9). e3 = cửa hàng trang trí dùng "lá trúc" (8). e4 = thú ghé thăm theo chuỗi ngày + sổ sưu tầm (10), tủ đồ cho Trúc (11). Ý 6, 7, 12–15 không chọn.
+- T24-e1 (`core/garden/sky.ts`, `areas.ts`, `layout.ts`): sáng 5–11 giờ, chiều 11–18, tối còn lại; xuân tháng 2–4, hạ 5–7, thu 8–10, đông 11–1; thời tiết cố định theo ngày trong nhóm của mùa, tối quang đãng (trừ đông) thì có đom đóm. Khu: Rừng trúc (HSK1, luôn mở), Hồ sen (HSK2), Phố cổ (HSK3), Núi mây (HSK4–6); mở khi đã trồng cây của cấp đó. Cảnh vật mở bằng XP đặt ở Rừng trúc (trăng tròn hiện ở mọi khu). Mục "Xem thử cảnh" cho xem mọi buổi, mùa, thời tiết, khu (kể cả khu khóa), không lưu. Không đổi dữ liệu, `BACKUP_FORMAT` vẫn 9.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
@@ -112,7 +114,7 @@
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
 - [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
-- [x] T21  [x] T22  [x] T23  [x] T24-a  [x] T24-b  [x] T24-c  [~] T24-d  [ ] T24-e (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
+- [x] T21  [x] T22  [x] T23  [x] T24-a  [x] T24-b  [x] T24-c  [x] T24-d  [~] T24-e1  [ ] T24-e2  [ ] T24-e3  [ ] T24-e4 (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -185,7 +187,8 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/features/daily/` – `StatusBar` (đầu trang), trang `#/hom-nay` (`TodayPage`, `QuestList`, `WeekStrip`), thưởng cuối lượt (`RewardPanel`, `RoundReward`, `GoalBar`), `useDaily`; `features/learn/BacklogHint.tsx`
 - `src/core/mascot/mood.ts` (+ test) – vẻ mặt và lời của Trúc; `src/features/mascot/` – `Mascot` (SVG), `MascotSays`, `Cheer`
 - `src/core/badges/badges.ts` (+ test), `core/db/badgeRepo.ts` (+ test) – huy hiệu; `src/features/badges/` – `BadgesPage`, `BadgeCard`, `NewBadges`, `useBadges`
-- `src/core/garden/garden.ts` (+ test), `core/db/gardenRepo.ts` – vườn trúc; `src/features/garden/` – `GardenPage`, `GardenScene`, `Bamboo`, `PlantCard`
+- `src/core/garden/` – `garden` (cây, cảnh vật) (+ test), `areas` (khu), `sky` (buổi, mùa, thời tiết), `layout` (chỗ cắm cây) (+ `scene.test.ts`); `core/db/gardenRepo.ts`
+- `src/features/garden/` – `GardenPage`, `GardenScene`, `SkyLayer`, `Backdrop`, `Decor`, `WeatherLayer`, `AreaTabs`, `SkyPreview`, `Bamboo`, `PlantCard`, `palette.ts`, `scene.module.css`
 - `src/features/effects/Confetti.tsx` – mưa lá trúc
 - `src/core/write/` – viết chữ: `rules` (con số), `files` (chữ cần dữ liệu nét), `chars` (danh sách chữ), `guide` (nét cơ bản, quy tắc), `quiz` (đếm nét, lời báo), `strokeData` (tải nét) (+ `write.test.ts`)
 - `src/features/write/` – `WritePage`, `StrokeGuide`, `CharPage`, `WritePractice` (ba bước), `WriteBoard` (ô viết), `WriteStep`, `CharTask` (câu viết trong bài và ôn), `useWriter` (hanzi-writer), `useStrokeData`, `list.module.css`, `write.module.css`
@@ -249,7 +252,7 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Chỉnh đồng hồ máy tới hoặc lùi làm XP rơi vào ngày khác; app không chống gian lận.
 - Thời gian lượt luyện ở tab Luyện tính cả lúc ngồi chờ (chưa hiển thị ở đâu).
 
-- Vườn trúc: cảnh chỉ vẽ 4 cây mới nhất, đủ mọi cây ở danh sách bên dưới. Chưa có sổ tay chữ Hán, câu chuyện xuyên suốt, thẻ văn hóa (docs/01).
+- Vườn trúc: hiện nội dung chỉ có HSK1 nên ba khu còn lại đang khóa (chỉ xem thử được). Chưa có sổ tay chữ Hán, câu chuyện xuyên suốt, thẻ văn hóa (docs/01).
 - Biểu tượng huy hiệu là emoji nên hình khác nhau giữa các máy.
 - `daily.module.css` gần 200 dòng, tách phần thưởng ra khi sửa lần tới.
 - Viết chữ: mới thử bằng cảm ứng giả lập, độ khó chấm nét (mặc định của hanzi-writer) có thể phải chỉnh theo máy thật.
@@ -314,3 +317,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 03/12/2026 – T24-c – giao thư viện ngữ pháp, thẻ ngữ pháp trong bài, E18, sổ lỗi loại E18, sao lưu loại 9; chạy bằng bun: 610 kiểm thử đạt (gồm kiểm thử mới và bộ kiểm tra nội dung), 10 trượt và 8 file không nạp được do môi trường thiếu thư viện (giống hệt bản trước khi sửa; gồm toàn bộ kiểm thử cơ sở dữ liệu, sao lưu); kiểm tra kiểu bằng tsc 7.0.2 với khai báo thay thế (không thêm lỗi so với bản trước, chưa kiểm được JSX); xem thư viện, thẻ, lượt sửa câu trên Chromium 320–360px (bộ chuyển trang, cài đặt, nút nghe giả); chưa chạy `npm run check`, build, bài học đầy đủ; chờ Actions xanh và thử trên điện thoại.
 - 03/12/2026 – T24-c – người dùng báo đạt.
 - 03/12/2026 – T24-d – giao truyện có chọn lời thoại (E16) + câu hỏi cuối, luật kiểm tra mới, sửa truyện mẫu thêm 3 chỗ chọn; chạy bằng bun với cách nạp nội dung thay thế: 615 đạt, 10 trượt và 8 lỗi nạp file do thiếu thư viện (giống hệt bản trước khi sửa); `python -m unittest scripts/audio/test_sentences.py` 11 đạt; xem trang truyện trên Chromium màn 340px sáng/tối (bộ chuyển trang, cơ sở dữ liệu, nút nghe giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
+- 03/12/2026 – T24-d – người dùng báo đạt.
+- 03/12/2026 – T24-e1 – giao vườn cuộn ngang đủ mọi cây, buổi và mùa theo giờ máy, thời tiết, 4 khu theo cấp HSK, mục xem thử; 9 kiểm thử vườn (gồm 5 mới) đạt bằng bun, kiểm tra kiểu `core/garden` bằng tsc 7.0.2 không lỗi; xem trang vườn dựng bằng esbuild + React trên Chromium màn 340px (bộ chuyển trang, dữ liệu vườn giả); chưa chạy `npm run check`, build thật; chờ Actions xanh và thử trên điện thoại.

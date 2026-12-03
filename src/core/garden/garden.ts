@@ -1,5 +1,6 @@
 // Vườn trúc (docs/01): mỗi unit một cây. Học thì cây lớn, ôn đều thì cây xanh.
 // Tính lại từ lộ trình và thẻ ôn nên không lưu gì thêm. Hàm thuần.
+import type { Level } from '../content/types';
 import type { PathUnit } from '../path/path';
 import type { StudyCard } from '../srs/card';
 import type { Day } from '../srs/day';
@@ -19,6 +20,7 @@ export type Plant = {
   unitId: string;
   number: number; // thứ tự unit trên lộ trình
   title: string;
+  level: Level; // cấp HSK, quyết định cây ở khu nào
   stage: Stage;
   health: Health; // cây chưa trồng luôn là 'green'
   overdue: number; // thẻ quá hạn của unit
@@ -56,6 +58,7 @@ export function plantsOf(
       unitId: unit.id,
       number: index + 1,
       title: unit.title,
+      level: unit.level,
       stage,
       health: stage === 0 ? 'green' : healthOf(overdue, own.length),
       overdue,
