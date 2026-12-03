@@ -78,7 +78,11 @@ export const unitFile = object({
   names: opt(list(properName)), sentences: req(list(sentence, 1)),
 });
 
-const storyLine = object({ ...sentenceFields, speaker: opt(text) });
+const wrongLine = object({
+  zh: req(text), tokens: req(list(text, 1)), pinyin: req(text), vi: req(text),
+});
+const storyChoice = object({ ask: req(text), wrong: req(list(wrongLine, 1)), why: req(text) });
+const storyLine = object({ ...sentenceFields, speaker: opt(text), choice: opt(storyChoice) });
 const question = object({
   id: req(text), ask: req(text), options: req(list(text, 2)), answer: req(integer), why: req(text),
 });

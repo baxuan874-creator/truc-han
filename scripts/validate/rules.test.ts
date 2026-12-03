@@ -120,5 +120,15 @@ describe('luật kiểm tra', () => {
     );
     expect(broken((c) => delete unit(c).storyId)).toContain('thiếu storyId');
     expect(broken((c) => (story(c).unitId = 'hsk1-u99'))).toContain('không tồn tại');
+    const wrong = (c: Content) => story(c).lines.find((l) => l.choice)!.choice!.wrong[0]!;
+    expect(
+      broken((c) => Object.assign(wrong(c), { zh: '爸爸好！', tokens: ['爸爸', '好'] })),
+    ).toContain('từ chưa học tới bài này: 爸爸');
+    expect(broken((c) => (wrong(c).zh = story(c).lines.find((l) => l.choice)!.zh))).toContain(
+      'trùng với một lựa chọn khác',
+    );
+    expect(broken((c) => story(c).lines.forEach((l) => delete l.choice))).toContain(
+      'ít nhất 1 chỗ chọn lời thoại',
+    );
   });
 });

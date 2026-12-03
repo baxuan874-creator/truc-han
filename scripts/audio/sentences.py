@@ -169,6 +169,11 @@ def read_texts(content: Path) -> dict[str, dict]:
             add(line["zh"], line.get("speaker"))
             for token in line["tokens"]:
                 add(token)
+            # Lời thoại sai ở chỗ chọn cũng cần tiếng (nghe được từng chữ, cả câu).
+            for wrong in line.get("choice", {}).get("wrong", []):
+                add(wrong["zh"], line.get("speaker"))
+                for token in wrong["tokens"]:
+                    add(token)
         for name in story.get("names", []):
             add(name["zh"])
     return found

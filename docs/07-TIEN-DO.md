@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T24-c** (Actions xanh; thử thư viện ngữ pháp và câu sửa sai), đạt thì đánh [x] và làm **T24-d** (truyện: chọn lời thoại + câu hỏi cuối). T24-a, T24-b người dùng báo đạt. Kế hoạch và yêu cầu mới của người dùng: `docs/08-YEU-CAU-MOI.md` (bản trong dự án Claude).
+- Việc tiếp theo: **xác nhận T24-d** (Actions xanh; thử truyện dạng mới), đạt thì đánh [x] và làm **T24-e** (vườn trúc nâng cấp; người dùng chọn mục trong danh sách ở `docs/08-YEU-CAU-MOI.md` trước). T24-a, T24-b, T24-c người dùng báo đạt.
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -103,6 +103,8 @@
 - Mỗi điểm ngữ pháp có ít nhất 3 câu sai trong `fixes`: `wrong` (các từ theo thứ tự sai), `right` (mã câu đúng), `why`. `scripts/validate/grammarRules.ts` bắt: câu đúng phải thuộc bài dạy điểm đó, từ 2 từ, không có dấu ngắt giữa câu; câu sai chỉ dùng từ đã học, khác mọi câu đúng của bài; mỗi câu đúng chỉ dùng cho một câu sai; điểm ngữ pháp phải được một bài dạy.
 - **E18 (sửa câu sai):** hiện câu viết sai và ý muốn nói, người học xếp mảnh thành câu đúng (có thể thừa mảnh sai), chấm xong hiện đáp án và một dòng giải thích. Trong bài: thẻ ngữ pháp (không chấm điểm) rồi 1–2 câu E18 (`RULES.fixItems`), đặt trước phần tạo câu, nằm trong 12–16 câu chấm điểm; sai thì làm lại cuối bài và vào sổ lỗi (loại `E18`). Bài kiểm tra unit không có E18.
 - File sao lưu lên loại 9 (sổ lỗi có thêm loại E18); không đổi bảng IndexedDB, vẫn `version(7)`.
+- **Truyện dạng mới (T24-d, thay cách đọc của T23):** truyện hiện dần, tới câu có `choice` thì dừng cho người học chọn lời thoại (**E16**): tình huống bằng tiếng Việt, 2–4 câu tiếng Trung (pinyin theo cài đặt; "chạm mới hiện" thì hiện sau khi chọn), chọn một lần, hiện đúng/sai, nghĩa từng câu, giải thích, tự đọc câu đúng rồi "Tiếp tục truyện". Hết truyện mới tới câu hỏi E17. Điểm lưu = lời thoại + câu hỏi (cùng dạng cũ, không đổi dữ liệu, `BACKUP_FORMAT` vẫn 9); không XP, không vào sổ lỗi. Thoát giữa chừng thì đọc lại từ đầu.
+- Dữ liệu truyện: `lines[].choice = {ask, wrong: [{zh, tokens, pinyin, vi}], why}`; câu mang `choice` là đáp án đúng. Mỗi truyện ít nhất 1 chỗ chọn, mỗi chỗ 1–3 câu sai (câu sai là câu đúng tiếng Trung nhưng không hợp tình huống, chỉ dùng từ đã học, dịch sát chữ Hán). `sentences.py` tạo tiếng cả cho câu sai.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
@@ -110,7 +112,7 @@
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
 - [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
-- [x] T21  [x] T22  [x] T23  [x] T24-a  [x] T24-b  [~] T24-c  [ ] T24-d  [ ] T24-e (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
+- [x] T21  [x] T22  [x] T23  [x] T24-a  [x] T24-b  [x] T24-c  [~] T24-d  [ ] T24-e (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -201,7 +203,8 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `content/stories/` – truyện đọc (hiện có 1 truyện mẫu cho HSK1 unit 1, draft)
 - `scripts/validate/storyRules.ts` – luật kiểm tra truyện (nối vào `unitRules.ts`)
 - `src/core/story/` – `tokens` (tách câu thành từ để chạm), `quiz` (thứ tự đáp án, điểm), `readable` (mở truyện, đếm truyện cho nhiệm vụ), `result` (chữ lưu kết quả) (+ `story.test.ts`); `core/db/storyRepo.ts`
-- `src/features/story/` – `KhoPage` (tab Kho), `StoryPage` (`#/doc/<mã>`), `StoryLineView`, `WordSheet`, `StoryQuiz` (E17), `story.module.css`
+- `src/features/story/` – `KhoPage` (tab Kho), `StoryPage` (`#/doc/<mã>`), `StoryLineView`, `DialogueChoice` (E16), `WordSheet`, `StoryQuiz` (E17), `story.module.css`
+- `src/core/story/play.ts` (+ `play.test.ts`) – diễn biến truyện, lựa chọn lời thoại, gộp điểm
 
 ## Phiên bản thư viện
 react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vite 8.3.8 · vite-plugin-pwa 2.0.0 (MIT) · vitest 5.1.2 · dexie 4.4.7 (Apache-2.0) · ts-fsrs 5.4.2 (MIT) · hanzi-writer 3.7.3 (MIT) · hanzi-writer-data 2.0.1 (Arphic Public License, chỉ dùng lúc build) · pinyin-pro 3.29.4 (MIT) · fake-indexeddb 6.2.8 (chỉ để kiểm thử) · @types/react 19.2.17 · @types/react-dom 19.2.3 · @types/node 26.6.3
@@ -209,6 +212,7 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) · misaki[zh] 0.9.4 · transformers 4.57.1 · huggingface_hub 0.36.2
 
 ## Lỗi còn tồn
+- Lời thoại sai và giải thích của truyện mẫu do Claude soạn, chưa được người bản ngữ soát (vẫn draft). Chưa có chế độ nghe trước, ẩn chữ; chưa lưu truyện đang đọc dở.
 - T24-b (giọng): sau khi chạy lại Actions kho âm thanh, nghe `nghe-thu-am-tiet.html` (âm tiết người thật phải rõ, ghi "người thật") và `nghe-thu.html` (câu giọng nữ). Nếu Actions báo thiếu thư mục `64k/syllabs` thì kiểm tra bước checkout audio-cmn.
 - T24-b chưa thử bằng giọng thật: các ngưỡng thanh điệu có thể chấm quá gắt/quá dễ; kiểm tra bằng tiếng giả đạt, chưa chạy `npm run check`, build, giao diện. Thử xem thanh nào hay bị chấm sai oan, báo lại để chỉnh `pitch/tones.ts`.
 - T24-a chưa nghe thử: Kokoro đọc **âm tiết lẻ** (E10, E11, bảng pinyin) và **từ một chữ** (như 们, 了) có thể sai thanh hoặc cụt; nghe `nghe-thu-am-tiet.html` và `nghe-thu.html` ở trang kho âm thanh. Nếu kém thì đổi cách tạo (đọc âm tiết trong một câu dẫn).
@@ -308,3 +312,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 03/12/2026 – T24-b – (gộp) đổi giọng máy sang toàn nữ, âm tiết lẻ dùng lại bản người thật audio-cmn có Kokoro bù, khôi phục ghi công; `python -m unittest scripts/audio/test_sentences.py` 11 kiểm thử đạt (giọng nữ, đọc audio-cmn, tạo index có bản người thật), chưa chạy Kokoro thật. Giao máy chấm trong bài học: bỏ biểu đồ cao độ, chấm Đạt / Gần đúng / Chưa đạt + một dòng lời khuyên (nhận dạng cho câu dài, đo thanh ngầm cho từ 1–2 âm tiết), E12 từ ngắn do máy chấm, quay về tự đánh giá khi không đo được; 12 kiểm thử mới (và 1 kiểm thử `clips`) đạt bằng bun (12 kiểm thử cũ vẫn lỗi vì thiếu fake-indexeddb, ts-fsrs, pinyin-pro như trước); kiểm tra kiểu `core/speak/grade.ts` bằng tsc 7.0.2 không lỗi. **Chưa chạy `npm run check`, build, giao diện** (không có thư viện React trong môi trường); chờ Actions xanh và thử trên điện thoại.
 - 03/12/2026 – T24-b – người dùng báo đạt.
 - 03/12/2026 – T24-c – giao thư viện ngữ pháp, thẻ ngữ pháp trong bài, E18, sổ lỗi loại E18, sao lưu loại 9; chạy bằng bun: 610 kiểm thử đạt (gồm kiểm thử mới và bộ kiểm tra nội dung), 10 trượt và 8 file không nạp được do môi trường thiếu thư viện (giống hệt bản trước khi sửa; gồm toàn bộ kiểm thử cơ sở dữ liệu, sao lưu); kiểm tra kiểu bằng tsc 7.0.2 với khai báo thay thế (không thêm lỗi so với bản trước, chưa kiểm được JSX); xem thư viện, thẻ, lượt sửa câu trên Chromium 320–360px (bộ chuyển trang, cài đặt, nút nghe giả); chưa chạy `npm run check`, build, bài học đầy đủ; chờ Actions xanh và thử trên điện thoại.
+- 03/12/2026 – T24-c – người dùng báo đạt.
+- 03/12/2026 – T24-d – giao truyện có chọn lời thoại (E16) + câu hỏi cuối, luật kiểm tra mới, sửa truyện mẫu thêm 3 chỗ chọn; chạy bằng bun với cách nạp nội dung thay thế: 615 đạt, 10 trượt và 8 lỗi nạp file do thiếu thư viện (giống hệt bản trước khi sửa); `python -m unittest scripts/audio/test_sentences.py` 11 đạt; xem trang truyện trên Chromium màn 340px sáng/tối (bộ chuyển trang, cơ sở dữ liệu, nút nghe giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.

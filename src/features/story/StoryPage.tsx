@@ -5,6 +5,7 @@ import { findStory, wordsKnownAt } from '../../core/content/repo';
 import { db } from '../../core/db/db';
 import { countStory } from '../../core/db/dailyRepo';
 import { saveResult } from '../../core/db/storyRepo';
+import { addScores, dialogueScore, progressOf } from '../../core/story/play';
 import type { Score } from '../../core/story/quiz';
 import { piecesOf, type TokenPiece } from '../../core/story/tokens';
 import { dayOf } from '../../core/srs/day';
@@ -12,6 +13,7 @@ import { storyUnlocked } from '../../core/story/readable';
 import { useGate } from '../lesson/useGate';
 import { useSettings } from '../profile/useSettings';
 import { announceDaily } from '../daily/useDaily';
+import { DialogueChoice } from './DialogueChoice';
 import { StoryLineView } from './StoryLineView';
 import { StoryQuiz } from './StoryQuiz';
 import styles from './story.module.css';
@@ -19,7 +21,7 @@ import { WordSheet } from './WordSheet';
 
 type Phase = 'read' | 'quiz' | 'done';
 
-/** Trang đọc một truyện: chạm từ để tra, đọc xong thì làm câu hỏi hiểu bài (E17). */
+/** Trang truyện: đọc, nghe, chọn lời thoại (E16), hết truyện thì làm câu hỏi hiểu bài (E17). */
 export function StoryPage() {
   const { storyId = '' } = useParams();
   const story = useMemo(() => findStory(storyId), [storyId]);
@@ -28,7 +30,8 @@ export function StoryPage() {
   const [phase, setPhase] = useState<Phase>('read');
   const [showMeaning, setShowMeaning] = useState(false);
   const [active, setActive] = useState<{ key: string; piece: TokenPiece } | null>(null);
-  const [score, setScore] = useState<Score | null>(null);
+  const [results, setResults] = useState<boolean[]>([]); // đúng sai từng chỗ chọn lời thoại
+  const [score, setScore] = useState<Score | null>(null); // điểm câu hỏi cuối truyện
   const [saveFailed, setSaveFailed] = useState(false);
 
   const lines = useMemo(() => {
@@ -47,7 +50,7 @@ export function StoryPage() {
     setPhase('done');
     if (!story) return;
     const now = new Date();
-    saveResult(db, story.id, { day: dayOf(now), ...result })
+    saveResult(db, story.id, { day: dayOf(now), ...addScores(dialogueScore(results), result) })
       .then(() => countStory(db, now))
       .then(announceDaily)
       .catch(() => setSaveFailed(true));
@@ -76,6 +79,10 @@ export function StoryPage() {
     );
   }
 
+  const progress = progressOf(story, results);
+  const dialogue = dialogueScore(results);
+  const total = score && addScores(dialogue, score);
+
   return (
     <div className={styles.screen}>
       <header className={styles.top}>{back}</header>
@@ -94,7 +101,7 @@ export function StoryPage() {
             </button>
           </div>
           <p className={styles.hint}>Chạm vào một từ để xem nghĩa.</p>
-          {lines.map(({ line, pieces }) => (
+          {lines.slice(0, progress.shown.length).map(({ line, pieces }) => (
             <StoryLineView
               key={line.id}
               line={line}
@@ -107,7 +114,20 @@ export function StoryPage() {
           ))}
         </>
       )}
-      {phase === 'read' && (
+      {phase === 'read' && progress.pending && (
+        <DialogueChoice
+          key={progress.pending.id}
+          line={progress.pending}
+          step={progress.step}
+          steps={progress.steps}
+          settings={settings}
+          onNext={(correct) => {
+            setActive(null);
+            setResults([...results, correct]);
+          }}
+        />
+      )}
+      {phase === 'read' && !progress.pending && (
         <div className={styles.footer}>
           <button
             type="button"
@@ -122,12 +142,15 @@ export function StoryPage() {
         </div>
       )}
       {phase === 'quiz' && <StoryQuiz story={story} onDone={finish} />}
-      {phase === 'done' && score && (
+      {phase === 'done' && score && total && (
         <section className={styles.result} role="status">
           <h2>
-            Đúng {score.correct}/{score.total} câu hỏi
+            Đúng {total.correct}/{total.total}
           </h2>
-          {score.correct === score.total ? (
+          <p>
+            Lời thoại {dialogue.correct}/{dialogue.total} · Câu hỏi {score.correct}/{score.total}
+          </p>
+          {total.correct === total.total ? (
             <p>🎋 Bạn hiểu hết truyện rồi.</p>
           ) : (
             <p>Đọc lại truyện, chạm vào từ chưa rõ rồi thử lại nhé.</p>
@@ -138,11 +161,13 @@ export function StoryPage() {
             className={buttons.button}
             onClick={() => {
               setScore(null);
+              setResults([]);
               setSaveFailed(false);
+              window.scrollTo(0, 0);
               setPhase('read');
             }}
           >
-            Đọc lại
+            Đọc lại từ đầu
           </button>
           {back}
         </section>

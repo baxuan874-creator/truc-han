@@ -73,8 +73,18 @@ export type ProperName = { zh: string; pinyin: string; vi: string };
 /** Một file content/units/*.json: unit kèm các câu và tên riêng của nó. */
 export type UnitFile = Unit & { names?: ProperName[]; sentences: Sentence[] };
 
+/** Một lời thoại sai trong chỗ chọn lời thoại. */
+export type WrongLine = Pick<Sentence, 'zh' | 'tokens' | 'pinyin' | 'vi'>;
+
+/** Chỗ người học chọn lời thoại (E16). Đáp án đúng chính là câu mang chỗ chọn này. */
+export type StoryChoice = {
+  ask: string; // tình huống bằng tiếng Việt: người này muốn nói gì
+  wrong: WrongLine[]; // 1–3 lời thoại không hợp
+  why: string; // giải thích ngắn, hiện sau khi chọn
+};
+
 /** Một câu trong truyện. speaker là tên người nói (chữ tiếng Việt), có thể bỏ trống. */
-export type StoryLine = Sentence & { speaker?: string };
+export type StoryLine = Sentence & { speaker?: string; choice?: StoryChoice };
 
 /** Câu hỏi hiểu bài (E17). answer là vị trí của đáp án đúng trong options. */
 export type StoryQuestion = {

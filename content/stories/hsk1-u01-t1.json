@@ -8,7 +8,11 @@
       "id": "s:hsk1-u01-t1-01",
       "speaker": "Học sinh",
       "zh": "老师，您好！",
-      "tokens": ["老师", "您", "好"],
+      "tokens": [
+        "老师",
+        "您",
+        "好"
+      ],
       "pinyin": "Lǎoshī, nín hǎo!",
       "vi": "Chào thầy/cô!",
       "source": "Claude soạn (T23)",
@@ -18,7 +22,12 @@
       "id": "s:hsk1-u01-t1-02",
       "speaker": "Cô giáo",
       "zh": "你好！你呢？",
-      "tokens": ["你", "好", "你", "呢"],
+      "tokens": [
+        "你",
+        "好",
+        "你",
+        "呢"
+      ],
       "pinyin": "Nǐ hǎo! Nǐ ne?",
       "vi": "Chào bạn! Còn bạn thì sao?",
       "source": "Claude soạn (T23)",
@@ -28,17 +37,58 @@
       "id": "s:hsk1-u01-t1-03",
       "speaker": "Học sinh",
       "zh": "我很好，您呢？",
-      "tokens": ["我", "很", "好", "您", "呢"],
+      "tokens": [
+        "我",
+        "很",
+        "好",
+        "您",
+        "呢"
+      ],
       "pinyin": "Wǒ hěn hǎo, nín ne?",
       "vi": "Tôi khỏe, còn thầy/cô thì sao?",
       "source": "Claude soạn (T23)",
-      "status": "draft"
+      "status": "draft",
+      "choice": {
+        "ask": "Học sinh trả lời rằng mình khỏe, rồi lễ phép hỏi thăm lại cô giáo.",
+        "wrong": [
+          {
+            "zh": "我很好，你呢？",
+            "tokens": [
+              "我",
+              "很",
+              "好",
+              "你",
+              "呢"
+            ],
+            "pinyin": "Wǒ hěn hǎo, nǐ ne?",
+            "vi": "Tôi khỏe, còn bạn thì sao?"
+          },
+          {
+            "zh": "我也很好。",
+            "tokens": [
+              "我",
+              "也",
+              "很",
+              "好"
+            ],
+            "pinyin": "Wǒ yě hěn hǎo.",
+            "vi": "Tôi cũng khỏe."
+          }
+        ],
+        "why": "Hỏi lại thầy cô thì dùng 您呢, không dùng 你呢. 我也很好 chưa hỏi lại ai."
+      }
     },
     {
       "id": "s:hsk1-u01-t1-04",
       "speaker": "Cô giáo",
       "zh": "我也很好。谢谢！",
-      "tokens": ["我", "也", "很", "好", "谢谢"],
+      "tokens": [
+        "我",
+        "也",
+        "很",
+        "好",
+        "谢谢"
+      ],
       "pinyin": "Wǒ yě hěn hǎo. Xièxie!",
       "vi": "Tôi cũng khỏe. Cảm ơn!",
       "source": "Claude soạn (T23)",
@@ -48,27 +98,81 @@
       "id": "s:hsk1-u01-t1-05",
       "speaker": "Học sinh",
       "zh": "不客气！",
-      "tokens": ["不客气"],
+      "tokens": [
+        "不客气"
+      ],
       "pinyin": "Bú kèqi!",
       "vi": "Không có gì!",
       "source": "Claude soạn (T23)",
-      "status": "draft"
+      "status": "draft",
+      "choice": {
+        "ask": "Cô giáo vừa cảm ơn. Học sinh đáp lại lời cảm ơn.",
+        "wrong": [
+          {
+            "zh": "谢谢！",
+            "tokens": [
+              "谢谢"
+            ],
+            "pinyin": "Xièxie!",
+            "vi": "Cảm ơn!"
+          },
+          {
+            "zh": "再见！",
+            "tokens": [
+              "再见"
+            ],
+            "pinyin": "Zàijiàn!",
+            "vi": "Tạm biệt!"
+          }
+        ],
+        "why": "Đáp lại 谢谢 bằng 不客气 (không có gì)."
+      }
     },
     {
       "id": "s:hsk1-u01-t1-06",
       "speaker": "Học sinh",
       "zh": "老师，再见！",
-      "tokens": ["老师", "再见"],
+      "tokens": [
+        "老师",
+        "再见"
+      ],
       "pinyin": "Lǎoshī, zàijiàn!",
       "vi": "Tạm biệt thầy/cô!",
       "source": "Claude soạn (T23)",
-      "status": "draft"
+      "status": "draft",
+      "choice": {
+        "ask": "Đến lúc vào việc khác. Học sinh chào tạm biệt cô giáo.",
+        "wrong": [
+          {
+            "zh": "老师，您好！",
+            "tokens": [
+              "老师",
+              "您",
+              "好"
+            ],
+            "pinyin": "Lǎoshī, nín hǎo!",
+            "vi": "Chào thầy/cô!"
+          },
+          {
+            "zh": "老师呢？",
+            "tokens": [
+              "老师",
+              "呢"
+            ],
+            "pinyin": "Lǎoshī ne?",
+            "vi": "Còn thầy/cô thì sao?"
+          }
+        ],
+        "why": "再见 là tạm biệt; 您好 là lời chào khi gặp."
+      }
     },
     {
       "id": "s:hsk1-u01-t1-07",
       "speaker": "Cô giáo",
       "zh": "再见！",
-      "tokens": ["再见"],
+      "tokens": [
+        "再见"
+      ],
       "pinyin": "Zàijiàn!",
       "vi": "Tạm biệt!",
       "source": "Claude soạn (T23)",
@@ -79,21 +183,33 @@
     {
       "id": "q1",
       "ask": "Học sinh nói mình thế nào?",
-      "options": ["Học sinh khỏe", "Học sinh chưa khỏe", "Học sinh đang vội"],
+      "options": [
+        "Học sinh khỏe",
+        "Học sinh chưa khỏe",
+        "Học sinh đang vội"
+      ],
       "answer": 0,
       "why": "Câu 3: 我很好 nghĩa là “tôi khỏe”."
     },
     {
       "id": "q2",
       "ask": "Ai nói 谢谢 (cảm ơn)?",
-      "options": ["Cô giáo", "Học sinh", "Cả hai người"],
+      "options": [
+        "Cô giáo",
+        "Học sinh",
+        "Cả hai người"
+      ],
       "answer": 0,
       "why": "Câu 4: cô giáo nói 谢谢. Học sinh đáp lại bằng 不客气."
     },
     {
       "id": "q3",
       "ask": "Cuối truyện hai người nói gì với nhau?",
-      "options": ["Chào nhau", "Cảm ơn nhau", "Tạm biệt nhau"],
+      "options": [
+        "Chào nhau",
+        "Cảm ơn nhau",
+        "Tạm biệt nhau"
+      ],
       "answer": 2,
       "why": "Câu 6 và 7: cả hai nói 再见 (tạm biệt)."
     }

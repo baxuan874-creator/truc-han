@@ -170,6 +170,29 @@
   gap: 10px;
 }
 
+.choice {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+}
+
+.option {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.optionHanzi {
+  font-size: 1.5rem;
+}
+
+.optionSmall {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
 .right {
   border-color: var(--correct);
   color: var(--correct);

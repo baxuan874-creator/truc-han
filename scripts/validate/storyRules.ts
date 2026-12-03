@@ -1,11 +1,35 @@
-// Luật cho truyện đọc: chỉ dùng từ đã học tới hết unit của truyện, câu hỏi hợp lệ.
-import type { Story, UnitFile } from '../../src/core/content/types';
+// Luật cho truyện: chỉ dùng từ đã học tới hết unit của truyện, chỗ chọn lời thoại và câu hỏi hợp lệ.
+import type { Story, StoryLine, UnitFile } from '../../src/core/content/types';
 import { checkUnique, type Report } from './report';
 import { checkSentence, type Readings } from './sentenceRules';
 import { checkTranslation, type Glosses } from './translationRules';
 
 const MAX_QUESTIONS = 4;
 const MAX_OPTIONS = 4;
+const MAX_WRONG = 3;
+
+const bare = (zh: string) => zh.replace(/[\s，。！？、；：,.!?;:]/g, '');
+
+/** Lời thoại sai cũng phải đúng tiếng Trung và chỉ dùng từ đã học, để người học đọc được. */
+function checkChoice(line: StoryLine, known: Readings, glosses: Glosses, report: Report): void {
+  const choice = line.choice;
+  if (!choice) return;
+  const error = (message: string) => report.errors.push(`Câu ${line.id}: ${message}`);
+  if (choice.wrong.length > MAX_WRONG) error(`quá ${MAX_WRONG} lời thoại sai`);
+  const seen = new Set([bare(line.zh)]);
+  choice.wrong.forEach((wrong, index) => {
+    if (seen.has(bare(wrong.zh))) error(`lời thoại "${wrong.zh}" trùng với một lựa chọn khác`);
+    seen.add(bare(wrong.zh));
+    const sentence = {
+      ...wrong,
+      id: `${line.id}/sai${index + 1}`,
+      source: line.source,
+      status: line.status,
+    };
+    checkTranslation(sentence, glosses, report);
+    checkSentence(sentence, known, report);
+  });
+}
 
 function checkQuestions(story: Story, report: Report): void {
   const error = (message: string) => report.errors.push(`Truyện ${story.id}: ${message}`);
@@ -40,7 +64,9 @@ function checkStory(
     if (!lineId.test(line.id)) error(`mã câu ${line.id} phải có dạng s:${story.id}-01`);
     checkTranslation(line, glosses, report);
     checkSentence(line, known, report);
+    checkChoice(line, known, glosses, report);
   }
+  if (!story.lines.some((line) => line.choice)) error('cần ít nhất 1 chỗ chọn lời thoại');
   checkQuestions(story, report);
 }
 
