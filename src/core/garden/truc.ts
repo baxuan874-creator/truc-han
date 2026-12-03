@@ -1,6 +1,6 @@
 // Trúc làm gì trong vườn: đi dạo, đứng chơi, ăn trúc, ngủ; chạm thì phản ứng
 // và nói một câu người học đã học. Hàm thuần; số ngẫu nhiên (roll, 0–1) đưa từ ngoài vào.
-import type { Sentence, UnitFile } from '../content/types';
+import type { Sentence, Unit, UnitFile } from '../content/types';
 import type { PathUnit } from '../path/path';
 import { VIEW } from './layout';
 import type { DayTime } from './sky';
@@ -70,9 +70,12 @@ export function reactionAt(count: number, wasAsleep: boolean): Reaction {
   return REACTIONS[count % REACTIONS.length] as Reaction;
 }
 
+/** Unit có thể kèm câu (file nội dung) hoặc không. */
+export type SpokenUnit = Unit & Partial<Pick<UnitFile, 'sentences'>>;
+
 /** Câu của các bài đã học xong, theo thứ tự học, không lặp. */
 export function learnedSentences(
-  units: readonly UnitFile[],
+  units: readonly SpokenUnit[],
   path: readonly PathUnit[],
 ): Sentence[] {
   const done = new Set(
@@ -83,7 +86,7 @@ export function learnedSentences(
     for (const lesson of unit.lessons) {
       if (!done.has(lesson.id)) continue;
       for (const id of lesson.sentences) {
-        const sentence = unit.sentences.find((s) => s.id === id);
+        const sentence = unit.sentences?.find((s) => s.id === id);
         if (sentence) found.set(id, sentence);
       }
     }

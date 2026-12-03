@@ -1,7 +1,7 @@
 // Dữ liệu của trang vườn trúc.
-import type { Sentence, UnitFile } from '../content/types';
+import type { Sentence } from '../content/types';
 import { plantsOf, type Plant } from '../garden/garden';
-import { learnedSentences } from '../garden/truc';
+import { learnedSentences, type SpokenUnit } from '../garden/truc';
 import { dropsOn, type Drops } from '../garden/water';
 import { buildPath } from '../path/path';
 import { dayOf } from '../srs/day';
@@ -14,7 +14,7 @@ export type Garden = {
   sentences: Sentence[]; // câu đã học, để Trúc nói
 };
 
-export function loadGarden(db: TrucHanDb, units: readonly UnitFile[], now: Date): Promise<Garden> {
+export function loadGarden(db: TrucHanDb, units: readonly SpokenUnit[], now: Date): Promise<Garden> {
   const today = dayOf(now);
   return db.transaction('r', [db.daily, db.cards, db.attempts, db.lessonProgress], async () => {
     const logs = await db.daily.toArray();
