@@ -17,6 +17,8 @@ export const RULES = {
   writeChars: 2,
   /** Số câu gõ pinyin (E15) mỗi bài, nằm trong số câu chấm điểm; hết chỗ thì bỏ. */
   typeWords: 1,
+  /** Số câu sửa câu sai (E18) mỗi bài có ngữ pháp, nằm trong số câu chấm điểm. */
+  fixItems: 2,
   /** Số cặp trong một câu E04. */
   pairs: 4,
   /** Không quá chừng này câu cùng dạng liên tiếp. */

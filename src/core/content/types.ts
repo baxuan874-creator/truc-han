@@ -36,6 +36,14 @@ export type GrammarPoint = {
   explainVi: string;
   examples: string[]; // mã câu
   mistakes: string[];
+  fixes: GrammarFix[]; // câu luyện sửa câu sai (E18)
+};
+
+/** Một câu viết sai để người học xếp lại cho đúng. */
+export type GrammarFix = {
+  wrong: string[]; // các từ của câu sai, đúng thứ tự sai
+  right: string; // mã câu đúng
+  why: string; // giải thích ngắn, hiện sau khi chấm
 };
 
 export type DialogueLine = { speaker: string; sentence: string };

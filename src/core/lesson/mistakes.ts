@@ -20,7 +20,7 @@ export function mistakesOf(exercises: readonly Exercise[], session: Session): Mi
       e.type === 'E15'
     ) {
       add({ id: e.wordId, type: 'word' });
-    } else if (e.type === 'E05' || e.type === 'E06' || e.type === 'E09') {
+    } else if (e.type === 'E05' || e.type === 'E06' || e.type === 'E09' || e.type === 'E18') {
       add({ id: e.sentenceId, type: e.type });
     }
   }

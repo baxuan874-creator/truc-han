@@ -2,6 +2,9 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { BadgesPage } from '../features/badges/BadgesPage';
 import { TodayPage } from '../features/daily/TodayPage';
 import { GardenPage } from '../features/garden/GardenPage';
+import { GrammarDrill } from '../features/grammar/GrammarDrill';
+import { GrammarList } from '../features/grammar/GrammarList';
+import { GrammarPage } from '../features/grammar/GrammarPage';
 import { LearnPage } from '../features/learn/LearnPage';
 import { LessonPage } from '../features/lesson/LessonPage';
 import { KhoPage } from '../features/story/KhoPage';
@@ -44,6 +47,7 @@ export function App() {
         <Route path="/luyen/may-nghe" element={<SpeakPage key="may-nghe" machine />} />
         <Route path="/luyen/viet/:char" element={<CharPage />} />
         <Route path="/doc/:storyId" element={<StoryPage />} />
+        <Route path="/ngu-phap/:grammarId/luyen" element={<GrammarDrill />} />
         <Route path="/on/lam" element={<ReviewPage />} />
         <Route path="/on/loi" element={<NotebookPage />} />
         <Route element={<Layout />}>
@@ -53,6 +57,8 @@ export function App() {
           <Route path="/luyen/bang-pinyin" element={<PinyinTablePage />} />
           <Route path="/luyen/thanh" element={<TonePage />} />
           <Route path="/luyen/viet" element={<WritePage />} />
+          <Route path="/ngu-phap" element={<GrammarList />} />
+          <Route path="/ngu-phap/:grammarId" element={<GrammarPage />} />
           <Route path="/hom-nay" element={<TodayPage />} />
           <Route path="/vuon" element={<GardenPage />} />
           <Route path="/huy-hieu" element={<BadgesPage />} />

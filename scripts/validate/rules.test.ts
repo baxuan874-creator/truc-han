@@ -15,6 +15,26 @@ const unit = (c: Content) => c.units[0]!;
 const word = (c: Content) => c.words[0]!;
 const sentence = (c: Content) => unit(c).sentences[0]!;
 
+describe('luật ngữ pháp', () => {
+  const fix = (c: Content) => c.grammar[0]!.fixes[0]!;
+
+  it('câu sai giống câu đúng', () => {
+    expect(broken((c) => (fix(c).wrong = ['老师', '好']))).toContain('giống hệt câu đúng');
+  });
+
+  it('câu sai dùng từ chưa học', () => {
+    expect(broken((c) => (fix(c).wrong = ['好', '也']))).toContain('có từ chưa học: 也');
+  });
+
+  it('câu đúng phải thuộc bài dạy ngữ pháp', () => {
+    expect(broken((c) => (fix(c).right = 's:hsk1-u01-012'))).toContain('phải là câu của bài');
+  });
+
+  it('câu đúng không được có dấu ngắt giữa câu', () => {
+    expect(broken((c) => (fix(c).right = 's:hsk1-u01-005'))).toContain('dấu ngắt');
+  });
+});
+
 describe('luật kiểm tra', () => {
   it('trùng mã từ', () => {
     expect(broken((c) => c.words.push({ ...word(c) }))).toContain('Trùng mã từ');

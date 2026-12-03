@@ -1,13 +1,13 @@
 // Trạng thái một lượt làm bài. Hàm thuần: nhận trạng thái cũ, trả trạng thái mới.
 // Chấm câu ở grade.ts, tổng kết ở summary.ts, đọc bản lưu ở sessionParse.ts.
-import { isPractice, type Exercise } from './exercise';
+import { isCard, isPractice, type Exercise } from './exercise';
 import { MAX_RETRIES } from './retry';
 import { signatureOf } from './signature';
 
 /** Một bước chỉ tính tối đa chừng này, để lúc rời máy không bị cộng vào thời gian học. */
 export const MAX_STEP_MS = 120_000;
 
-/** choice: mã từ đã chọn; E05, E06, E09: vị trí các mảnh đã xếp ("2,0,1"); E04: để trống. */
+/** choice: mã từ đã chọn; E05, E06, E09, E18: vị trí các mảnh đã xếp ("2,0,1"); E04: để trống. */
 export type Result = { choice: string; correct: boolean };
 
 /** Một lần chạm đủ ba ô của E04: mã từ đứng sau mỗi ô. */
@@ -83,7 +83,7 @@ export function advance(
 ): Session {
   const exercise = currentExercise(session, exercises);
   if (!exercise || isPractice(exercise)) return session;
-  if (exercise.type !== 'E01' && !session.result) return session;
+  if (!isCard(exercise) && !session.result) return session;
   const rest = session.queue.slice(1);
   const wrong = session.result?.correct === false;
   const used = session.retries[exercise.id] ?? 0;

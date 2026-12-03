@@ -1,21 +1,12 @@
 // Gộp mọi luật kiểm tra nội dung (docs/05).
+import { checkGrammar } from './grammarRules';
 import type { Content } from './load';
-import { checkUnique, type Report } from './report';
+import type { Report } from './report';
 import { checkUnits } from './unitRules';
 import { checkWords } from './wordRules';
 
 /** Số unit của mỗi cấp (docs/03). Đủ số unit thì phải dạy hết từ của cấp. */
 const UNITS_PER_LEVEL: Record<number, number> = { 1: 10, 2: 6, 3: 13, 4: 20, 5: 32, 6: 36 };
-
-function checkGrammar({ grammar, units }: Content, report: Report): void {
-  checkUnique(grammar.map((g) => g.id), 'mã ngữ pháp', report);
-  const sentences = new Set(units.flatMap((u) => u.sentences.map((s) => s.id)));
-  for (const point of grammar) {
-    for (const id of point.examples) {
-      if (!sentences.has(id)) report.errors.push(`${point.id}: ví dụ ${id} không tồn tại`);
-    }
-  }
-}
 
 function checkCompleteLevels(content: Content, taught: Set<string>, report: Report): void {
   const learned = new Set(content.words.filter((w) => taught.has(w.id)).map((w) => w.hanzi));

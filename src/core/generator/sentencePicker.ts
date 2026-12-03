@@ -29,12 +29,16 @@ const TILES = {
 } as const;
 
 /** Trả hàm lấy thêm một câu thuộc dạng yêu cầu; hết câu phù hợp thì trả null. */
-export function sentencePicker(data: LessonData, practice: Practice) {
+export function sentencePicker(
+  data: LessonData,
+  practice: Practice,
+  reserved: readonly string[] = [], // mã câu đã dùng ở dạng khác
+) {
   const { lesson, words, sentences, known } = data;
   const newIds = new Set(words.map((w) => w.id));
   const byId = new Map(sentences.map((s) => [s.id, s]));
   const mixed = shuffle([...byId.keys()], `${lesson.id}/cau`).flatMap((id) => byId.get(id) ?? []);
-  const used = new Set<string>();
+  const used = new Set<string>(reserved);
 
   const candidate = (type: SentenceType, s: Sentence): Candidate | null => {
     const seed = `${lesson.id}/${type}/${s.id}`;

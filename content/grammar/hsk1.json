@@ -13,6 +13,34 @@
     "mistakes": [
       "✗ 好老师 dùng để chào. 好老师 nghĩa là \"thầy giáo tốt\"; câu chào đúng là 老师好.",
       "✗ 您们: khi nói thường không thêm 们 sau 您; hãy dùng 你们."
+    ],
+    "fixes": [
+      {
+        "wrong": [
+          "好",
+          "老师"
+        ],
+        "right": "s:hsk1-u01-003",
+        "why": "Khi chào, người được chào đứng trước 好: 老师好."
+      },
+      {
+        "wrong": [
+          "您",
+          "们",
+          "好"
+        ],
+        "right": "s:hsk1-u01-004",
+        "why": "Khi nói thường không thêm 们 sau 您. Chào nhiều người thì dùng 你们好."
+      },
+      {
+        "wrong": [
+          "老师",
+          "好",
+          "们"
+        ],
+        "right": "s:hsk1-u01-006",
+        "why": "们 đứng ngay sau từ chỉ người: 老师们, rồi mới đến 好."
+      }
     ]
   },
   {
@@ -29,6 +57,36 @@
     "mistakes": [
       "✗ 我很好也. 也 đứng trước 很, không đứng cuối câu như \"cũng vậy\".",
       "✗ 我是很好. Câu có tính từ không dùng 是."
+    ],
+    "fixes": [
+      {
+        "wrong": [
+          "我",
+          "很",
+          "好",
+          "也"
+        ],
+        "right": "s:hsk1-u01-012",
+        "why": "也 đứng trước 很, không đứng cuối câu như \"cũng vậy\"."
+      },
+      {
+        "wrong": [
+          "呢",
+          "你"
+        ],
+        "right": "s:hsk1-u01-011",
+        "why": "呢 đứng sau người được hỏi: 你呢？"
+      },
+      {
+        "wrong": [
+          "老师",
+          "很",
+          "也",
+          "好"
+        ],
+        "right": "s:hsk1-u01-019",
+        "why": "Thứ tự là 也 rồi mới đến 很: 老师也很好."
+      }
     ]
   }
 ]

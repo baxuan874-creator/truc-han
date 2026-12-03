@@ -11,6 +11,7 @@ const LABELS: Record<NoteType, string> = {
   E05: 'Xếp câu tiếng Trung',
   E06: 'Dịch câu',
   E09: 'Nghe viết câu',
+  E18: 'Sửa câu sai',
 };
 
 /** Một dòng của sổ; chạm để xem lại nghĩa, Hán Việt, câu ví dụ. */

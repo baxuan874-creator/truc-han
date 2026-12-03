@@ -1,6 +1,7 @@
 // Chọn màn hình cho câu đang làm.
 import type { LessonData } from '../../core/content/repo';
 import { isSpeaking, type Exercise } from '../../core/lesson/exercise';
+import { GrammarCard } from '../grammar/GrammarCard';
 import { SpeakStep } from '../speak/SpeakStep';
 import { WriteStep } from '../write/WriteStep';
 import { ChoiceCheck } from './ChoiceCheck';
@@ -44,6 +45,12 @@ export function LessonStep({ data, lesson, state, exercise, quiet }: Props) {
         onSkip={() => pause('speak')}
         onRate={rate}
       />
+    );
+  }
+  if (exercise.type === 'NP') {
+    const entry = data.grammar?.find((g) => g.point.id === exercise.grammarId);
+    return (
+      entry && <GrammarCard key={session.step} entry={entry} settings={settings} onNext={goNext} />
     );
   }
   if (exercise.type === 'E04') {

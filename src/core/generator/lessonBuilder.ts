@@ -1,9 +1,10 @@
 // Bộ sinh bài tập (docs/01, 02, 03). Cùng một nội dung luôn cho ra cùng một bài.
 // Thứ tự: ôn nhanh từ cũ → giới thiệu và nhận biết → tô chữ → ghép cặp, nghe từ, gõ pinyin
-// → tạo câu → đọc theo.
+// → thẻ ngữ pháp, sửa câu sai → tạo câu → đọc theo.
 import type { LessonData } from '../content/repo';
 import type { Word } from '../content/types';
 import type { ChoiceExercise, Exercise, ListenExercise } from '../lesson/exercise';
+import { fixesFor, grammarCards } from './grammarExercises';
 import { spreadTypes } from './order';
 import { trackPractice, type Practice } from './practice';
 import { shuffle } from './random';
@@ -68,7 +69,10 @@ function introduce(data: LessonData, old: Word[], practice: Practice): Exercise[
 export function buildLesson(data: LessonData, due: readonly string[] = []): Exercise[] {
   const { lesson, words, known } = data;
   const practice = trackPractice();
-  const pick = sentencePicker(data, practice);
+  const grammar = data.grammar ?? [];
+  const fixes = fixesFor(grammar, data.sentences, known, lesson.id).slice(0, RULES.fixItems);
+  // Câu đã dành cho E18 không dùng lại ở dạng xếp câu khác.
+  const pick = sentencePicker(data, practice, fixes.map((e) => e.sentenceId));
 
   const match = (n: number) => {
     const seed = `${lesson.id}/ghep${n}`;
@@ -101,9 +105,12 @@ export function buildLesson(data: LessonData, due: readonly string[] = []): Exer
   const sentences: SentenceExercise[] = compact(PICK_ORDER.map(pick));
   const firstMatch = match(1);
   listen();
+  // Bài có ngữ pháp luôn có một câu sửa câu sai.
+  const fixing = fixes.slice(0, 1);
+  fixing.forEach((e) => practice.add(e.wordIds.filter((id) => fresh.has(id))));
   // Còn chỗ thì thêm lần lượt: gõ pinyin, ôn từ cũ, nghe từ, câu, ghép cặp, hỏi lại từ mới.
   const asked = intro.filter((e) => e.type !== 'E01').length;
-  const required = sentences.length + (firstMatch ? 1 : 0) + listening.length;
+  const required = sentences.length + (firstMatch ? 1 : 0) + listening.length + fixing.length;
   let room = RULES.maxGraded - asked - required;
 
   const typing = typingFor(
@@ -124,6 +131,13 @@ export function buildLesson(data: LessonData, due: readonly string[] = []): Exer
     const more = pick(type);
     if (!more) continue;
     sentences.push(more);
+    room--;
+  }
+
+  const more = fixes[1];
+  if (room > 0 && more) {
+    fixing.push(more);
+    practice.add(more.wordIds.filter((id) => fresh.has(id)));
     room--;
   }
 
@@ -148,6 +162,8 @@ export function buildLesson(data: LessonData, due: readonly string[] = []): Exer
     ...compact([firstMatch]),
     ...spreadTypes<Exercise>([...listening, ...typing, ...again]),
     ...compact([secondMatch]),
+    ...grammarCards(grammar),
+    ...fixing,
     ...PLAY_ORDER.flatMap((type) => sentences.filter((e) => e.type === type)),
     ...speakingFor(data),
   ];

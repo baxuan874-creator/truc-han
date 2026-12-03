@@ -80,3 +80,7 @@
   max-height: 30dvh;
   overflow-y: auto;
 }
+
+.explain {
+  margin: 0;
+}

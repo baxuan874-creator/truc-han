@@ -10,8 +10,8 @@ export const NOTE = {
   roundSize: 12,
 } as const;
 
-/** word: sai về một từ. Ba loại còn lại: sai khi xếp một câu, ghi đúng dạng đã sai. */
-export const NOTE_TYPES = ['word', 'E05', 'E06', 'E09'] as const;
+/** word: sai về một từ. Các loại còn lại: sai khi xếp một câu, ghi đúng dạng đã sai. */
+export const NOTE_TYPES = ['word', 'E05', 'E06', 'E09', 'E18'] as const;
 export type NoteType = (typeof NOTE_TYPES)[number];
 
 export type Mistake = {

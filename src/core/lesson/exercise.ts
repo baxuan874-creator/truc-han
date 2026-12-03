@@ -30,10 +30,12 @@ export type MatchExercise = {
 /**
  * E05: xếp mảnh thành câu tiếng Trung. E06: xếp mảnh thành câu dịch tiếng Việt.
  * E09: nghe câu rồi xếp lại bằng mảnh tiếng Trung (chính tả).
+ * E18: đọc câu viết sai rồi xếp lại cho đúng (sentenceId là câu đúng).
  */
 export type TileExercise = {
   id: string;
-  type: 'E05' | 'E06' | 'E09';
+  type: 'E05' | 'E06' | 'E09' | 'E18';
+  fix?: { wrong: string; why: string }; // chỉ E18
   sentenceId: string;
   tiles: string[]; // mảnh đã xáo, gồm cả mảnh gây nhiễu
   answer: string[]; // các mảnh đúng, đúng thứ tự
@@ -68,8 +70,12 @@ export type WriteExercise = { id: string; type: 'E14'; char: string; wordId: str
 /** E15: nhìn chữ rồi gõ pinyin kèm số thanh. */
 export type TypeExercise = { id: string; type: 'E15'; wordId: string };
 
+/** Thẻ ngữ pháp trong bài (không chấm điểm). */
+export type GrammarExercise = { id: string; type: 'NP'; grammarId: string };
+
 export type Exercise =
   | CardExercise
+  | GrammarExercise
   | ChoiceExercise
   | ListenExercise
   | MatchExercise
@@ -91,6 +97,10 @@ export const isSpeaking = (exercise: Exercise): exercise is SpeakExercise =>
 export const isPractice = (exercise: Exercise): exercise is SpeakExercise | WriteExercise =>
   isSpeaking(exercise) || exercise.type === 'E14';
 
+/** Thẻ chỉ để đọc: từ mới, ngữ pháp. */
+export const isCard = (exercise: Exercise): exercise is CardExercise | GrammarExercise =>
+  exercise.type === 'E01' || exercise.type === 'NP';
+
 /** Câu máy chấm đúng sai và tính vào điểm; thẻ từ mới và câu luyện thì không. */
 export const isGraded = (exercise: Exercise): boolean =>
-  exercise.type !== 'E01' && !isPractice(exercise);
+  !isCard(exercise) && !isPractice(exercise);

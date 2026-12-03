@@ -61,6 +61,7 @@ const sentence = object(sentenceFields);
 const grammar = object({
   id: req(text), level, title: req(text), pattern: req(text), explainVi: req(text),
   examples: req(list(text, 3)), mistakes: req(list(text, 1)),
+  fixes: req(list(object({ wrong: req(list(text, 2)), right: req(text), why: req(text) }), 3)),
 });
 const lesson = object({
   id: req(text), title: req(text), newWords: req(ids), grammar: req(ids),

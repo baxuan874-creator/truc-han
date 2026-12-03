@@ -53,3 +53,21 @@
 .used span {
   visibility: hidden;
 }
+
+/* E18: câu viết sai cần sửa. */
+.broken {
+  padding: 12px 16px;
+  border: 2px dashed var(--wrong);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.brokenText {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.brokenMeaning {
+  margin: 4px 0 0;
+  color: var(--muted);
+}

@@ -23,7 +23,7 @@ export function answer(
 }
 
 /**
- * Chấm câu xếp mảnh (E05, E06, E09). picks là vị trí các mảnh theo thứ tự đã xếp.
+ * Chấm câu xếp mảnh (E05, E06, E09, E18). picks là vị trí các mảnh theo thứ tự đã xếp.
  * So theo chữ trên mảnh, nên hai mảnh giống nhau đổi chỗ vẫn đúng.
  */
 export function arrange(

@@ -19,7 +19,7 @@ const made = [6, 7, 8, 10].flatMap((n) =>
 
 /** Mã các từ được luyện trong một câu có chấm điểm. */
 const wordsIn = (e: Exercise): string[] => {
-  if (e.type === 'E01') return [];
+  if (e.type === 'E01' || e.type === 'NP') return [];
   return 'wordIds' in e ? e.wordIds : [e.wordId];
 };
 
@@ -142,7 +142,8 @@ describe.each([...real, ...made])('quy tắc sinh bài: %s', (_, data) => {
           expect(left).toContain(tile);
           left.splice(left.indexOf(tile), 1);
         }
-        expect(left.length).toBeGreaterThan(0); // có mảnh gây nhiễu
+        // E18 có thể chỉ sai thứ tự nên không bắt buộc có mảnh gây nhiễu.
+        if (e.type !== 'E18') expect(left.length).toBeGreaterThan(0);
         expect(left.some((tile) => e.answer.includes(tile))).toBe(false);
         expect(e.tiles.slice(0, e.answer.length)).not.toEqual(e.answer);
       }

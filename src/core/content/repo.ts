@@ -1,11 +1,16 @@
 // Nội dung đóng gói sẵn trong app. Khi nhiều cấp thì đổi sang tải theo cấp.
-import type { Lesson, Sentence, Story, Unit, UnitFile, Word } from './types';
+import type { GrammarPoint, Lesson, Sentence, Story, Unit, UnitFile, Word } from './types';
 
 const wordFiles = import.meta.glob<Word[]>('../../../content/words/*.json', {
   eager: true,
   import: 'default',
 });
 const unitFiles = import.meta.glob<UnitFile>('../../../content/units/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+const grammarFiles = import.meta.glob<GrammarPoint[]>('../../../content/grammar/*.json', {
   eager: true,
   import: 'default',
 });
@@ -28,6 +33,41 @@ export const UNITS: readonly UnitFile[] = Object.values(unitFiles).sort((a, b) =
   a.id.localeCompare(b.id),
 );
 
+const GRAMMAR = new Map(
+  Object.values(grammarFiles)
+    .flat()
+    .map((point) => [point.id, point]),
+);
+
+/** Một điểm ngữ pháp kèm câu ví dụ và bài đầu tiên dạy nó. */
+export type GrammarEntry = {
+  point: GrammarPoint;
+  unit: UnitFile;
+  lessonId: string;
+  examples: Sentence[];
+};
+
+/** Mọi điểm ngữ pháp đã gắn vào bài, theo thứ tự học. */
+export const GRAMMAR_ENTRIES: readonly GrammarEntry[] = (() => {
+  const found = new Map<string, GrammarEntry>();
+  for (const unit of UNITS) {
+    for (const lesson of unit.lessons) {
+      for (const id of lesson.grammar) {
+        const point = GRAMMAR.get(id);
+        if (!point || found.has(id)) continue;
+        const examples = point.examples.flatMap(
+          (sid) => unit.sentences.find((s) => s.id === sid) ?? [],
+        );
+        found.set(id, { point, unit, lessonId: lesson.id, examples });
+      }
+    }
+  }
+  return [...found.values()];
+})();
+
+export const findGrammar = (id: string): GrammarEntry | null =>
+  GRAMMAR_ENTRIES.find((entry) => entry.point.id === id) ?? null;
+
 /** Truyện đọc theo thứ tự unit. */
 export const STORIES: readonly Story[] = Object.values(storyFiles).sort((a, b) =>
   a.id.localeCompare(b.id),
@@ -47,6 +87,7 @@ export type LessonData = {
   words: Word[]; // từ mới của bài, đúng thứ tự
   sentences: Sentence[]; // câu của bài
   known: Word[]; // mọi từ đã học tính đến hết bài này
+  grammar?: GrammarEntry[]; // điểm ngữ pháp của bài
 };
 
 const wordsOf = (ids: readonly string[]) => ids.flatMap((id) => WORDS.get(id) ?? []);
@@ -63,6 +104,7 @@ export function findLesson(lessonId: string): LessonData | null {
         words: wordsOf(lesson.newWords),
         sentences: lesson.sentences.flatMap((id) => unit.sentences.find((s) => s.id === id) ?? []),
         known: wordsOf([...new Set(learned)]),
+        grammar: lesson.grammar.flatMap((id) => findGrammar(id) ?? []),
       };
     }
   }

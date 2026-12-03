@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T24-b** (Actions app xanh, thử bằng giọng thật; xem mục thử ở cuối T24-b), đạt thì làm **T24-c**. T24-a người dùng báo đạt (02/12). Kế hoạch các việc sau và yêu cầu mới của người dùng: `docs/08-YEU-CAU-MOI.md` (bản trong dự án Claude).
+- Việc tiếp theo: **xác nhận T24-c** (Actions xanh; thử thư viện ngữ pháp và câu sửa sai), đạt thì đánh [x] và làm **T24-d** (truyện: chọn lời thoại + câu hỏi cuối). T24-a, T24-b người dùng báo đạt. Kế hoạch và yêu cầu mới của người dùng: `docs/08-YEU-CAU-MOI.md` (bản trong dự án Claude).
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -99,6 +99,10 @@
 - Kho âm thanh loại 2: `index.json` = `{version: 2, clips: {khóa: đường dẫn}}`; khóa là chữ Hán bỏ dấu câu hai đầu (từ, câu, từng chữ trong câu, tên riêng) hoặc âm tiết kiểu `hao3`; đường dẫn `clips/<mã băm>.mp3` hoặc `syllables/<mã băm>.mp3`. Index loại 1 (kho cũ) chỉ lấy phần `sentences`. Bộ nhớ file trên máy đổi sang `truc-han-audio-v2`, bản `-v1` tự xóa.
 - Âm tiết lẻ do Kokoro đọc từ **âm vị dựng sẵn** (initial + final + số thanh, theo bảng ZH_MAP của misaki 0.9.4, script kiểm lại với bản misaki đang cài) vì nhiều tổ hợp không có chữ Hán thật. Danh sách âm tiết ở `scripts/audio/syllables.json` (không để trong `content/` vì bộ kiểm tra nội dung chặn file lạ), phải khớp `ALL_SYLLABLES` (có kiểm thử). Tên tiếng `ju4` (không còn `jv4`).
 - Máy chấm (T24-b, `core/speak/grade.ts`): kết quả chỉ có **Đạt / Gần đúng / Chưa đạt** và một dòng lời khuyên bằng chữ; **không còn vẽ đường cao độ** (đã xóa `PitchChart`, `PitchPanel`, `pitch.module.css`; `core/pitch/` vẫn dùng để đo). Hai nguồn, **không chạy cùng lúc** (tránh tranh micro như T13): câu dài hơn 2 âm tiết (E13) chấm bằng nhận dạng theo chữ như cũ; từ/câu 1–2 âm tiết (E12) chấm bằng **đo thanh ngầm** trên bản ghi, không cần mạng, không cần đồng ý. Thanh: không âm tiết nào sai = Đạt; sai một trong hai = Gần đúng; sai hết = Chưa đạt. Chỉ **Đạt** tính là đạt (Gần đúng vào danh sách cần ôn); đạt một lần là đạt; có nút "Máy chấm sai, mình đọc đúng". Không đo được (im lặng, quá ngắn, nhiễu) hoặc từ dài hơn 2 âm tiết hoặc không mở được bản ghi → quay về nghe lại và tự đánh giá ✓/✗ như E12 cũ. Chưa nhận dạng được (không hỗ trợ/mất mạng) → ghi âm như T13, từ 1–2 âm tiết vẫn được chấm thanh. Các ngưỡng ở `pitch/tones.ts` chưa chỉnh bằng giọng thật.
+- **Ngữ pháp (T24-c, `content/grammar/`, `features/grammar/`):** tab Kho → "Thư viện ngữ pháp" (`#/ngu-phap`), lọc theo cấp HSK1–6, tìm bằng chữ Hán, pinyin hoặc tiếng Việt không dấu; mở hết, không khóa theo tiến độ. Trang điểm ngữ pháp (`#/ngu-phap/<mã>`): công thức, giải thích, ví dụ, lỗi hay mắc, nút "Luyện sửa câu sai" (`.../luyen`, không lưu, chưa tính XP).
+- Mỗi điểm ngữ pháp có ít nhất 3 câu sai trong `fixes`: `wrong` (các từ theo thứ tự sai), `right` (mã câu đúng), `why`. `scripts/validate/grammarRules.ts` bắt: câu đúng phải thuộc bài dạy điểm đó, từ 2 từ, không có dấu ngắt giữa câu; câu sai chỉ dùng từ đã học, khác mọi câu đúng của bài; mỗi câu đúng chỉ dùng cho một câu sai; điểm ngữ pháp phải được một bài dạy.
+- **E18 (sửa câu sai):** hiện câu viết sai và ý muốn nói, người học xếp mảnh thành câu đúng (có thể thừa mảnh sai), chấm xong hiện đáp án và một dòng giải thích. Trong bài: thẻ ngữ pháp (không chấm điểm) rồi 1–2 câu E18 (`RULES.fixItems`), đặt trước phần tạo câu, nằm trong 12–16 câu chấm điểm; sai thì làm lại cuối bài và vào sổ lỗi (loại `E18`). Bài kiểm tra unit không có E18.
+- File sao lưu lên loại 9 (sổ lỗi có thêm loại E18); không đổi bảng IndexedDB, vẫn `version(7)`.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
@@ -106,7 +110,7 @@
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
 - [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
-- [x] T21  [x] T22  [x] T23  [x] T24-a  [~] T24-b  [ ] T24-c  [ ] T24-d  [ ] T24-e (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
+- [x] T21  [x] T22  [x] T23  [x] T24-a  [x] T24-b  [~] T24-c  [ ] T24-d  [ ] T24-e (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -134,6 +138,8 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/settings/settings.ts`, `theme.ts` – kiểu cài đặt, đổi giao diện
 - `src/core/backup/backup.ts`, `reminder.ts` (+ `backup.test.ts`) – xuất, nhập, nhắc sao lưu 7 ngày
 - `src/core/content/types.ts` – kiểu dữ liệu từ, câu, ngữ pháp, bài, unit, truyện
+- `src/core/content/grammarSearch.ts` (+ test) – tìm ngữ pháp; `src/core/generator/grammarExercises.ts` (+ test) – thẻ ngữ pháp, E18; `scripts/validate/grammarRules.ts` – luật ngữ pháp
+- `src/features/grammar/` – `GrammarList`, `GrammarPage`, `GrammarBody`, `GrammarCard` (thẻ trong bài), `GrammarDrill` (luyện sửa câu), `grammar.module.css`
 - `src/core/pinyin/pinyin.ts` (+ test) – tách âm tiết, đổi pinyin sang dạng số
 - `content/words/`, `grammar/`, `units/` – nội dung (hiện có HSK1 unit 1 mẫu, 12 từ, draft)
 - `content/syllabus/hsk1.tsv` (+ `SOURCE.md`) – 300 mục từ HSK1 đề cương 2025
@@ -213,7 +219,9 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Đổi mã từ trong nội dung thì thẻ cũ của từ đó bị ẩn.
 - Lỗi của bài học trước T17 không có trong sổ; bài bỏ dở chỉ ghi lỗi khi học xong.
 - Lượt ôn quên ở tab Ôn rồi làm đúng trong sổ lỗi không đổi lịch thẻ.
-- Trong bài chưa có thẻ ngữ pháp, hội thoại (file 03).
+- Trong bài chưa có hội thoại (file 03).
+- Câu sai (E18) và lời giải thích do Claude soạn, chưa được người bản ngữ soát. Mới có 2 điểm ngữ pháp (unit 1).
+- Bài đang làm dở từ bản trước T24-c sẽ bắt đầu lại từ đầu (danh sách câu đã đổi).
 - Chưa nghe soát bản ghi: cần nghe kỹ 呢, 们. Từ 不客气 không có bản ghi (dùng giọng máy).
 - Chưa nghe soát bản ghi âm tiết (nhất là cặp u/ü, -n/-ng). Âm tiết chỉ nghe offline được sau khi đã nghe một lần (nút tải ở tab Tôi chỉ tải từ).
 - Gợi ý phát âm trong bảng pinyin là so sánh gần đúng, chưa được người bản ngữ soát.
@@ -298,3 +306,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 02/12/2026 – T23 – người dùng báo đạt.
 - 02/12/2026 – T24-a – giao âm thanh chỉ Kokoro (từ, câu, âm tiết lẻ), 75% giọng nam, bỏ người đọc/máy đọc, bỏ `voiceSource`, kho âm thanh loại 2, workflow kho âm thanh mới (sửa tay). Chạy bằng bun: kiểm thử `core/audio`, `core/phonics` đạt (kiểm thử sao lưu không chạy được vì thiếu fake-indexeddb); `python -m unittest scripts/audio/test_sentences.py` 11 kiểm thử đạt (chia giọng, tách âm tiết, tạo index với giọng giả); kiểm tra kiểu file lõi bằng tsc 7.0.2 (không lỗi ngoài `import.meta.glob` của Vite). **Chưa chạy Kokoro thật, `npm run check`, build, giao diện**; chờ Actions xanh, chạy kho âm thanh và nghe thử.
 - 03/12/2026 – T24-b – (gộp) đổi giọng máy sang toàn nữ, âm tiết lẻ dùng lại bản người thật audio-cmn có Kokoro bù, khôi phục ghi công; `python -m unittest scripts/audio/test_sentences.py` 11 kiểm thử đạt (giọng nữ, đọc audio-cmn, tạo index có bản người thật), chưa chạy Kokoro thật. Giao máy chấm trong bài học: bỏ biểu đồ cao độ, chấm Đạt / Gần đúng / Chưa đạt + một dòng lời khuyên (nhận dạng cho câu dài, đo thanh ngầm cho từ 1–2 âm tiết), E12 từ ngắn do máy chấm, quay về tự đánh giá khi không đo được; 12 kiểm thử mới (và 1 kiểm thử `clips`) đạt bằng bun (12 kiểm thử cũ vẫn lỗi vì thiếu fake-indexeddb, ts-fsrs, pinyin-pro như trước); kiểm tra kiểu `core/speak/grade.ts` bằng tsc 7.0.2 không lỗi. **Chưa chạy `npm run check`, build, giao diện** (không có thư viện React trong môi trường); chờ Actions xanh và thử trên điện thoại.
+- 03/12/2026 – T24-b – người dùng báo đạt.
+- 03/12/2026 – T24-c – giao thư viện ngữ pháp, thẻ ngữ pháp trong bài, E18, sổ lỗi loại E18, sao lưu loại 9; chạy bằng bun: 610 kiểm thử đạt (gồm kiểm thử mới và bộ kiểm tra nội dung), 10 trượt và 8 file không nạp được do môi trường thiếu thư viện (giống hệt bản trước khi sửa; gồm toàn bộ kiểm thử cơ sở dữ liệu, sao lưu); kiểm tra kiểu bằng tsc 7.0.2 với khai báo thay thế (không thêm lỗi so với bản trước, chưa kiểm được JSX); xem thư viện, thẻ, lượt sửa câu trên Chromium 320–360px (bộ chuyển trang, cài đặt, nút nghe giả); chưa chạy `npm run check`, build, bài học đầy đủ; chờ Actions xanh và thử trên điện thoại.

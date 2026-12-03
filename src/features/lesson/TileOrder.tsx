@@ -27,11 +27,12 @@ const TITLES: Record<TileExercise['type'], string> = {
   E05: 'Xếp thành câu tiếng Trung',
   E06: 'Dịch sang tiếng Việt',
   E09: 'Nghe và xếp lại câu',
+  E18: 'Câu này sai. Xếp lại cho đúng',
 };
 
 /**
- * E05 (xếp câu tiếng Trung), E06 (dịch sang tiếng Việt), E09 (nghe rồi xếp):
- * chạm mảnh để thêm hoặc bỏ.
+ * E05 (xếp câu tiếng Trung), E06 (dịch sang tiếng Việt), E09 (nghe rồi xếp),
+ * E18 (sửa câu sai): chạm mảnh để thêm hoặc bỏ.
  */
 export function TileOrder(props: Props) {
   const { exercise, sentence, words, result, settings, autoPlay, onCheck, onSkip, onNext } = props;
@@ -78,6 +79,14 @@ export function TileOrder(props: Props) {
         <h1 className={lesson.prompt}>{TITLES[exercise.type]}</h1>
         {listening ? (
           <SoundButtons text={sentence.zh} large autoPlay={autoPlay} />
+        ) : exercise.fix ? (
+          <div className={styles.broken}>
+            <p className={styles.brokenText}>
+              <span aria-hidden="true">✗ </span>
+              <span lang="zh-CN">{exercise.fix.wrong}</span>
+            </p>
+            <p className={styles.brokenMeaning}>Ý muốn nói: {sentence.vi}</p>
+          </div>
         ) : chinese ? (
           <p className={lesson.question}>{sentence.vi}</p>
         ) : (
@@ -103,6 +112,7 @@ export function TileOrder(props: Props) {
           verdict={result.correct ? 'Đúng rồi' : 'Chưa đúng'}
           correct={result.correct}
           sentence={sentence}
+          note={exercise.fix?.why}
           settings={settings}
           onNext={onNext}
         />

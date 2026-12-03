@@ -17,8 +17,9 @@ import { parseAttempt, parseCard } from '../srs/parse';
  * 6: thêm daily (XP, chuỗi ngày); file cũ hơn thì giữ XP và chuỗi đang có trên máy.
  * 7: thêm thẻ viết trong cards và bộ đếm written trong daily (file cũ thiếu thì là 0).
  * 8: thêm bộ đếm stories (truyện đã đọc) trong daily (file cũ thiếu thì là 0).
+ * 9: sổ lỗi và câu sai có thêm loại E18 (sửa câu sai); file cũ đọc nguyên như trước.
  */
-export const BACKUP_FORMAT = 8;
+export const BACKUP_FORMAT = 9;
 
 export type Backup = {
   app: 'truc-han';

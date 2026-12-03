@@ -1,6 +1,7 @@
 // Tạo lượt ôn từ sổ lỗi: chọn mục và sinh câu hỏi, ưu tiên hỏi kiểu khác nhau mỗi lần.
 import type { LessonData } from '../content/repo';
 import type { Sentence, Word } from '../content/types';
+import { fixesFor } from '../generator/grammarExercises';
 import { shuffle } from '../generator/random';
 import {
   canDictate,
@@ -55,6 +56,8 @@ function sentenceItem(entry: NoteEntry, content: Content, seed: string): NoteIte
     exercise = orderVietnamese(sentence, sentences, known, seed);
   } else if (entry.type === 'E09' && canDictate(sentence)) {
     exercise = dictation(sentence, known, seed);
+  } else if (entry.type === 'E18') {
+    exercise = fixesFor(home.grammar ?? [], [sentence], known, seed)[0] ?? null;
   }
   return exercise && { entry, exercise, word: null, sentence, known, relearn: null };
 }

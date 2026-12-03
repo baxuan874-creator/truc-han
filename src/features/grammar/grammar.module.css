@@ -1,0 +1,74 @@
+.stack {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pattern {
+  margin: 0;
+  padding: 12px 16px;
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+  background: var(--primary-soft);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.explain {
+  margin: 0;
+}
+
+.heading {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+}
+
+.card {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.meaning {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.mistakes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mistakes li {
+  text-align: left;
+}
+
+.search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.chosen {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.empty,
+.where {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
