@@ -1,5 +1,6 @@
-// Quy ước của kho âm thanh (kho truc-han-audio): mọi tiếng do scripts/audio/sentences.py tạo
-// bằng Kokoro. Tên file là mã băm nên đổi chữ, giọng hay cách tạo thì tên đổi theo.
+// Quy ước của kho âm thanh (kho truc-han-audio), do scripts/audio/sentences.py tạo: từ và câu là
+// tiếng Kokoro (giọng nữ), tên file là mã băm nên đổi chữ, giọng hay cách tạo thì tên đổi theo;
+// âm tiết lẻ là bản ghi người thật (audio-cmn, tên file theo âm tiết), thiếu thì Kokoro bù.
 
 export type Speed = 'normal' | 'slow';
 
@@ -17,7 +18,7 @@ export const clipKey = (text: string): string =>
 export const isSyllableKey = (key: string): boolean => /^[a-z]+[1-5]$/.test(key);
 
 /** Tên file do sentences.py đặt; dạng khác thì bỏ qua. */
-const CLIP_PATH = /^(clips|syllables)\/[0-9a-f]{16}\.mp3$/;
+const CLIP_PATH = /^(clips\/[0-9a-f]{16}|syllables\/([0-9a-f]{16}|[a-z]+[1-5]))\.mp3$/;
 /** Index loại 1 (trước T24-a) chỉ dùng được phần câu. */
 const LEGACY_SENTENCE_PATH = /^sentences\/[0-9a-f]{16}\.mp3$/;
 

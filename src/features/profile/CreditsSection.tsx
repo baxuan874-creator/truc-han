@@ -13,7 +13,7 @@ export function CreditsSection() {
         (giấy phép MIT, © 2026 Alvaro Serrano).
       </p>
       <p className={styles.note}>
-        Giọng đọc (từ, câu, âm tiết): máy tạo sẵn bằng{' '}
+        Giọng đọc từ và câu: máy tạo sẵn bằng{' '}
         <a
           href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh"
           target="_blank"
@@ -22,6 +22,14 @@ export function CreditsSection() {
           Kokoro-82M-v1.1-zh
         </a>{' '}
         (giấy phép Apache 2.0; dữ liệu tiếng Trung do LongMaoData cung cấp).
+      </p>
+      <p className={styles.note}>
+        Âm tiết pinyin lẻ: bản ghi người thật từ{' '}
+        <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noreferrer">
+          hugolpz/audio-cmn
+        </a>{' '}
+        (giấy phép CC BY-SA). Âm tiết: Chen Wang; nén và đặt tên file: Hugo Lopez. Chỉ chép bản
+        64 kbps và đổi tên file, không sửa âm thanh; âm nào nguồn thiếu thì máy đọc bù.
       </p>
       <p className={styles.note}>
         Đổi chữ Hán sang pinyin khi chấm đọc:{' '}

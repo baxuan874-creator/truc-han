@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T24-a** (Actions app xanh, rồi chạy Actions kho âm thanh; xem mục thử ở cuối T24-a), đạt thì làm **T24-b**. Kế hoạch các việc sau và yêu cầu mới của người dùng: `docs/08-YEU-CAU-MOI.md` (bản trong dự án Claude).
+- Việc tiếp theo: **xác nhận T24-b** (Actions app xanh, thử bằng giọng thật; xem mục thử ở cuối T24-b), đạt thì làm **T24-c**. T24-a người dùng báo đạt (02/12). Kế hoạch các việc sau và yêu cầu mới của người dùng: `docs/08-YEU-CAU-MOI.md` (bản trong dự án Claude).
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -94,10 +94,11 @@
 - Tiếng truyện: `scripts/audio/sentences.py` đọc thêm `content/stories/`; thêm truyện xong phải chạy lại "Tao kho am thanh" ở kho âm thanh (chưa chạy thì dùng giọng máy).
 
 - **Âm thanh chỉ Kokoro (T24-a, người dùng yêu cầu 02/12; thay các mục "người đọc / máy đọc" ở T09, T10, T11, T15):** bỏ bản ghi người thật (audio-cmn) và giọng điện thoại; bỏ cài đặt `voiceSource` (không đổi cấu trúc dữ liệu: file sao lưu cũ còn mục này thì bị bỏ qua, `BACKUP_FORMAT` vẫn 8). Không có giọng dự phòng: chưa có file tiếng thì nút nhỏ ẩn, nút to báo "Chưa có tiếng cho nội dung này".
+- **Giọng sửa lại (T24-b, người dùng yêu cầu 03/12; thay các mục T24-a về giọng nam và âm tiết):** (1) **toàn bộ giọng máy là nữ** (`zf_001`, một giọng; bỏ chia 3 nam : 1 nữ và giọng theo nhân vật; `RECIPE` đổi 3 nên mọi file Kokoro tạo lại). (2) **Âm tiết lẻ (bảng pinyin, E10, E11) dùng lại bản ghi người thật** của `hugolpz/audio-cmn` (`64k/syllabs`, ref cố định `f759a0f1…`, CC BY-SA), chép thành `syllables/<âm tiết>.mp3`; âm nào nguồn thiếu thì Kokoro đọc bù từ âm vị dựng sẵn (như T24-a, giờ giọng nữ). Từ và câu vẫn chỉ Kokoro. Nguồn gọi jù là `jv4`, app dùng `ju4` (script đổi tên). Đường dẫn hợp lệ trong index loại 2 thêm `syllables/<âm tiết>.mp3` (`CLIP_PATH` ở `core/audio/clips.ts`). Đã khôi phục ghi công audio-cmn ở tab Tôi và trang kho âm thanh. Workflow kho âm thanh phải sửa tay (checkout audio-cmn và truyền thư mục vào `sentences.py`).
 - Giọng (T24-a, `scripts/audio/sentences.py`): `zm_010` (nam) và `zf_001` (nữ); câu và từ chia theo mã băm 3 nam : 1 nữ (khoảng 75% nam, có kiểm thử); nhân vật hội thoại/truyện theo giới đoán từ chữ đầu của tên (Cô, Bà, Chị, Mẹ → nữ; Thầy, Ông, Anh, Bố → nam), nhân vật khác theo mã băm của tên; âm tiết lẻ luôn giọng nam để các thanh so công bằng. Tốc độ 0.9, MP3 64 kbps, model cố định `01e7505` như T15. Thêm giọng nam thứ hai phải tra tên giọng thật trong model trước.
 - Kho âm thanh loại 2: `index.json` = `{version: 2, clips: {khóa: đường dẫn}}`; khóa là chữ Hán bỏ dấu câu hai đầu (từ, câu, từng chữ trong câu, tên riêng) hoặc âm tiết kiểu `hao3`; đường dẫn `clips/<mã băm>.mp3` hoặc `syllables/<mã băm>.mp3`. Index loại 1 (kho cũ) chỉ lấy phần `sentences`. Bộ nhớ file trên máy đổi sang `truc-han-audio-v2`, bản `-v1` tự xóa.
 - Âm tiết lẻ do Kokoro đọc từ **âm vị dựng sẵn** (initial + final + số thanh, theo bảng ZH_MAP của misaki 0.9.4, script kiểm lại với bản misaki đang cài) vì nhiều tổ hợp không có chữ Hán thật. Danh sách âm tiết ở `scripts/audio/syllables.json` (không để trong `content/` vì bộ kiểm tra nội dung chặn file lạ), phải khớp `ALL_SYLLABLES` (có kiểm thử). Tên tiếng `ju4` (không còn `jv4`).
-- Phần máy chấm (bỏ biểu đồ cao độ, chấm nhận dạng + đo thanh ngầm, đưa vào bài học) thuộc **T24-b**, người dùng đã chọn cách "nhận dạng + đo thanh ngầm" (02/12); chưa làm.
+- Máy chấm (T24-b, `core/speak/grade.ts`): kết quả chỉ có **Đạt / Gần đúng / Chưa đạt** và một dòng lời khuyên bằng chữ; **không còn vẽ đường cao độ** (đã xóa `PitchChart`, `PitchPanel`, `pitch.module.css`; `core/pitch/` vẫn dùng để đo). Hai nguồn, **không chạy cùng lúc** (tránh tranh micro như T13): câu dài hơn 2 âm tiết (E13) chấm bằng nhận dạng theo chữ như cũ; từ/câu 1–2 âm tiết (E12) chấm bằng **đo thanh ngầm** trên bản ghi, không cần mạng, không cần đồng ý. Thanh: không âm tiết nào sai = Đạt; sai một trong hai = Gần đúng; sai hết = Chưa đạt. Chỉ **Đạt** tính là đạt (Gần đúng vào danh sách cần ôn); đạt một lần là đạt; có nút "Máy chấm sai, mình đọc đúng". Không đo được (im lặng, quá ngắn, nhiễu) hoặc từ dài hơn 2 âm tiết hoặc không mở được bản ghi → quay về nghe lại và tự đánh giá ✓/✗ như E12 cũ. Chưa nhận dạng được (không hỗ trợ/mất mạng) → ghi âm như T13, từ 1–2 âm tiết vẫn được chấm thanh. Các ngưỡng ở `pitch/tones.ts` chưa chỉnh bằng giọng thật.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
@@ -105,7 +106,7 @@
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
 - [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
-- [x] T21  [x] T22  [x] T23  [~] T24-a  [ ] T24-b  [ ] T24-c  [ ] T24-d  [ ] T24-e (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
+- [x] T21  [x] T22  [x] T23  [x] T24-a  [~] T24-b  [ ] T24-c  [ ] T24-d  [ ] T24-e (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -153,7 +154,9 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/db/listenRepo.ts` – lúc hết tạm tắt câu nghe, câu nói
 - `src/core/audio/recorder.ts` (+ test) – ghi âm
 - `src/core/generator/speakExercises.ts` – sinh E12, E13; `src/core/phonics/speakRound.ts` (+ test) – lượt đọc theo, lượt đọc cho máy nghe
-- `src/features/speak/` – `SpeakStep` (chọn màn cho câu nói), `SpeakPanel` (E12), `AsrPanel`, `AsrConsent`, `AsrResult` (E13), `useRecorder`, `useRecognizer`, `useAsr`, `asrText`, `speak.module.css`
+- `scripts/audio/sentences.py` – tạo kho âm thanh (từ/câu Kokoro giọng nữ; âm tiết người thật + Kokoro bù)
+- `src/core/speak/grade.ts` (+ test) – gộp kết quả thành Đạt / Gần đúng / Chưa đạt + lời khuyên
+- `src/features/speak/` – `SpeakStep` (chọn màn cho câu nói), `SpeakPanel` (E12, chấm thanh ngầm), `AsrPanel`, `AsrConsent`, `AsrResult` (E13), `GradeBox`, `useToneGrade`, `useRecorder`, `useRecognizer`, `useAsr`, `asrText`, `speak.module.css`
 - `src/core/audio/recognizer.ts` (+ test) – nhận dạng giọng nói; `asrState.ts` (+ test) – bật, tắt, tự ẩn; `src/core/db/asrRepo.ts` – lưu trạng thái
 - `src/core/pinyin/heard.ts` (+ test), `digits.ts`, `toPinyin.ts` – so câu máy nghe được
 - `src/features/profile/AsrSection.tsx` – mục "Chấm đọc bằng máy" ở tab Tôi
@@ -200,6 +203,8 @@ react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vi
 Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) · misaki[zh] 0.9.4 · transformers 4.57.1 · huggingface_hub 0.36.2
 
 ## Lỗi còn tồn
+- T24-b (giọng): sau khi chạy lại Actions kho âm thanh, nghe `nghe-thu-am-tiet.html` (âm tiết người thật phải rõ, ghi "người thật") và `nghe-thu.html` (câu giọng nữ). Nếu Actions báo thiếu thư mục `64k/syllabs` thì kiểm tra bước checkout audio-cmn.
+- T24-b chưa thử bằng giọng thật: các ngưỡng thanh điệu có thể chấm quá gắt/quá dễ; kiểm tra bằng tiếng giả đạt, chưa chạy `npm run check`, build, giao diện. Thử xem thanh nào hay bị chấm sai oan, báo lại để chỉnh `pitch/tones.ts`.
 - T24-a chưa nghe thử: Kokoro đọc **âm tiết lẻ** (E10, E11, bảng pinyin) và **từ một chữ** (như 们, 了) có thể sai thanh hoặc cụt; nghe `nghe-thu-am-tiet.html` và `nghe-thu.html` ở trang kho âm thanh. Nếu kém thì đổi cách tạo (đọc âm tiết trong một câu dẫn).
 - Kho âm thanh chưa tạo lại thì app không có tiếng (chỉ còn tiếng câu cũ): phải chạy Actions kho `truc-han-audio` sau khi app lên.
 - Chưa chốt: nút nghe hết dự phòng giọng điện thoại; nếu muốn có lại thì làm riêng.
@@ -292,3 +297,4 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 02/12/2026 – T23 – Actions đỏ lần 1: lỗi kiểu ở `storyRules.ts` (tuple chỉ đọc); đã sửa. Giao truyện đọc (trang đọc chạm từ, tab Kho, E17 hiểu bài), bộ kiểm tra truyện, 1 truyện mẫu cho unit 1, nhiệm vụ "Đọc xong 1 truyện", nâng dữ liệu `version(7)` và sao lưu loại 8; **chưa chạy được `npm run check`, build, kiểm thử Vitest** (môi trường không có thư viện, không có mạng): mới chạy bằng bun bộ kiểm tra nội dung (đạt, gồm truyện mới) và thử 5 lỗi cố ý của truyện (đều bị bắt), tách từ trong 7 câu truyện và hàm câu hỏi; kiểm thử mới và phần ghi dữ liệu, nâng cấp `version(7)`, giao diện chưa chạy; chờ Actions xanh và thử trên điện thoại.
 - 02/12/2026 – T23 – người dùng báo đạt.
 - 02/12/2026 – T24-a – giao âm thanh chỉ Kokoro (từ, câu, âm tiết lẻ), 75% giọng nam, bỏ người đọc/máy đọc, bỏ `voiceSource`, kho âm thanh loại 2, workflow kho âm thanh mới (sửa tay). Chạy bằng bun: kiểm thử `core/audio`, `core/phonics` đạt (kiểm thử sao lưu không chạy được vì thiếu fake-indexeddb); `python -m unittest scripts/audio/test_sentences.py` 11 kiểm thử đạt (chia giọng, tách âm tiết, tạo index với giọng giả); kiểm tra kiểu file lõi bằng tsc 7.0.2 (không lỗi ngoài `import.meta.glob` của Vite). **Chưa chạy Kokoro thật, `npm run check`, build, giao diện**; chờ Actions xanh, chạy kho âm thanh và nghe thử.
+- 03/12/2026 – T24-b – (gộp) đổi giọng máy sang toàn nữ, âm tiết lẻ dùng lại bản người thật audio-cmn có Kokoro bù, khôi phục ghi công; `python -m unittest scripts/audio/test_sentences.py` 11 kiểm thử đạt (giọng nữ, đọc audio-cmn, tạo index có bản người thật), chưa chạy Kokoro thật. Giao máy chấm trong bài học: bỏ biểu đồ cao độ, chấm Đạt / Gần đúng / Chưa đạt + một dòng lời khuyên (nhận dạng cho câu dài, đo thanh ngầm cho từ 1–2 âm tiết), E12 từ ngắn do máy chấm, quay về tự đánh giá khi không đo được; 12 kiểm thử mới (và 1 kiểm thử `clips`) đạt bằng bun (12 kiểm thử cũ vẫn lỗi vì thiếu fake-indexeddb, ts-fsrs, pinyin-pro như trước); kiểm tra kiểu `core/speak/grade.ts` bằng tsc 7.0.2 không lỗi. **Chưa chạy `npm run check`, build, giao diện** (không có thư viện React trong môi trường); chờ Actions xanh và thử trên điện thoại.

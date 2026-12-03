@@ -88,6 +88,25 @@ describe('quy ước kho âm thanh', () => {
     );
   });
 
+  it('âm tiết người thật đặt tên theo âm tiết, không nhận tên lạ', () => {
+    const clips = parseIndex({
+      version: 2,
+      clips: {
+        hao3: 'syllables/hao3.mp3',
+        lv4: 'syllables/lv4.mp3',
+        a: 'syllables/../hao3.mp3',
+        b: 'clips/hao3.mp3',
+        c: 'syllables/hao.mp3',
+      },
+    });
+    expect(clips).toEqual(
+      new Map([
+        ['hao3', 'syllables/hao3.mp3'],
+        ['lv4', 'syllables/lv4.mp3'],
+      ]),
+    );
+  });
+
   it('index loại 1 (kho cũ) chỉ lấy phần câu, không lấy bản ghi người thật', () => {
     const file = 'sentences/0123456789abcdef.mp3';
     const clips = parseIndex({

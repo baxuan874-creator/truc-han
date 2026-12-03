@@ -7,7 +7,7 @@ import { Calibration } from './Calibration';
 import styles from './practice.module.css';
 import { ToneTrainer } from './ToneTrainer';
 
-/** Luyện đọc thanh điệu: hiệu chỉnh giọng một lần, rồi đọc từng âm và xem đường cao độ. */
+/** Luyện đọc thanh điệu: hiệu chỉnh giọng một lần, rồi đọc từng âm cho máy chấm. */
 export function TonePage() {
   const { voice, save, saveFailed } = useVoiceProfile();
   const [calibrating, setCalibrating] = useState(false);

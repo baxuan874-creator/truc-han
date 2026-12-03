@@ -36,7 +36,7 @@ export function PracticePage({ tab }: { tab: Tab }) {
         <h2 className={styles.heading}>Phát âm</h2>
         {item('/luyen/bang-pinyin', 'Bảng pinyin: chạm để nghe', 'Mở ▶')}
         {item(`/luyen/nghe/${TONE_DRILL_ID}`, 'Nghe thanh điệu (10 câu)', 'Luyện ▶')}
-        {item('/luyen/thanh', 'Đọc thanh điệu, xem đường cao độ', 'Luyện ▶')}
+        {item('/luyen/thanh', 'Đọc thanh điệu, máy chấm', 'Luyện ▶')}
       </section>
       <section className={styles.section}>
         <h2 className={styles.heading}>Phân biệt cặp âm (10 câu)</h2>

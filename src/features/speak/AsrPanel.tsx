@@ -63,7 +63,7 @@ export function AsrPanel(props: Props) {
           </p>
         )}
         <p className={styles.note}>
-          Máy chỉ cho biết có hiểu bạn không, không chấm thanh điệu. {ASR_PRIVACY}
+          Máy chỉ cho biết có hiểu bạn không; thanh điệu chỉ chấm được với từ 1–2 âm tiết. {ASR_PRIVACY}
         </p>
       </div>
       <div className={lesson.footer}>

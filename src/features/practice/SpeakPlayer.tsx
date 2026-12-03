@@ -71,7 +71,7 @@ export function SpeakPlayer(props: Props) {
             ) : (
               <dl className={summary.stats}>
                 <div>
-                  <dt>{machine ? 'Đọc đạt' : 'Bạn thấy giống mẫu'}</dt>
+                  <dt>{'Đọc đạt'}</dt>
                   <dd>{Math.round((good / rated) * 100)}%</dd>
                   <dd className={summary.sub}>
                     {good}/{rated} câu

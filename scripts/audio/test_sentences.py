@@ -12,23 +12,17 @@ CONTENT = Path(__file__).resolve().parents[2] / "content"
 
 
 class VoiceTest(unittest.TestCase):
-    def test_khoang_75_phan_tram_nam(self):
-        voices = [s.voice_for(f"câu số {i}") for i in range(4000)]
-        share = voices.count(s.MALE_VOICE) / len(voices)
-        self.assertTrue(0.72 < share < 0.78, share)
-
-    def test_on_dinh_va_bo_dau_cau(self):
+    def test_toan_bo_giong_nu(self):
+        self.assertEqual(s.voice_for("你好"), s.FEMALE_VOICE)
+        self.assertEqual(s.voice_for("你好", "Thầy giáo"), s.FEMALE_VOICE)
         self.assertEqual(s.voice_for("谢谢！"), s.voice_for("谢谢"))
-        self.assertEqual(s.voice_for("你好"), s.voice_for("你好"))
-
-    def test_nhan_vat_theo_gioi(self):
-        self.assertEqual(s.voice_for("你好", "Cô giáo"), s.FEMALE_VOICE)
-        self.assertEqual(s.voice_for("你好", "Thầy giáo"), s.MALE_VOICE)
-        self.assertEqual(s.voice_for("你好", "Học sinh"), s.voice_for("再见", "Học sinh"))
+        texts = s.read_texts(CONTENT)
+        jobs = s.make_jobs(texts, s.read_syllables(CONTENT))
+        self.assertEqual({job["voice"] for job in jobs.values()}, {s.FEMALE_VOICE})
 
     def test_doi_giong_thi_doi_ten_file(self):
         self.assertNotEqual(s.file_name("zm_010", "你"), s.file_name("zf_001", "你"))
-        self.assertNotEqual(s.file_name("zm_010", "你"), s.file_name("zm_010", "你好"))
+        self.assertNotEqual(s.file_name("zf_001", "你"), s.file_name("zf_001", "你好"))
 
 
 class SyllableTest(unittest.TestCase):
@@ -71,6 +65,32 @@ class SyllableTest(unittest.TestCase):
             s.split_syllable("好")
 
 
+def fake_source(root: Path, names: list[str]) -> Path:
+    folder = root / "64k" / "syllabs"
+    folder.mkdir(parents=True)
+    for name in names:
+        (folder / name).write_bytes(b"human")
+    return root
+
+
+class HumanTest(unittest.TestCase):
+    def test_doc_nguon_audio_cmn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = fake_source(
+                Path(tmp), ["cmn-hao3.mp3", "cmn-lv4.mp3", "cmn-jv4.mp3", "cmn-_a1.mp3", "x.mp3"]
+            )
+            found = s.human_syllables(source)
+        self.assertEqual(sorted(found), ["hao3", "ju4", "lv4"])  # jv4 của nguồn là ju4 của app
+        self.assertEqual(s.human_syllables(None), {})
+
+    def test_am_tiet_co_nguoi_that_thi_kokoro_bo_qua(self):
+        texts = s.read_texts(CONTENT)
+        jobs = s.make_jobs(texts, s.read_syllables(CONTENT), {"ma1": Path("x")})
+        keys = [job["key"] for job in jobs.values()]
+        self.assertNotIn("ma1", keys)
+        self.assertIn("ma2", keys)
+
+
 class BuildTest(unittest.TestCase):
     def test_doc_noi_dung_that(self):
         texts = s.read_texts(CONTENT)
@@ -99,15 +119,19 @@ class BuildTest(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True),
                 target.write_bytes(b"mp3"),
             )
+            source = fake_source(Path(tmp, "cmn"), ["cmn-ma1.mp3"])
             try:
-                done = s.build(CONTENT, site, cache, load_synth=lambda: synth)
-                again = s.build(CONTENT, site, cache, load_synth=lambda: synth)
+                done = s.build(CONTENT, site, cache, load_synth=lambda: synth, source=source)
+                again = s.build(CONTENT, site, cache, load_synth=lambda: synth, source=source)
             finally:
                 s.encode_mp3 = original
             index = json.loads(Path(site, "index.json").read_text("utf-8"))
             self.assertEqual(index["version"], 2)
             self.assertEqual(len(index["clips"]), done["clips"])
-            self.assertIn("ma1", index["clips"])
+            self.assertEqual(index["clips"]["ma1"], "syllables/ma1.mp3")  # người thật
+            self.assertEqual(Path(site, "syllables", "ma1.mp3").read_bytes(), b"human")
+            self.assertRegex(index["clips"]["ma2"], r"^syllables/[0-9a-f]{16}\.mp3$")  # Kokoro bù
+            self.assertEqual(done["human"], 1)
             self.assertIn("你好", index["clips"])
             self.assertEqual(again["made"], 0)  # lần sau dùng lại bộ nhớ đệm
             for path in index["clips"].values():

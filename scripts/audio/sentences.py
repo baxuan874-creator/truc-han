@@ -1,10 +1,12 @@
-"""Tạo toàn bộ tiếng của app bằng Kokoro, chạy trong Actions của kho truc-han-audio:
+"""Tạo kho tiếng của app, chạy trong Actions của kho truc-han-audio:
 
-    python app/scripts/audio/sentences.py app/content site kokoro-cache
+    python app/scripts/audio/sentences.py app/content site kokoro-cache [source]
 
-Tạo từ (content/words), câu (units, stories), từng chữ trong câu và âm tiết pinyin
-(scripts/audio/syllables.json). Ghi site/clips/, site/syllables/, site/index.json (loại 2)
-và hai trang nghe thử. File đã tạo nằm trong kokoro-cache/ nên lần sau chỉ tạo phần mới hoặc đổi.
+Từ (content/words), câu (units, stories) và từng chữ trong câu: Kokoro, một giọng nữ.
+Âm tiết pinyin (scripts/audio/syllables.json): bản ghi người thật của hugolpz/audio-cmn
+(thư mục `source`, lấy 64k/syllabs) nếu có; âm nào nguồn thiếu thì Kokoro đọc bù.
+Ghi site/clips/, site/syllables/, site/index.json (loại 2) và hai trang nghe thử.
+File Kokoro đã tạo nằm trong kokoro-cache/ nên lần sau chỉ tạo phần mới hoặc đổi.
 """
 import hashlib
 import html
@@ -19,13 +21,9 @@ from pathlib import Path
 REPO_ID = "hexgrad/Kokoro-82M-v1.1-zh"
 REVISION = "01e7505bd6a7a2ac4975463114c3a7650a9f7218"  # cố định bản model
 WEIGHTS = "kokoro-v1_1-zh.pth"
-MALE_VOICE = "zm_010"  # giọng nam (đã nghe thử ở T15)
-FEMALE_VOICE = "zf_001"  # giọng nữ
-MALE_PARTS = 3  # trên 4 phần: khoảng 75% nam, 25% nữ
-PARTS = 4
-SYLLABLE_VOICE = MALE_VOICE  # âm tiết lẻ dùng một giọng để so các thanh công bằng
+FEMALE_VOICE = "zf_001"  # giọng nữ duy nhất (người dùng chọn 03/12; trước đó 75% nam)
 SPEED = 0.9  # chậm hơn bình thường một chút cho người học
-RECIPE = "2"  # tăng khi đổi cách tạo tiếng, để mọi file được tạo lại với tên mới
+RECIPE = "3"  # tăng khi đổi cách tạo tiếng, để mọi file được tạo lại với tên mới
 RATE = 24000
 SAMPLES = 20
 
@@ -40,31 +38,9 @@ def clip_key(text: str) -> str:
 
 # ---------- Giọng ----------
 
-# Nhân vật nói theo từ đầu của tên (tiếng Việt, ví dụ "Cô giáo"). Không có thì chia theo mã băm.
-FEMALE_WORDS = {"cô", "bà", "chị", "mẹ", "má", "nữ", "dì", "mợ", "thím", "gái"}
-MALE_WORDS = {"thầy", "ông", "anh", "bố", "ba", "cha", "cậu", "chú", "nam", "trai", "bác"}
-
-
-def _share(label: str) -> int:
-    return int(hashlib.sha256(label.encode("utf-8")).hexdigest()[:8], 16) % PARTS
-
-
-def speaker_gender(speaker: str) -> str | None:
-    words = set(re.split(r"\s+", speaker.strip().lower()))
-    if words & FEMALE_WORDS:
-        return "f"
-    if words & MALE_WORDS:
-        return "m"
-    return None
-
-
 def voice_for(text: str, speaker: str | None = None) -> str:
-    """Giọng cho một câu hoặc từ. Người nói đã biết giới thì theo giới; nếu không thì chia 3 nam : 1 nữ."""
-    gender = speaker_gender(speaker) if speaker else None
-    if gender is None:
-        label = f"speaker|{speaker}" if speaker else f"text|{clip_key(text)}"
-        gender = "m" if _share(label) < MALE_PARTS else "f"
-    return MALE_VOICE if gender == "m" else FEMALE_VOICE
+    """Mọi câu và từ dùng một giọng nữ; giữ tham số speaker để chỗ gọi không phải đổi."""
+    return FEMALE_VOICE
 
 
 # ---------- Âm tiết pinyin -> âm vị của Kokoro tiếng Trung ----------
@@ -144,6 +120,21 @@ def read_syllables(content: Path | None = None) -> list[str]:
     return [audio_key(plain, tone) for plain in data["syllables"] for tone in (1, 2, 3, 4)]
 
 
+def human_syllables(source: Path | None) -> dict[str, Path]:
+    """Âm tiết có bản ghi người thật trong audio-cmn: khóa ("hao3") -> file. Không có nguồn thì rỗng."""
+    if source is None:
+        return {}
+    found: dict[str, Path] = {}
+    for path in sorted((source / "64k" / "syllabs").glob("cmn-*.mp3")):
+        match = re.fullmatch(r"cmn-([a-z]+[1-5])\.mp3", path.name)
+        if match:
+            found[match.group(1)] = path
+    # Nguồn đặt tên jù là "jv4" (ü viết v), app dùng "ju4".
+    if "jv4" in found and "ju4" not in found:
+        found["ju4"] = found.pop("jv4")
+    return found
+
+
 def read_texts(content: Path) -> dict[str, dict]:
     """Khóa tra cứu -> {"text", "speaker"}: câu, từ, từng chữ trong câu, tên riêng."""
     found: dict[str, dict] = {}
@@ -189,8 +180,11 @@ def file_name(voice: str, text: str) -> str:
     return hashlib.sha256(recipe.encode("utf-8")).hexdigest()[:16] + ".mp3"
 
 
-def make_jobs(texts: dict[str, dict], syllables: list[str]) -> dict[str, dict]:
-    """Tên file (kèm thư mục) -> việc cần làm. Khóa của app nằm trong job["key"]."""
+def make_jobs(
+    texts: dict[str, dict], syllables: list[str], human: dict[str, Path] | None = None
+) -> dict[str, dict]:
+    """Tên file (kèm thư mục) -> việc Kokoro cần làm. Âm tiết đã có người thật thì bỏ qua."""
+    human = human or {}
     jobs: dict[str, dict] = {}
     for key, entry in texts.items():
         voice = voice_for(entry["text"], entry["speaker"])
@@ -198,9 +192,11 @@ def make_jobs(texts: dict[str, dict], syllables: list[str]) -> dict[str, dict]:
             "key": key, "voice": voice, "text": key, "phonemes": None,
         }
     for key in syllables:
+        if key in human:
+            continue
         ps = syllable_phonemes(key)
-        jobs[f"syllables/{file_name(SYLLABLE_VOICE, 'ps:' + key + ':' + ps)}"] = {
-            "key": key, "voice": SYLLABLE_VOICE, "text": key, "phonemes": ps,
+        jobs[f"syllables/{file_name(FEMALE_VOICE, 'ps:' + key + ':' + ps)}"] = {
+            "key": key, "voice": FEMALE_VOICE, "text": key, "phonemes": ps,
         }
     return jobs
 
@@ -307,21 +303,23 @@ def page(title: str, note: str, rows: list[tuple[str, str, str]]) -> str:
     return PAGE.format(title=title, note=note, items=items)
 
 
-def listening_pages(jobs: dict[str, dict], texts: dict[str, dict], syllables: list[str]):
-    by_key = {job["key"]: path for path, job in jobs.items()}
+def listening_pages(
+    clips: dict[str, str], jobs: dict[str, dict], texts: dict[str, dict], human: dict[str, Path]
+):
     longest = sorted(texts, key=lambda k: -len(k))[:SAMPLES]
-    rows = [
-        (key, f"{jobs[by_key[key]]['voice']}" + (f" · {texts[key]['speaker']}" if texts[key]["speaker"] else ""),
-         by_key[key])
-        for key in sorted(longest, key=list(texts).index)
-    ]
+    rows = [(key, FEMALE_VOICE, clips[key]) for key in sorted(longest, key=list(texts).index)]
     sentences = page(
         f"Nghe thử {len(rows)} câu",
         "Ghi lại số câu đọc sai chữ, sai thanh, bị cụt hoặc có tiếng lạ. Dòng nhỏ là giọng đã dùng.",
         rows,
     )
     wanted = [audio_key(plain, tone) for plain in SYLLABLE_SAMPLES for tone in (1, 2, 3, 4)]
-    srows = [(k, f"{syllable_phonemes(k)} · {SYLLABLE_VOICE}", by_key[k]) for k in wanted if k in by_key]
+    srows = [
+        (k, "người thật (audio-cmn)" if k in human else f"{syllable_phonemes(k)} · {FEMALE_VOICE}",
+         clips[k])
+        for k in wanted
+        if k in clips
+    ]
     sylls = page(
         "Nghe thử âm tiết lẻ",
         "Mỗi âm có đủ bốn thanh. Nghe xem thanh 1, 2, 3, 4 có khác nhau rõ không.",
@@ -330,12 +328,15 @@ def listening_pages(jobs: dict[str, dict], texts: dict[str, dict], syllables: li
     return sentences, sylls
 
 
-def build(content: Path, site: Path, cache: Path, load_synth=kokoro_synth) -> dict:
+def build(
+    content: Path, site: Path, cache: Path, load_synth=kokoro_synth, source: Path | None = None
+) -> dict:
     texts = read_texts(content)
     if not texts:
         raise RuntimeError("Không tìm thấy từ hoặc câu nào trong content.")
     syllables = read_syllables(content)
-    jobs = make_jobs(texts, syllables)
+    human = human_syllables(source)
+    jobs = make_jobs(texts, syllables, human)
 
     cache.mkdir(parents=True, exist_ok=True)
     synth = None
@@ -362,15 +363,21 @@ def build(content: Path, site: Path, cache: Path, load_synth=kokoro_synth) -> di
             old.unlink()
 
     clips = {job["key"]: path for path, job in jobs.items()}
+    for key in syllables:  # bản người thật chép nguyên, đặt tên theo âm tiết
+        if key in human:
+            target = site / "syllables" / f"{key}.mp3"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(human[key], target)
+            clips[key] = f"syllables/{key}.mp3"
     site.mkdir(parents=True, exist_ok=True)
     (site / "index.json").write_text(
         json.dumps({"version": 2, "clips": clips}, ensure_ascii=False), "utf-8"
     )
-    sentences, sylls = listening_pages(jobs, texts, syllables)
+    sentences, sylls = listening_pages(clips, jobs, texts, human)
     (site / "nghe-thu.html").write_text(sentences, "utf-8")
     (site / "nghe-thu-am-tiet.html").write_text(sylls, "utf-8")
-    (site / "index.html").write_text(CREDITS, "utf-8")
-    return {"clips": len(clips), "syllables": len(syllables), "made": made}
+    (site / "index.html").write_text(CREDITS_HUMAN if human else CREDITS, "utf-8")
+    return {"clips": len(clips), "syllables": len(syllables), "human": len(human), "made": made}
 
 
 CREDITS = """<!doctype html>
@@ -382,7 +389,7 @@ CREDITS = """<!doctype html>
 </head>
 <body>
 <h1>Kho âm thanh Trúc Hán</h1>
-<p>Toàn bộ tiếng do máy tạo bằng
+<p>Từ và câu do máy tạo bằng
 <a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh">Kokoro-82M-v1.1-zh</a>
 (giấy phép Apache 2.0; dữ liệu tiếng Trung do LongMaoData cung cấp).</p>
 <ul>
@@ -393,12 +400,24 @@ CREDITS = """<!doctype html>
 </html>
 """
 
+CREDITS_HUMAN = CREDITS.replace(
+    "<ul>",
+    """<p>Âm tiết pinyin lẻ: bản ghi người thật lấy từ
+<a href="https://github.com/hugolpz/audio-cmn">hugolpz/audio-cmn</a>, giấy phép CC BY-SA
+(âm tiết: Chen Wang; nén và đặt tên file: Hugo Lopez). Thay đổi ở đây: chép bản 64 kbps
+và bỏ tiền tố "cmn-" trong tên file; không sửa âm thanh. Âm tiết nào nguồn thiếu thì
+máy đọc bù.</p>
+<ul>""",
+    1,
+)
+
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
-        raise SystemExit("Cách dùng: sentences.py <content> <site> <cache>")
-    done = build(*(Path(arg) for arg in sys.argv[1:4]))
+    if len(sys.argv) not in (4, 5):
+        raise SystemExit("Cách dùng: sentences.py <content> <site> <cache> [audio-cmn]")
+    paths = [Path(arg) for arg in sys.argv[1:5]]
+    done = build(paths[0], paths[1], paths[2], source=paths[3] if len(paths) == 4 else None)
     print(
-        f"Xong: {done['clips']} tiếng (gồm {done['syllables']} âm tiết), "
-        f"tạo mới {done['made']} file."
+        f"Xong: {done['clips']} tiếng (gồm {done['syllables']} âm tiết, "
+        f"{done['human']} bản người thật), Kokoro tạo mới {done['made']} file."
     )

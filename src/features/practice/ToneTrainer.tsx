@@ -5,7 +5,9 @@ import { audioKey, markTone, TONES, type Tone } from '../../core/phonics/syllabl
 import { expectedTones } from '../../core/pitch/expected';
 import type { VoiceProfile } from '../../core/pitch/voice';
 import { SoundButtons } from '../audio/SoundButtons';
-import { PitchPanel } from '../speak/PitchPanel';
+import { GradeBox } from '../speak/GradeBox';
+import { UNMEASURED } from '../speak/pitchText';
+import { useToneGrade } from '../speak/useToneGrade';
 import speak from '../speak/speak.module.css';
 import { useRecorder } from '../speak/useRecorder';
 import styles from './practice.module.css';
@@ -15,7 +17,7 @@ const SYLLABLES = ['ma', 'ba', 'yi', 'wu'];
 
 type Props = { voice: VoiceProfile | null; onCalibrate: () => void };
 
-/** Chọn âm và thanh, nghe mẫu, đọc rồi xem đường cao độ. */
+/** Chọn âm và thanh, nghe mẫu, đọc rồi xem máy chấm. */
 export function ToneTrainer({ voice, onCalibrate }: Props) {
   const [plain, setPlain] = useState('ma');
   const [tone, setTone] = useState<Tone>(1);
@@ -23,6 +25,7 @@ export function ToneTrainer({ voice, onCalibrate }: Props) {
   const { state, playMine, stopMine } = recorder;
   const marked = markTone(plain, tone);
   const expected = useMemo(() => expectedTones('', marked), [marked]);
+  const outcome = useToneGrade(state.clip, expected, voice);
 
   // Đổi âm hoặc thanh thì bỏ bản ghi cũ để không so nhầm.
   const choose = (nextPlain: string, nextTone: Tone) => {
@@ -83,8 +86,15 @@ export function ToneTrainer({ voice, onCalibrate }: Props) {
           ▶ Giọng mình
         </button>
       )}
-      {state.clip && expected && (
-        <PitchPanel clip={state.clip} expected={expected} voice={voice} />
+      {outcome === undefined && state.clip && <p className={speak.note}>Đang đo thanh điệu…</p>}
+      {outcome === null && (
+        <p className={speak.note}>Máy không mở được bản ghi để đo. Hãy thử đọc lại.</p>
+      )}
+      {outcome && 'grade' in outcome && <GradeBox grade={outcome.grade} />}
+      {outcome && 'unmeasured' in outcome && (
+        <p className={speak.note}>
+          Máy chưa đo được: {outcome.unmeasured === 'failed' ? 'bản ghi bị lỗi.' : UNMEASURED[outcome.unmeasured]}
+        </p>
       )}
       <p className={speak.note}>Bản ghi chỉ nằm trên máy này, không lưu lại.</p>
     </div>
