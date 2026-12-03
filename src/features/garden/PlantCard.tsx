@@ -17,7 +17,7 @@ const HEALTH: Record<Health, string> = {
   dry: '🍂 Lá úa',
 };
 
-export function PlantCard({ plant }: { plant: Plant }) {
+export function PlantCard({ plant, drops }: { plant: Plant; drops: number }) {
   const { number, title, stage, health, overdue, done, lessons } = plant;
   return (
     <li className={styles.plant}>
@@ -28,6 +28,7 @@ export function PlantCard({ plant }: { plant: Plant }) {
         {STAGES[stage]} · {done}/{lessons} bài
       </span>
       {stage > 0 && <span>{HEALTH[health]}</span>}
+      {drops > 0 && <span>💧 Hôm nay: {drops} giọt</span>}
       {health !== 'green' && (
         <Link to="/on" className={styles.water}>
           Ôn {overdue} thẻ quá hạn

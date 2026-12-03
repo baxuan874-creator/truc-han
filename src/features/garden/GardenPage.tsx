@@ -5,9 +5,12 @@ import pageStyles from '../../app/TabPage.module.css';
 import { UNITS } from '../../core/content/repo';
 import { db } from '../../core/db/db';
 import { loadGarden, type Garden } from '../../core/db/gardenRepo';
+import { loadSettings } from '../../core/db/settingsRepo';
 import { latestArea, plantsIn, type AreaId } from '../../core/garden/areas';
 import { nextScenery, SCENERY, unlockedScenery } from '../../core/garden/garden';
 import { SEASON_NAMES, skyOf, TIME_NAMES, WEATHER_NAMES } from '../../core/garden/sky';
+import { totalDrops } from '../../core/garden/water';
+import type { Settings } from '../../core/settings/settings';
 import { AreaTabs } from './AreaTabs';
 import styles from './garden.module.css';
 import { GardenScene } from './GardenScene';
@@ -16,7 +19,7 @@ import { SkyPreview, type Preview } from './SkyPreview';
 
 /** Trang vườn trúc (`#/vuon`). */
 export function GardenPage() {
-  const [garden, setGarden] = useState<Garden | null>(null);
+  const [garden, setGarden] = useState<(Garden & { settings: Settings }) | null>(null);
   const [failed, setFailed] = useState(false);
   const [picked, setPicked] = useState<AreaId | null>(null);
   const [preview, setPreview] = useState<Preview>({});
@@ -25,8 +28,8 @@ export function GardenPage() {
     document.title = 'Vườn trúc · Trúc Hán';
     window.scrollTo(0, 0);
     let active = true;
-    loadGarden(db, UNITS, new Date())
-      .then((next) => active && setGarden(next))
+    Promise.all([loadGarden(db, UNITS, new Date()), loadSettings(db)])
+      .then(([next, settings]) => active && setGarden({ ...next, settings }))
       .catch(() => active && setFailed(true));
     return () => {
       active = false;
@@ -35,7 +38,8 @@ export function GardenPage() {
 
   if (failed) return <p role="alert">⚠️ Không đọc được dữ liệu trên máy này.</p>;
   if (!garden) return <p role="status">Đang mở vườn…</p>;
-  const { plants, totalXp } = garden;
+  const { plants, totalXp, drops, sentences, settings } = garden;
+  const watered = totalDrops(drops);
   const next = nextScenery(totalXp);
   const thirsty = plants.some((p) => p.health !== 'green');
   const area = preview.area ?? picked ?? latestArea(plants);
@@ -50,7 +54,8 @@ export function GardenPage() {
     <>
       <h1 className={pageStyles.title}>Vườn trúc</h1>
       <p className={pageStyles.intro}>
-        Mỗi unit một cây. Học thì cây lớn, ôn đúng hạn thì cây xanh.
+        Mỗi unit một cây. Học thì cây lớn; ôn đúng một thẻ là tưới một giọt nước, hết thẻ quá hạn
+        thì cây xanh lại.
       </p>
       <AreaTabs
         plants={plants}
@@ -67,12 +72,21 @@ export function GardenPage() {
         plants={plantsIn(area, plants)}
         scenery={unlockedScenery(totalXp)}
         mood={thirsty ? 'buon' : 'chao'}
+        drops={drops}
+        sentences={sentences}
+        settings={settings}
+        activity={preview.activity}
       />
       <p className={styles.message} role="status">
         {thirsty ? 'Có cây đang khát, ôn vài thẻ là xanh lại.' : 'Vườn đang ổn. '}
         {next && !thirsty && `Còn ${next.xp - totalXp} XP nữa mở ${next.name.toLowerCase()}.`}
       </p>
 
+      <p className={styles.message}>
+        {watered > 0
+          ? `💧 Hôm nay bạn đã tưới ${watered} giọt nước.`
+          : '💧 Hôm nay chưa tưới giọt nào.'}
+      </p>
       <p className={pageStyles.intro}>
         {TIME_NAMES[sky.time]} mùa {SEASON_NAMES[sky.season].toLowerCase()} ·{' '}
         {WEATHER_NAMES[sky.weather]}
@@ -82,7 +96,7 @@ export function GardenPage() {
       <h2 className={styles.heading}>Cây của bạn</h2>
       <ul className={styles.grid}>
         {plants.map((plant) => (
-          <PlantCard key={plant.unitId} plant={plant} />
+          <PlantCard key={plant.unitId} plant={plant} drops={drops[plant.unitId] ?? 0} />
         ))}
       </ul>
 

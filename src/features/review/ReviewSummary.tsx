@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import buttons from '../../app/button.module.css';
+import { UNITS } from '../../core/content/repo';
+import { totalDrops, type Drops } from '../../core/garden/water';
 import { formatDuration } from '../../core/lesson/summary';
 import { dayLabel, type Day } from '../../core/srs/day';
 import { resultLine } from '../../core/mascot/mood';
@@ -14,12 +17,13 @@ type Props = {
   session: ReviewSession;
   nextDue: Record<string, Day>;
   today: Day;
+  drops: Drops; // giọt nước tưới được trong lượt
   reward: ReactNode; // XP, chuỗi, nhiệm vụ
   onLeave: () => void;
 };
 
 /** Kết thúc lượt ôn: điểm, XP và ngày gặp lại các thẻ vừa ôn. */
-export function ReviewSummary({ session, nextDue, today, reward, onLeave }: Props) {
+export function ReviewSummary({ session, nextDue, today, drops, reward, onLeave }: Props) {
   const counts = new Map<Day, number>();
   for (const day of Object.values(nextDue)) counts.set(day, (counts.get(day) ?? 0) + 1);
   const days = [...counts].sort(([a], [b]) => a.localeCompare(b));
@@ -33,6 +37,19 @@ export function ReviewSummary({ session, nextDue, today, reward, onLeave }: Prop
           <ScoreStats {...score} time={formatDuration(session.elapsedMs)} />
         )}
         {reward}
+        {totalDrops(drops) > 0 && (
+          <div className={styles.panel}>
+            <p>
+              💧 Tưới được {totalDrops(drops)} giọt:{' '}
+              {UNITS.flatMap((unit, index) =>
+                drops[unit.id] ? `Unit ${index + 1} +${drops[unit.id]}` : [],
+              ).join(', ')}
+            </p>
+            <Link to="/vuon" className={buttons.button}>
+              Ra vườn xem cây
+            </Link>
+          </div>
+        )}
         {days.length > 0 && (
           <>
             <h2 className={lessonStyles.label}>Lịch gặp lại</h2>

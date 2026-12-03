@@ -61,7 +61,38 @@
   }
 }
 
+.walk {
+  animation: hop 0.5s ease-in-out infinite;
+}
+
+.walk .foot {
+  animation: step 0.5s ease-in-out infinite;
+}
+
+.walk .foot:nth-of-type(odd) {
+  animation-delay: -0.25s;
+}
+
+.food {
+  animation: munch 0.6s ease-in-out infinite;
+}
+
+@keyframes step {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes munch {
+  50% {
+    transform: translate(1px, -4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .walk,
+  .walk .foot,
+  .food,
   .vui,
   .co-vu,
   .chao .wave {

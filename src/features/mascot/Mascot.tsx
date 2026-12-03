@@ -24,7 +24,23 @@ const LABELS: Record<Mood, string> = {
   'co-vu': 'Trúc cổ vũ bạn',
 };
 
-function Eyes({ mood }: { mood: Mood }) {
+/** Dáng riêng trong vườn. */
+export type Pose = 'walk' | 'eat' | 'sleep';
+
+const EATING: [string, string] = ['M44 78 Q30 84 44 76', 'M76 78 Q90 82 76 70'];
+
+function Eyes({ mood, closed }: { mood: Mood; closed: boolean }) {
+  if (closed) {
+    return (
+      <path
+        d="M42 46 Q47 50 52 46 M68 46 Q73 50 78 46"
+        fill="none"
+        stroke={LINE}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    );
+  }
   if (mood === 'vui') {
     return (
       <path
@@ -66,19 +82,24 @@ function Mouth({ mood }: { mood: Mood }) {
 
 type Props = SVGProps<SVGSVGElement> & {
   mood: Mood;
+  pose?: Pose;
   size?: number;
   /** Chỉ để trang trí (bên cạnh đã có chữ). */
   decorative?: boolean;
 };
 
-export function Mascot({ mood, size = 96, decorative = false, className, ...rest }: Props) {
-  const droop = mood === 'buon';
+export function Mascot({ mood, pose, size = 96, decorative = false, className, ...rest }: Props) {
+  // Ngủ, ăn, đi thì tạm bỏ động tác của vẻ mặt.
+  const asleep = pose === 'sleep';
+  const face: Mood = pose ? (asleep || mood !== 'buon' ? 'chao' : 'buon') : mood;
+  const droop = face === 'buon' || asleep;
+  const arms = pose === 'eat' ? EATING : ARMS[asleep ? 'buon' : pose === 'walk' ? 'chao' : mood];
   return (
     <svg
       viewBox="0 0 120 120"
       width={size}
       height={size}
-      className={`${styles.mascot} ${styles[mood] ?? ''} ${className ?? ''}`}
+      className={`${styles.mascot} ${styles[pose ?? mood] ?? ''} ${className ?? ''}`}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : LABELS[mood]}
       aria-hidden={decorative || undefined}
@@ -99,8 +120,8 @@ export function Mascot({ mood, size = 96, decorative = false, className, ...rest
       {/* Thân, chân */}
       <ellipse cx="60" cy="88" rx="23" ry="22" fill={FUR} />
       <ellipse cx="60" cy="93" rx="13" ry="14" fill={DARK} />
-      <ellipse cx="46" cy="107" rx="11" ry="7" fill={DARK} />
-      <ellipse cx="74" cy="107" rx="11" ry="7" fill={DARK} />
+      <ellipse className={styles.foot} cx="46" cy="107" rx="11" ry="7" fill={DARK} />
+      <ellipse className={styles.foot} cx="74" cy="107" rx="11" ry="7" fill={DARK} />
       {/* Tai */}
       <g transform={droop ? 'rotate(-16 36 34)' : undefined}>
         <path d="M24 40 Q18 8 29 8 Q42 12 50 22 Z" fill={FUR} />
@@ -120,15 +141,15 @@ export function Mascot({ mood, size = 96, decorative = false, className, ...rest
       <path d="M23 52 Q33 48 38 60 Q40 70 33 70 Q25 64 23 52 Z" fill={CREAM} />
       <path d="M97 52 Q87 48 82 60 Q80 70 87 70 Q95 64 97 52 Z" fill={CREAM} />
       <ellipse cx="60" cy="63" rx="19" ry="14" fill={CREAM} />
-      <Eyes mood={mood} />
+      <Eyes mood={face} closed={asleep} />
       <path d="M54 54 Q60 50 66 54 Q64 59 60 60 Q56 59 54 54 Z" fill={LINE} />
-      <Mouth mood={mood} />
-      {droop && <path d="M80 52 Q85 60 80 62 Q75 60 80 52 Z" fill="#7CC6F2" />}
+      <Mouth mood={face} />
+      {face === 'buon' && <path d="M80 52 Q85 60 80 62 Q75 60 80 52 Z" fill="#7CC6F2" />}
       {/* Khăn ngọc bích có lá trúc */}
       <path d="M40 76 Q60 88 80 76 L78 83 Q60 94 42 83 Z" fill={SCARF} />
       <path d="M66 85 Q76 89 77 99 Q67 96 66 85 Z" fill={SCARF} />
       {/* Cổ vũ: hai ngôi sao trên tay */}
-      {mood === 'co-vu' &&
+      {mood === 'co-vu' && !pose &&
         [13, 107].map((x) => (
           <path
             key={x}
@@ -140,10 +161,18 @@ export function Mascot({ mood, size = 96, decorative = false, className, ...rest
             transform={`translate(${x} 34)`}
           />
         ))}
+      {/* Ăn: ôm một đốt trúc đưa lên miệng */}
+      {pose === 'eat' && (
+        <g className={styles.food}>
+          <path d="M32 82 L88 64" stroke="#46B05F" strokeWidth="7" strokeLinecap="round" />
+          <path d="M50 73 l3 8 M68 67 l3 8" stroke="#2F8F4E" strokeWidth="2" />
+          <path d="M87 64 Q96 50 106 56 Q98 66 87 64 Z" fill="#46B05F" />
+        </g>
+      )}
       {/* Tay */}
       <g fill="none" stroke={DARK} strokeWidth="10" strokeLinecap="round">
-        <path d={ARMS[mood][0]} />
-        <path className={mood === 'chao' ? styles.wave : undefined} d={ARMS[mood][1]} />
+        <path d={arms[0]} />
+        <path className={mood === 'chao' && !pose ? styles.wave : undefined} d={arms[1]} />
       </g>
     </svg>
   );

@@ -1,9 +1,10 @@
 import buttons from '../../app/button.module.css';
-import { ALL_WORDS } from '../../core/content/repo';
+import { ALL_WORDS, UNITS } from '../../core/content/repo';
 import { reviewRound } from '../../core/daily/rounds';
+import { dropsByUnit, unitIndexOf } from '../../core/garden/water';
 import { retriesLeft } from '../../core/lesson/retry';
 import { dayLabel } from '../../core/srs/day';
-import { reviewProgress } from '../../core/srs/session';
+import { isFirstTry, reviewProgress } from '../../core/srs/session';
 import { RoundReward } from '../daily/RoundReward';
 import { ChoiceCheck } from '../lesson/ChoiceCheck';
 import lessonStyles from '../lesson/lesson.module.css';
@@ -37,6 +38,11 @@ export function ReviewPlayer({ onLeave }: { onLeave: () => void }) {
   }
   const item = items.get(session.queue[0] ?? '');
   const due = item && session.result ? nextDue[item.id] : undefined;
+  // Đúng ngay lần đầu và đã lưu được thì cây của unit đó được một giọt.
+  const drop =
+    item && due && session.result?.correct && isFirstTry(session)
+      ? unitIndexOf(UNITS, item.word.id) + 1
+      : 0;
 
   const renderStep = () => {
     if (!item) {
@@ -46,6 +52,12 @@ export function ReviewPlayer({ onLeave }: { onLeave: () => void }) {
           session={session}
           nextDue={nextDue}
           today={today}
+          drops={dropsByUnit(
+            UNITS,
+            Object.keys(nextDue).flatMap((id) =>
+              session.missed.includes(id) ? [] : (items.get(id)?.word.id ?? []),
+            ),
+          )}
           reward={<RoundReward round={reviewRound('review', session, listening)} since={start} />}
           onLeave={onLeave}
         />
@@ -107,7 +119,7 @@ export function ReviewPlayer({ onLeave }: { onLeave: () => void }) {
       )}
       {due && (
         <p className={lessonStyles.notice} role="status">
-          📅 Gặp lại thẻ này: {dayLabel(due, today).toLocaleLowerCase('vi')}.
+          {drop > 0 && `💧 Tưới 1 giọt cho cây Unit ${drop}. `}📅 Gặp lại thẻ này: {dayLabel(due, today).toLocaleLowerCase('vi')}.
         </p>
       )}
       <RetryPlace value="lượt">

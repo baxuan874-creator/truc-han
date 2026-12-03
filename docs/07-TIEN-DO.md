@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T24-e1** (Actions xanh; thử trang vườn), đạt thì đánh [x] và làm **T24-e2** (tưới nước, Trúc cử động). T24-a đến T24-d người dùng báo đạt.
+- Việc tiếp theo: **xác nhận T24-e2** (Actions xanh; thử tưới nước và Trúc trong vườn), đạt thì đánh [x] và làm **T24-e3** (cửa hàng trang trí dùng "lá trúc"). T24-a đến T24-e1 người dùng báo đạt.
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -107,6 +107,8 @@
 - Dữ liệu truyện: `lines[].choice = {ask, wrong: [{zh, tokens, pinyin, vi}], why}`; câu mang `choice` là đáp án đúng. Mỗi truyện ít nhất 1 chỗ chọn, mỗi chỗ 1–3 câu sai (câu sai là câu đúng tiếng Trung nhưng không hợp tình huống, chỉ dùng từ đã học, dịch sát chữ Hán). `sentences.py` tạo tiếng cả cho câu sai.
 - **Vườn trúc nâng cấp (T24-e, người dùng chọn 03/12 các ý 1, 2, 3, 4, 5, 8, 9, 10, 11):** e1 = cảnh (1 cuộn ngang đủ mọi cây; 2 buổi và mùa theo giờ máy; 3 mưa, tuyết, đom đóm, hoa/lá rơi; 4 khu theo cấp HSK). e2 = tưới nước khi ôn đúng (5), Trúc đi lại, ngủ, ăn, chạm thì phản ứng, nói câu đã học (9). e3 = cửa hàng trang trí dùng "lá trúc" (8). e4 = thú ghé thăm theo chuỗi ngày + sổ sưu tầm (10), tủ đồ cho Trúc (11). Ý 6, 7, 12–15 không chọn.
 - T24-e1 (`core/garden/sky.ts`, `areas.ts`, `layout.ts`): sáng 5–11 giờ, chiều 11–18, tối còn lại; xuân tháng 2–4, hạ 5–7, thu 8–10, đông 11–1; thời tiết cố định theo ngày trong nhóm của mùa, tối quang đãng (trừ đông) thì có đom đóm. Khu: Rừng trúc (HSK1, luôn mở), Hồ sen (HSK2), Phố cổ (HSK3), Núi mây (HSK4–6); mở khi đã trồng cây của cấp đó. Cảnh vật mở bằng XP đặt ở Rừng trúc (trăng tròn hiện ở mọi khu). Mục "Xem thử cảnh" cho xem mọi buổi, mùa, thời tiết, khu (kể cả khu khóa), không lưu. Không đổi dữ liệu, `BACKUP_FORMAT` vẫn 9.
+- T24-e2 tưới nước (`core/garden/water.ts`): mỗi thẻ trả lời **đúng ngay lần đầu** (tab Ôn và ôn nhanh đầu bài) = 1 giọt cho cây của unit đầu tiên dạy từ đó; đếm lại từ bảng `attempts` theo ngày nên không lưu thêm. Ôn từ lỗi và luyện tập không tính (không đổi lịch thẻ). Giọt nước không đổi cách tính màu cây (vẫn theo thẻ quá hạn).
+- T24-e2 Trúc (`core/garden/truc.ts`, con số ở `TRUC`, `WEIGHTS`): đi dạo trong khung đang nhìn, đứng, ăn trúc, ngủ (tối ngủ là chính, chiều thỉnh thoảng, sáng không). Chạm thì nhảy / lắc / xoay (đang ngủ thì tỉnh), hiện và tự đọc một câu của **bài đã học xong**, lần lượt hết câu mới lặp. Máy bật giảm chuyển động thì Trúc không đi, không hiệu ứng. "Xem thử cảnh" thêm mục "Trúc đang". Không đổi dữ liệu, `BACKUP_FORMAT` vẫn 9.
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
@@ -114,7 +116,7 @@
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
 - [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
-- [x] T21  [x] T22  [x] T23  [x] T24-a  [x] T24-b  [x] T24-c  [x] T24-d  [~] T24-e1  [ ] T24-e2  [ ] T24-e3  [ ] T24-e4 (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
+- [x] T21  [x] T22  [x] T23  [x] T24-a  [x] T24-b  [x] T24-c  [x] T24-d  [x] T24-e1  [~] T24-e2  [ ] T24-e3  [ ] T24-e4 (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -208,6 +210,7 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/story/` – `tokens` (tách câu thành từ để chạm), `quiz` (thứ tự đáp án, điểm), `readable` (mở truyện, đếm truyện cho nhiệm vụ), `result` (chữ lưu kết quả) (+ `story.test.ts`); `core/db/storyRepo.ts`
 - `src/features/story/` – `KhoPage` (tab Kho), `StoryPage` (`#/doc/<mã>`), `StoryLineView`, `DialogueChoice` (E16), `WordSheet`, `StoryQuiz` (E17), `story.module.css`
 - `src/core/story/play.ts` (+ `play.test.ts`) – diễn biến truyện, lựa chọn lời thoại, gộp điểm
+- `src/core/garden/water.ts`, `truc.ts` (+ `truc.test.ts`) – giọt nước, sinh hoạt của Trúc; `src/features/garden/` thêm `TrucActor`, `TrucSpeech`, `useTruc`, `Water`, `truc.module.css`
 
 ## Phiên bản thư viện
 react 19.2.8 · react-dom 19.2.8 · react-router 8.5.3 · typescript 6.0.3 · vite 8.3.8 · vite-plugin-pwa 2.0.0 (MIT) · vitest 5.1.2 · dexie 4.4.7 (Apache-2.0) · ts-fsrs 5.4.2 (MIT) · hanzi-writer 3.7.3 (MIT) · hanzi-writer-data 2.0.1 (Arphic Public License, chỉ dùng lúc build) · pinyin-pro 3.29.4 (MIT) · fake-indexeddb 6.2.8 (chỉ để kiểm thử) · @types/react 19.2.17 · @types/react-dom 19.2.3 · @types/node 26.6.3
@@ -263,6 +266,7 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Truyện mẫu (draft) chỉ có 1 truyện cho unit 1; 9 truyện còn lại soạn ở T27, T28. Câu truyện chưa có tiếng Kokoro cho tới khi chạy lại kho âm thanh (dùng giọng máy).
 - Chưa có nút "Thêm vào sổ" từ trang truyện (sổ hiện chỉ ghi lỗi sai); chưa có chế độ nghe cả truyện liền mạch.
 - Kết quả truyện lưu ở bảng `meta` nên khôi phục sao lưu sang máy khác thì mất kết quả từng truyện (số truyện đọc trong ngày vẫn được giữ).
+- T24-e2: vị trí đi và tần suất ăn, ngủ do Claude đặt, người dùng muốn đổi thì sửa ở `truc.ts`. Chưa có tiếng riêng của Trúc (chỉ đọc câu đã học).
 
 ## Nhật ký (ngày – việc – ghi chú ngắn)
 - 29/11/2026 – T01 – đạt trên điện thoại.
@@ -319,3 +323,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 03/12/2026 – T24-d – giao truyện có chọn lời thoại (E16) + câu hỏi cuối, luật kiểm tra mới, sửa truyện mẫu thêm 3 chỗ chọn; chạy bằng bun với cách nạp nội dung thay thế: 615 đạt, 10 trượt và 8 lỗi nạp file do thiếu thư viện (giống hệt bản trước khi sửa); `python -m unittest scripts/audio/test_sentences.py` 11 đạt; xem trang truyện trên Chromium màn 340px sáng/tối (bộ chuyển trang, cơ sở dữ liệu, nút nghe giả); chưa chạy `npm run check`, build; chờ Actions xanh và thử trên điện thoại.
 - 03/12/2026 – T24-d – người dùng báo đạt.
 - 03/12/2026 – T24-e1 – giao vườn cuộn ngang đủ mọi cây, buổi và mùa theo giờ máy, thời tiết, 4 khu theo cấp HSK, mục xem thử; 9 kiểm thử vườn (gồm 5 mới) đạt bằng bun, kiểm tra kiểu `core/garden` bằng tsc 7.0.2 không lỗi; xem trang vườn dựng bằng esbuild + React trên Chromium màn 340px (bộ chuyển trang, dữ liệu vườn giả); chưa chạy `npm run check`, build thật; chờ Actions xanh và thử trên điện thoại.
+- 03/12/2026 – T24-e1 – người dùng báo đạt.
+- 03/12/2026 – T24-e2 – giao tưới nước khi ôn đúng, Trúc đi dạo, ăn, ngủ, chạm thì phản ứng và nói câu đã học; 17 kiểm thử vườn và linh vật đạt bằng bun, kiểm tra kiểu 3 file lõi bằng tsc không lỗi; xem cảnh vườn dựng bằng bun + React trên Chromium màn 340px (nút nghe giả, dữ liệu giả); chưa xem màn ôn tập và cả trang vườn, chưa chạy `npm run check`, build thật; chờ Actions xanh và thử trên điện thoại.
