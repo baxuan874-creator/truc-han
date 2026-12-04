@@ -3,6 +3,7 @@ import type { DayLog } from '../daily/log';
 import type { NoteEntry } from '../notebook/entry';
 import type { Progress } from '../path/progress';
 import type { Settings } from '../settings/settings';
+import type { Owned } from '../shop/wallet';
 import type { Attempt, StudyCard } from '../srs/card';
 
 export type SettingsRow = Settings & { id: 'main' };
@@ -17,6 +18,7 @@ export type TrucHanDb = Dexie & {
   notebook: Table<NoteEntry, string>;
   lessonProgress: Table<Progress, string>;
   daily: Table<DayLog, string>;
+  items: Table<Owned, string>;
 };
 
 export function createDb(name: string): TrucHanDb {
@@ -71,6 +73,10 @@ export function createDb(name: string): TrucHanDb {
           row.stories ??= 0;
         }),
     );
+  // 8 (T24-e3): đồ đã đổi bằng lá trúc. Chỉ thêm bảng.
+  database.version(8).stores({
+    items: 'id',
+  });
   return database;
 }
 

@@ -1,7 +1,7 @@
 # 07. Tiến độ
 
 ## Hiện tại
-- Việc tiếp theo: **xác nhận T24-e2** (Actions xanh; thử tưới nước và Trúc trong vườn), đạt thì đánh [x] và làm **T24-e3** (cửa hàng trang trí dùng "lá trúc"). T24-a đến T24-e1 người dùng báo đạt.
+- Việc tiếp theo: **xác nhận T24-e3 và T24-e4** (Actions xanh; thử cửa hàng, tủ đồ, sổ sưu tầm), đạt thì đánh [x] và làm **T25** (xem file 06 và 08). T24-a đến T24-e2 người dùng báo đạt.
 - Kho âm thanh: `https://github.com/baxuan874-creator/truc-han-audio` (trang: `https://baxuan874-creator.github.io/truc-han-audio/`)
 - Địa chỉ kho: `https://github.com/baxuan874-creator/truc-han`
 - Địa chỉ app: `https://baxuan874-creator.github.io/truc-han/`
@@ -109,6 +109,10 @@
 - T24-e1 (`core/garden/sky.ts`, `areas.ts`, `layout.ts`): sáng 5–11 giờ, chiều 11–18, tối còn lại; xuân tháng 2–4, hạ 5–7, thu 8–10, đông 11–1; thời tiết cố định theo ngày trong nhóm của mùa, tối quang đãng (trừ đông) thì có đom đóm. Khu: Rừng trúc (HSK1, luôn mở), Hồ sen (HSK2), Phố cổ (HSK3), Núi mây (HSK4–6); mở khi đã trồng cây của cấp đó. Cảnh vật mở bằng XP đặt ở Rừng trúc (trăng tròn hiện ở mọi khu). Mục "Xem thử cảnh" cho xem mọi buổi, mùa, thời tiết, khu (kể cả khu khóa), không lưu. Không đổi dữ liệu, `BACKUP_FORMAT` vẫn 9.
 - T24-e2 tưới nước (`core/garden/water.ts`): mỗi thẻ trả lời **đúng ngay lần đầu** (tab Ôn và ôn nhanh đầu bài) = 1 giọt cho cây của unit đầu tiên dạy từ đó; đếm lại từ bảng `attempts` theo ngày nên không lưu thêm. Ôn từ lỗi và luyện tập không tính (không đổi lịch thẻ). Giọt nước không đổi cách tính màu cây (vẫn theo thẻ quá hạn).
 - T24-e2 Trúc (`core/garden/truc.ts`, con số ở `TRUC`, `WEIGHTS`): đi dạo trong khung đang nhìn, đứng, ăn trúc, ngủ (tối ngủ là chính, chiều thỉnh thoảng, sáng không). Chạm thì nhảy / lắc / xoay (đang ngủ thì tỉnh), hiện và tự đọc một câu của **bài đã học xong**, lần lượt hết câu mới lặp. Máy bật giảm chuyển động thì Trúc không đi, không hiệu ứng. "Xem thử cảnh" thêm mục "Trúc đang". Không đổi dữ liệu, `BACKUP_FORMAT` vẫn 9.
+- T24-e3 lá trúc (`core/shop/`, giá ở `items.ts`): **mỗi XP là một lá**, XP kiếm từ trước cũng tính; đổi đồ chỉ trừ lá, XP giữ nguyên. Số lá tính lại = tổng XP − giá các món đã đổi (không âm). Cửa hàng `#/cua-hang` có 8 món trang trí (20–300 lá), đặt ở màn đầu Rừng trúc, đặt ra / cất được; đổi phải bấm đồng ý, không hoàn lại.
+- T24-e4 thú ghé thăm (`core/garden/visitors.ts`): 9 con, mốc chuỗi 2, 3, 5, 7, 10, 14, 21, 30, 50 ngày. Vườn có tối đa 3 con theo **chuỗi đang giữ** (con mới nhất luôn tới, còn lại thay phiên theo ngày), hiện ở mọi khu, chạm thì chào. Sổ sưu tầm `#/so-suu-tam` tính theo **chuỗi dài nhất** nên đã gặp thì không mất. Mốc và danh sách do Claude đặt. Tên thú chỉ có tiếng Việt (chưa thêm chữ Hán).
+- T24-e4 tủ đồ `#/tu-do`: 10 món (30–500 lá) ở ba chỗ đầu, mặt, cổ; mỗi chỗ một món; mặc thử không tốn lá. Đồ đang mặc hiện ở mọi chỗ có Trúc (`features/mascot/OutfitProvider`).
+- Dữ liệu lên `version(8)`: thêm bảng `items`. File sao lưu lên loại 10; khôi phục file cũ hơn thì giữ đồ đang có trên máy. "Xem thử cảnh" thêm mục "Thú ghé thăm: Xem cả đàn".
 
 ## Danh sách việc ([ ] chưa, [~] đang, [x] xong)
 - [x] T00
@@ -116,7 +120,7 @@
 - [x] T04  [x] T05  [x] T06  [x] T07  [x] T08
 - [x] T09  [x] T10  [x] T11  [x] T12  [x] T13  [x] T14  [x] T15
 - [x] T16  [x] T17  [x] T18  [x] T19  [x] T20
-- [x] T21  [x] T22  [x] T23  [x] T24-a  [x] T24-b  [x] T24-c  [x] T24-d  [x] T24-e1  [~] T24-e2  [ ] T24-e3  [ ] T24-e4 (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
+- [x] T21  [x] T22  [x] T23  [x] T24-a  [x] T24-b  [x] T24-c  [x] T24-d  [x] T24-e1  [x] T24-e2  [~] T24-e3  [~] T24-e4 (T24 = thư viện ngữ pháp + E18 là T24-c; xem file 08)
 - [ ] T25  [ ] T26  [ ] T26-b (nhiều cách dịch đúng)  [ ] T27  [ ] T28  [ ] T29  → v1.0
 - [ ] T30  [ ] T31  [ ] T32  [ ] T33  [ ] T34  [ ] T35
 - [ ] T36  [ ] T37  [ ] T38  [ ] T39  [ ] T40  [ ] T41  [ ] T42
@@ -190,6 +194,8 @@ Phát âm 0/3 · HSK1 0/10 · HSK2 0/6 · HSK3 0/13 · HSK4 0/20 · HSK5 0/32 ·
 - `src/core/mascot/mood.ts` (+ test) – vẻ mặt và lời của Trúc; `src/features/mascot/` – `Mascot` (SVG), `MascotSays`, `Cheer`
 - `src/core/badges/badges.ts` (+ test), `core/db/badgeRepo.ts` (+ test) – huy hiệu; `src/features/badges/` – `BadgesPage`, `BadgeCard`, `NewBadges`, `useBadges`
 - `src/core/garden/` – `garden` (cây, cảnh vật) (+ test), `areas` (khu), `sky` (buổi, mùa, thời tiết), `layout` (chỗ cắm cây) (+ `scene.test.ts`); `core/db/gardenRepo.ts`
+- `src/core/garden/visitors.ts` (+ test) – thú ghé thăm; `core/shop/` – `items` (danh mục, giá), `wallet` (lá trúc, đổi, mặc) (+ `shop.test.ts`); `core/db/itemRepo.ts` (+ test)
+- `src/features/shop/` – `ShopPage`, `WardrobePage`, `ItemCard`, `ShopNav`, `useShop`; `features/garden/` thêm `ShopDecor`, `Critters`, `Visitors`, `CollectionPage`; `features/mascot/` thêm `Outfit`, `OutfitProvider`, `outfitContext`
 - `src/features/garden/` – `GardenPage`, `GardenScene`, `SkyLayer`, `Backdrop`, `Decor`, `WeatherLayer`, `AreaTabs`, `SkyPreview`, `Bamboo`, `PlantCard`, `palette.ts`, `scene.module.css`
 - `src/features/effects/Confetti.tsx` – mưa lá trúc
 - `src/core/write/` – viết chữ: `rules` (con số), `files` (chữ cần dữ liệu nét), `chars` (danh sách chữ), `guide` (nét cơ bản, quy tắc), `quiz` (đếm nét, lời báo), `strokeData` (tải nét) (+ `write.test.ts`)
@@ -267,6 +273,7 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - Chưa có nút "Thêm vào sổ" từ trang truyện (sổ hiện chỉ ghi lỗi sai); chưa có chế độ nghe cả truyện liền mạch.
 - Kết quả truyện lưu ở bảng `meta` nên khôi phục sao lưu sang máy khác thì mất kết quả từng truyện (số truyện đọc trong ngày vẫn được giữ).
 - T24-e2: vị trí đi và tần suất ăn, ngủ do Claude đặt, người dùng muốn đổi thì sửa ở `truc.ts`. Chưa có tiếng riêng của Trúc (chỉ đọc câu đã học).
+- T24-e3, e4: chưa thử trên máy thật; giá đồ và mốc chuỗi do Claude đặt. Nhiều đồ và thú cùng lúc thì cảnh hơi chật, có thể che nhau một phần.
 
 ## Nhật ký (ngày – việc – ghi chú ngắn)
 - 29/11/2026 – T01 – đạt trên điện thoại.
@@ -326,3 +333,5 @@ Kho âm thanh (Python 3.12): torch 2.8.0 bản CPU · kokoro 0.9.4 (Apache-2.0) 
 - 03/12/2026 – T24-e1 – người dùng báo đạt.
 - 03/12/2026 – T24-e2 – giao tưới nước khi ôn đúng, Trúc đi dạo, ăn, ngủ, chạm thì phản ứng và nói câu đã học; 17 kiểm thử vườn và linh vật đạt bằng bun, kiểm tra kiểu 3 file lõi bằng tsc không lỗi; xem cảnh vườn dựng bằng bun + React trên Chromium màn 340px (nút nghe giả, dữ liệu giả); chưa xem màn ôn tập và cả trang vườn, chưa chạy `npm run check`, build thật; chờ Actions xanh và thử trên điện thoại.
 - 03/12/2026 – T24-e2 – Actions đỏ: `loadGarden` đòi kiểu file unit trong khi `badgeRepo.test.ts` truyền unit không kèm câu; đã cho nhận cả hai. Kiểm tra kiểu toàn bộ mã bằng tsc với khai báo thay thế (không thêm lỗi so với bản T24-e1), 17 kiểm thử vườn và linh vật đạt bằng bun; chưa chạy `npm run check`, build; chờ Actions xanh.
+- 04/12/2026 – T24-e2 – người dùng báo đạt.
+- 04/12/2026 – T24-e3, T24-e4 (gộp theo yêu cầu người dùng) – giao cửa hàng lá trúc, thú ghé thăm, sổ sưu tầm, tủ đồ, `version(8)`, sao lưu loại 10; 52 kiểm thử vườn, linh vật, XP, cửa hàng đạt bằng bun; kiểm tra kiểu bằng tsc với khai báo thay thế (khác bản trước 6 dòng, đều do khai báo thay thế của Dexie); xem cảnh vườn, cửa hàng, tủ đồ trên Chromium màn 360px (dữ liệu giả). **Chưa chạy `itemRepo.test.ts` (phần ghi dữ liệu, nâng cấp `version(8)`, sao lưu), `npm run check`, build**; chưa xem sổ sưu tầm trên trình duyệt; chờ Actions xanh và thử trên điện thoại.

@@ -62,6 +62,11 @@ export function BackupSection({ onRestored }: { onRestored: () => Promise<void> 
               ? 'File có XP và chuỗi ngày.'
               : 'File cũ không có XP: XP và chuỗi ngày đang có trên máy được giữ nguyên.'}
           </p>
+          <p>
+            {backup.pending.tables.items
+              ? `File có ${backup.pending.tables.items.length} món đồ đổi bằng lá trúc.`
+              : 'File cũ không có đồ trong vườn: đồ đang có trên máy được giữ nguyên.'}
+          </p>
           <button type="button" className={styles.button} onClick={backup.cancelRestore}>
             Hủy
           </button>

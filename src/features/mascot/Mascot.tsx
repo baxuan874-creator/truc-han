@@ -1,7 +1,10 @@
 // Trúc: bé gấu trúc đỏ vẽ riêng cho app (docs/02). Màu cố định, hợp cả nền sáng và tối.
-import type { SVGProps } from 'react';
+import { useContext, type SVGProps } from 'react';
 import type { Mood } from '../../core/mascot/mood';
+import type { Outfit } from '../../core/shop/items';
 import styles from './mascot.module.css';
+import { FaceWear, HeadWear, NeckExtra, SCARF_COLORS } from './Outfit';
+import { OutfitContext } from './outfitContext';
 
 const FUR = '#C9582B';
 const DARK = '#4A261A';
@@ -86,9 +89,15 @@ type Props = SVGProps<SVGSVGElement> & {
   size?: number;
   /** Chỉ để trang trí (bên cạnh đã có chữ). */
   decorative?: boolean;
+  /** Mặc thử; bỏ trống thì mặc đồ đang chọn trong tủ. */
+  outfit?: Outfit;
 };
 
-export function Mascot({ mood, pose, size = 96, decorative = false, className, ...rest }: Props) {
+export function Mascot(props: Props) {
+  const { mood, pose, size = 96, decorative = false, outfit, className, ...rest } = props;
+  const chosen = useContext(OutfitContext);
+  const wear = outfit ?? chosen;
+  const scarf = (wear.neck && SCARF_COLORS[wear.neck]) || SCARF;
   // Ngủ, ăn, đi thì tạm bỏ động tác của vẻ mặt.
   const asleep = pose === 'sleep';
   const face: Mood = pose ? (asleep || mood !== 'buon' ? 'chao' : 'buon') : mood;
@@ -142,12 +151,15 @@ export function Mascot({ mood, pose, size = 96, decorative = false, className, .
       <path d="M97 52 Q87 48 82 60 Q80 70 87 70 Q95 64 97 52 Z" fill={CREAM} />
       <ellipse cx="60" cy="63" rx="19" ry="14" fill={CREAM} />
       <Eyes mood={face} closed={asleep} />
+      <FaceWear id={wear.face} />
       <path d="M54 54 Q60 50 66 54 Q64 59 60 60 Q56 59 54 54 Z" fill={LINE} />
       <Mouth mood={face} />
       {face === 'buon' && <path d="M80 52 Q85 60 80 62 Q75 60 80 52 Z" fill="#7CC6F2" />}
       {/* Khăn ngọc bích có lá trúc */}
-      <path d="M40 76 Q60 88 80 76 L78 83 Q60 94 42 83 Z" fill={SCARF} />
-      <path d="M66 85 Q76 89 77 99 Q67 96 66 85 Z" fill={SCARF} />
+      <path d="M40 76 Q60 88 80 76 L78 83 Q60 94 42 83 Z" fill={scarf} />
+      <path d="M66 85 Q76 89 77 99 Q67 96 66 85 Z" fill={scarf} />
+      <NeckExtra id={wear.neck} />
+      <HeadWear id={wear.head} />
       {/* Cổ vũ: hai ngôi sao trên tay */}
       {mood === 'co-vu' && !pose &&
         [13, 107].map((x) => (

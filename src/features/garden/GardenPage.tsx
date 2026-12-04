@@ -10,7 +10,9 @@ import { latestArea, plantsIn, type AreaId } from '../../core/garden/areas';
 import { nextScenery, SCENERY, unlockedScenery } from '../../core/garden/garden';
 import { SEASON_NAMES, skyOf, TIME_NAMES, WEATHER_NAMES } from '../../core/garden/sky';
 import { totalDrops } from '../../core/garden/water';
+import { VISITORS } from '../../core/garden/visitors';
 import type { Settings } from '../../core/settings/settings';
+import { Leaves, ShopNav } from '../shop/ShopNav';
 import { AreaTabs } from './AreaTabs';
 import styles from './garden.module.css';
 import { GardenScene } from './GardenScene';
@@ -38,7 +40,8 @@ export function GardenPage() {
 
   if (failed) return <p role="alert">⚠️ Không đọc được dữ liệu trên máy này.</p>;
   if (!garden) return <p role="status">Đang mở vườn…</p>;
-  const { plants, totalXp, drops, sentences, settings } = garden;
+  const { plants, totalXp, drops, sentences, settings, leaves, decor, visitors } = garden;
+  const guests = preview.guests ? VISITORS : visitors;
   const watered = totalDrops(drops);
   const next = nextScenery(totalXp);
   const thirsty = plants.some((p) => p.health !== 'green');
@@ -75,6 +78,8 @@ export function GardenPage() {
         drops={drops}
         sentences={sentences}
         settings={settings}
+        decor={decor}
+        visitors={guests}
         activity={preview.activity}
       />
       <p className={styles.message} role="status">
@@ -91,7 +96,15 @@ export function GardenPage() {
         {TIME_NAMES[sky.time]} mùa {SEASON_NAMES[sky.season].toLowerCase()} ·{' '}
         {WEATHER_NAMES[sky.weather]}
       </p>
+      <p className={styles.message}>
+        {visitors.length > 0
+          ? `Hôm nay ghé vườn: ${visitors.map((v) => v.name.toLowerCase()).join(', ')}. Chạm để chào.`
+          : 'Chưa có bạn nào ghé. Giữ chuỗi 2 ngày thì chim sẻ tới.'}
+      </p>
       <SkyPreview preview={preview} onChange={setPreview} />
+
+      <Leaves count={leaves} />
+      <ShopNav current="/vuon" />
 
       <h2 className={styles.heading}>Cây của bạn</h2>
       <ul className={styles.grid}>

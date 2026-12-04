@@ -4,7 +4,7 @@ import { SEASON_NAMES, TIME_NAMES, WEATHER_NAMES, type Sky } from '../../core/ga
 import { ACTIVITY_NAMES, type Activity } from '../../core/garden/truc';
 import styles from './scene.module.css';
 
-export type Preview = Partial<Sky> & { area?: AreaId; activity?: Activity };
+export type Preview = Partial<Sky> & { area?: AreaId; activity?: Activity; guests?: 'all' };
 
 const AREA_NAMES = Object.fromEntries(AREAS.map((area) => [area.id, area.name])) as Record<AreaId, string>;
 
@@ -51,6 +51,7 @@ export function SkyPreview({ preview, onChange }: Props) {
       <Row label="Thời tiết" names={WEATHER_NAMES} value={preview.weather} onPick={(weather) => onChange({ ...preview, weather })} />
       <Row label="Khu" names={AREA_NAMES} value={preview.area} onPick={(area) => onChange({ ...preview, area })} />
       <Row label="Trúc đang" names={ACTIVITY_NAMES} value={preview.activity} onPick={(activity) => onChange({ ...preview, activity })} />
+      <Row label="Thú ghé thăm" names={{ all: 'Xem cả đàn' }} value={preview.guests} onPick={(guests) => onChange({ ...preview, guests })} />
     </details>
   );
 }

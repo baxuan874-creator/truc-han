@@ -70,3 +70,9 @@
 .scenery .open {
   border-color: var(--correct);
 }
+
+/* Bạn chưa gặp: chỉ thấy bóng. */
+.unknown {
+  filter: brightness(0);
+  opacity: 0.35;
+}

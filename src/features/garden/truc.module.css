@@ -88,7 +88,35 @@
   color: var(--muted);
 }
 
+.bob {
+  animation: bob 2.6s ease-in-out infinite;
+}
+
+.flutter {
+  animation: flutter 3.4s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes flutter {
+  33% {
+    transform: translate(14px, -10px);
+  }
+  66% {
+    transform: translate(-8px, -4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .bob,
+  .flutter {
+    animation: none;
+  }
+
   .moving {
     transition: none;
   }
